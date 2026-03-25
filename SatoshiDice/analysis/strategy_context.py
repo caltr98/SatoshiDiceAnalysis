@@ -88,34 +88,6 @@ class SatoshiDiceAnalyzer:
 
         return wallet_profile
 
-    def compare_winrate_vs_strategy(self, address_list: list):
-        """
-        Compares each wallet's overall win rate (all bets) against its
-        strategy-specific win rate (streak bets only), then plots the result.
-        """
-        # Build a map of (wallet_id, address) -> overall win rate from visit_stats
-        general_winrates = {}
-        for wallet_id, profile in self.wallet_profiles.items():
-            for address, stats in profile.visit_stats.items():
-                if stats.total_win_loss > 0:
-                    general_winrates[(wallet_id, address)] = stats.total_wins / stats.total_win_loss
-
-        # Build the same map using strategy-filtered bets from streak_stats
-        strategy_winrates = {}
-        for wallet_id, profile in self.wallet_profiles.items():
-            for address, stats in profile.streak_stats.items():
-                if stats.total_win_loss > 0:
-                    strategy_winrates[(wallet_id, address)] = stats.total_wins / stats.total_win_loss
-
-        output_dir = os.path.join(rf'Analysis_Results\Strategy_Comparison', self._strategy.__class__.__name__)
-        plot_winrate_vs_strategy(
-            general_winrates,
-            strategy_winrates,
-            self._strategy.__class__.__name__,
-            address_list,
-            output_dir
-        )
-
     # --- Global Data Aggregation Methods ---
     # Each method below delegates to a PlotFunctions helper, passing the full
     # wallet_profiles dict and strategy name so plots are consistently labeled.
@@ -150,6 +122,47 @@ class SatoshiDiceAnalyzer:
         plot_days_back_to_fix_histogram(self.secret_key_helper.days_back_to_fix, self._strategy.__class__.__name__,
                                         self._output_dir)
 
+    def plot_bot_detection_overview(self):
+        """Shows bots found in streaks only, bets only, or both."""
+        plot_bot_detection_overview(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
+
+    def plot_consecutive_block_pos_histogram(self):
+        """Histogram of block position distances between consecutive bets."""
+        plot_consecutive_block_pos_histogram(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
+
+    def plot_block_height_distance_histogram(self):
+        """Histogram of block height distances between consecutive bets."""
+        plot_block_height_distance_histogram(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
+
+
+    def compare_winrate_vs_strategy(self):
+        """
+        Compares each wallet's overall win rate (all bets) against its
+        strategy-specific win rate (streak bets only), then plots the result.
+        """
+        general_winrates = {}
+        for wallet_id, profile in self.wallet_profiles.items():
+            for address, stats in profile.visit_stats.items():
+                if stats.total_win_loss > 0:
+                    general_winrates[(wallet_id, address)] = stats.total_wins / stats.total_win_loss
+
+        strategy_winrates = {}
+        for wallet_id, profile in self.wallet_profiles.items():
+            for address, stats in profile.streak_stats.items():
+                if stats.total_win_loss >= 50:
+                    strategy_winrates[(wallet_id, address)] = stats.total_wins / stats.total_win_loss
+
+        # derive addresses from the data itself
+        addresses = list({address for _, address in strategy_winrates.keys()})
+
+        plot_winrate_vs_strategy(
+            general_winrates,
+            strategy_winrates,
+            self._strategy.__class__.__name__,
+            addresses,
+            self._output_dir
+        )
+
     def export_results(self, filename_prefix='strategy_stats'):
         """
         Aggregates metrics from all wallet profiles and writes two output files:
@@ -170,9 +183,10 @@ class SatoshiDiceAnalyzer:
         global_total_streaks = 0
         global_streaks_profit = 0
         global_streaks_loss = 0
+        global_streaks_started_win = 0
+        global_streaks_started_loss = 0
         global_streaks_ended_win = 0
         global_streaks_ended_loss = 0
-        global_skipped_count = 0
 
         # Overall (non-strategy-filtered) win rate across all visit_stats
         global_general_wins = sum(
@@ -220,6 +234,8 @@ class SatoshiDiceAnalyzer:
                 total_streaks    = (stats.streaks_ended_with_win + stats.streaks_ended_with_loss) if has_streaks else 'N/A'
                 streaks_profit   = stats.streaks_with_profit        if has_streaks else 'N/A'
                 streaks_loss     = stats.streaks_with_loss          if has_streaks else 'N/A'
+                streaks_started_win  = stats.streaks_started_with_win   if has_streaks else 'N/A'
+                streaks_started_loss = stats.streaks_started_with_loss  if has_streaks else 'N/A'
                 streaks_ended_win  = stats.streaks_ended_with_win   if has_streaks else 'N/A'
                 streaks_ended_loss = stats.streaks_ended_with_loss  if has_streaks else 'N/A'
                 longest_streak   = stats.longest_bet_streak         if has_streaks else 'N/A'
@@ -239,6 +255,8 @@ class SatoshiDiceAnalyzer:
                     global_total_streaks     += total_streaks    if isinstance(total_streaks,    int) else 0
                     global_streaks_profit    += streaks_profit   if isinstance(streaks_profit,   int) else 0
                     global_streaks_loss      += streaks_loss     if isinstance(streaks_loss,     int) else 0
+                    global_streaks_started_win += streaks_started_win  if isinstance(streaks_started_win,  int) else 0
+                    global_streaks_started_loss+= streaks_started_loss if isinstance(streaks_started_loss, int) else 0
                     global_streaks_ended_win += streaks_ended_win  if isinstance(streaks_ended_win,  int) else 0
                     global_streaks_ended_loss+= streaks_ended_loss if isinstance(streaks_ended_loss, int) else 0
 
@@ -297,6 +315,8 @@ class SatoshiDiceAnalyzer:
             f.write(f'Global Net BTC                   : {global_net_btc:.8f}\n')
             f.write(f'==============================================\n')
             f.write(f'Total Streaks                    : {global_total_streaks}\n')
+            f.write(f'Streaks Started With Win           : {global_streaks_started_win}\n')
+            f.write(f'Streaks Started With Loss          : {global_streaks_started_loss}\n')
             f.write(f'Streaks Ended With Win           : {global_streaks_ended_win}\n')
             f.write(f'Streaks Ended With Loss          : {global_streaks_ended_loss}\n')
             f.write(f'Streaks With Profit              : {global_streaks_profit}\n')

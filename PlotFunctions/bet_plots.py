@@ -159,14 +159,14 @@ def plot_fee_match_mismatch_histogram(match_fees, mismatch_fees, strategy_name, 
 
     # Fine-grained fee buckets at the low end where most transactions cluster
     buckets = [
-        (0.0,   0.001,        '0-0.001'),
-        (0.001, 0.002,        '0.001-0.002'),
+        (0.0,   0.0005,        '0-0.0005'),
+        (0.0005, 0.001,        '0.0005-0.001'),
+        (0.001, 0.0015,        '0.001-0.0015'),
+        (0.0015, 0.002,        '0.0015-0.002'),
         (0.002, 0.003,        '0.002-0.003'),
-        (0.003, 0.004,        '0.003-0.004'),
-        (0.004, 0.005,        '0.004-0.005'),
-        (0.005, 0.01,         '0.005-0.01'),
-        (0.01,  0.25,         '0.01-0.25'),
-        (0.25,  float('inf'), '>0.25'),
+        (0.003, 0.004,         '0.003-0.004'),
+        (0.004,  0.005,         '0.004-0.005'),
+        (0.5,  float('inf'), '>0.005'),
     ]
 
     def get_bucket_label(fee):
@@ -174,7 +174,7 @@ def plot_fee_match_mismatch_histogram(match_fees, mismatch_fees, strategy_name, 
         for low, high, label in buckets:
             if low <= fee < high:
                 return label
-        return '>0.25'
+        return '>0.005'
 
     # Bin each fee value into its range for matched and mismatched separately
     match_buckets    = defaultdict(int)

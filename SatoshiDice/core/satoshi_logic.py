@@ -78,7 +78,6 @@ class SatoshiDiceLogic :
         # After this date, SatoshiDice appended the output index (txid:vout) to handle
         # multiple bets in a single transaction.
         if date_key > '2013-01-02' :
-
             out_index = self.get_out_idx(target_address, txid)
             txid = f'{txid}:{out_index}'
 

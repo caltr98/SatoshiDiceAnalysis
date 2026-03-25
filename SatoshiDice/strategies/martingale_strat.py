@@ -94,7 +94,7 @@ class Martingale(Strategy):
 
             # Record the bet in the wallet's general visit stats, this let's us find
             # the general winrate for a Wallet during the strategy visit
-            wallet_profile.record_bet(cur, dice_address, current_win, sent_amount)
+            wallet_profile.record_bet(cur, dice_address, current_win, sent_amount, block_height, block_pos)
 
             if prev_amount is None:
                 # First bet of a new streak: initialize the base unit and state
@@ -133,7 +133,6 @@ class Martingale(Strategy):
 
         print(f'Done Martingale for {wallet_profile.wallet_id} on {dice_address}')
 
-        # Saves all detected streaks into the wallet profile's streak stats
         wallet_profile.record_streak(cur, dice_address, martingale_streaks)
 
         return wallet_profile

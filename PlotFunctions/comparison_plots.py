@@ -36,7 +36,7 @@ def plot_strategy_winrate_comparison(strategy_results, output_dir):
     strategies = list(strategy_results.keys())
     # Infer the address list from the first strategy entry
     addresses  = list(next(iter(strategy_results.values())).keys())
-    colors     = ['steelblue', 'orangered']
+    colors     = ['orangered', 'steelblue']
 
     fig = go.Figure()
 
@@ -238,7 +238,7 @@ def plot_strategy_streak_outcomes(streak_outcome_results, output_dir):
     making it straightforward to compare how often each system ends a streak
     in profit vs loss.
 
-    Expected shape of streak_outcome_results:
+    Shape of streak_outcome_results:
         {
             'Martingale': {
                 '1dice97...': {
@@ -256,7 +256,7 @@ def plot_strategy_streak_outcomes(streak_outcome_results, output_dir):
     strategies = list(streak_outcome_results.keys())
     # Infer the address list from the first strategy entry
     addresses  = list(next(iter(streak_outcome_results.values())).keys())
-    colors     = ['steelblue', 'orangered', 'green']
+    colors     = ['purple', 'red', 'green']
 
     # Build paired X labels: one Profit and one Loss entry per address
     x_labels = []
@@ -310,10 +310,12 @@ def plot_strategy_streak_outcomes(streak_outcome_results, output_dir):
             tickfont=dict(color='black'),
         ),
         yaxis=dict(
-            title='Number of Streaks',
+            title='Number of Streaks (log scale)',
             title_font=dict(color='black'),
             tickfont=dict(color='black'),
-            gridcolor='lightgrey'
+            gridcolor='lightgrey',
+            type='log',
+            dtick=1
         ),
         plot_bgcolor='white',
         paper_bgcolor='white',

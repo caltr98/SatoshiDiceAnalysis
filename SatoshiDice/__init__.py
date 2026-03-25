@@ -21,5 +21,9 @@ from .core import *
 
 from .strategies import *
 
+from .strategiesonlylosses import *
+
+from .strategiesallwallets import *
+
 from .analysis import *
 

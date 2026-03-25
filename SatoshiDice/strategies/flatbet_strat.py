@@ -87,7 +87,7 @@ class FlatBet(Strategy):
             current_win = secret_key_helper.find_winner(secret, less_than)
 
             # Record the bet in the wallet's general visit stats
-            wallet_profile.record_bet(cur, dice_address, current_win, sent_amount)
+            wallet_profile.record_bet(cur, dice_address, current_win, sent_amount, block_height, block_pos)
 
             if prev_amount is None:
                 # First bet of a new streak: initialize state
@@ -135,7 +135,7 @@ class FlatBet(Strategy):
                 f'{wallet_profile.wallet_id}_flatbet.html'
             )
             os.makedirs(os.path.dirname(graph_path), exist_ok=True)
-            create_flat_bet_graph(stats.streak_history, graph_path)
+            plot_flat_bet_graph(stats.streak_history, graph_path)
 
     def plot_binomial(self, wallet_profile, strategy_name, base_save_path):
         """

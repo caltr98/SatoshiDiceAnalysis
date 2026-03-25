@@ -60,7 +60,7 @@ def plot_mismatch_by_timestamp(timestamp_stats, output_dir, file_name):
         x=sorted_hours,
         y=mismatches,
         name='Mismatches',
-        marker_color='orangered',
+        marker_color='red',
         hovertemplate='<b>%{x}</b><br>Mismatches: %{y}<extra></extra>'
     ))
 
@@ -68,7 +68,7 @@ def plot_mismatch_by_timestamp(timestamp_stats, output_dir, file_name):
         x=sorted_hours,
         y=matches,
         name='Matches',
-        marker_color='steelblue',
+        marker_color='green',
         hovertemplate='<b>%{x}</b><br>Matches: %{y}<extra></extra>'
     ))
 

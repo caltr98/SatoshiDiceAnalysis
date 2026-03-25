@@ -34,6 +34,15 @@ class BetResults :
     current_wins: int = 0
     current_losses: int = 0
 
+    # Bot detection metrics (mirrors StreakResults)
+    consecutive_block_pos_bets: int = 0 # bets with distance == 1 within the same block
+    same_block_bets: int = 0 # bets in same block (distance == 0)
+    block_pos_distances: Counter = field(default_factory=Counter) # Counter to keep track of bet distances within the same block
+    block_height_distances: Counter = field(default_factory=Counter) # Counter to keep track of block distances
+    # As there is no list like StreakResults, internal counters are needed
+    last_block_pos: int = None
+    last_block_height: int = None
+
     @property
     def net_btc_gain(self) :
         """Calculates the net profit/loss in BTC."""
@@ -55,37 +64,48 @@ class BetResults :
         longest win/loss streak record has been set.
         """
 
-        if is_win :
-
+        if is_win:
             self.current_wins += 1
             self.current_losses = 0 # Resets loss streak on a win
 
             self.longest_win_streak = max(self.current_wins, self.longest_win_streak)
 
-        else :
-
+        else:
             self.current_losses += 1
             self.current_wins = 0 # Resets win streak on a loss
 
             self.longest_loss_streak = max(self.current_losses, self.longest_loss_streak)
 
-    def update(self, is_win, amount) :
-        """
-        Processes a single bet outcome, updating wagers, wheel_bet_stats, and financial totals.
-        """
+    def update(self, is_win, amount, block_height=None, block_pos=None):
         self.btc_wagered += amount
-
         self.calculate_longest(is_win)
 
-        if is_win :
+        if is_win:
             self.total_wins += 1
-            # Profit is the total payout (amount * multiplier) minus the initial wager
             self.total_gain_btc += (amount * self.mult) - amount
-
-        else :
+        else:
             self.total_losses += 1
-            # Loss is simply the amount wagered
             self.total_loss_btc += amount
+
+        # Bot detection
+        # Checks that all values are not null
+        if all(v is not None for v in (self.last_block_height, self.last_block_pos, block_height, block_pos)):
+            block_height_distance = abs(block_height - self.last_block_height)
+            self.block_height_distances[block_height_distance] += 1
+
+            #If same block height, then check block position
+            if self.last_block_height == block_height:
+                self.same_block_bets += 1
+                bp_distance = abs(block_pos - self.last_block_pos)
+                self.block_pos_distances[bp_distance] += 1
+
+                # Check if the tx are one after another
+                if abs(block_pos - self.last_block_pos) == 1:
+                    self.consecutive_block_pos_bets += 1
+
+        # Updates internal variables
+        self.last_block_height = block_height
+        self.last_block_pos = block_pos
 
 @dataclass
 class WheelResult:
@@ -132,14 +152,17 @@ class StreakResults:
     total_loss_btc: float = 0.0
 
     # Streak outcome metrics
+    streaks_started_with_win: int = 0 # Streaks that were started by a win
+    streaks_started_with_loss: int = 0 # Started by a loss
     streaks_ended_with_win: int = 0 # Streaks that were broken by a win
-    streaks_ended_with_loss: int = 0 # by a loss
+    streaks_ended_with_loss: int = 0 # Broken by a loss
     streaks_with_profit: int = 0 # Streaks that brought a gain to a user
     streaks_with_loss: int = 0 # Streaks that lost money
 
     # Bot detection metrics
+    block_height_distances: Counter = field(default_factory=Counter)
     block_pos_distances: Counter = field(default_factory=Counter)  # distance between consecutive block positions
-    consecutive_block_pos_bets: int = 0  # bets with distance == 1
+    consecutive_block_pos_bets: int = 0  # bets with distance == 1 within the same block
     same_block_bets: int = 0    # bets in same block (distance == 0)
 
     @property
@@ -175,12 +198,11 @@ class StreakResults:
 
         profit = 0.0
 
-        for _, amount, _, is_win, *_ in streak :
-
-            if is_win :
+        for _, amount, _, is_win, *_ in streak:
+            if is_win:
                 profit += (amount * self.mult) - amount
 
-            else :
+            else:
                 profit -= amount
 
         return profit
@@ -213,6 +235,9 @@ class StreakResults:
                 bp_curr = block_positions[j]
 
                 if bh_prev is not None and bh_curr is not None:
+                    block_height_distance = abs(bh_curr - bh_prev)
+                    self.block_height_distances[block_height_distance] += 1
+
                     if bh_prev == bh_curr:
                         self.same_block_bets += 1
 
@@ -242,6 +267,13 @@ class StreakResults:
 
             # Record the initial bet amount of the streak
             self.base_bet_amounts[streak[0][1]] += 1
+
+            first_bet = streak[0]
+            _, _, _, first_win, *_ = first_bet
+            if first_win :
+                self.streaks_started_with_win += 1
+            else :
+                self.streaks_started_with_loss += 1
 
             # Gets the final bet in the streak to see if the session ended on a win/loss
             last_bet = streak[-1]
@@ -323,22 +355,70 @@ class PlayerDiceProfile:
         return sum(stats.total_losses for stats in self._active_stats.values())
 
     @property
-    def is_bot(self):
+    def is_bot_in_bets(self):
         """
-        Determines if this wallet exhibits bot-like behavior based on
-        block position data aggregated across all addresses and streaks.
-        """
-        total_same_block = sum(stats.same_block_bets for stats in self.streak_stats.values())
-        total_consecutive = sum(stats.consecutive_block_pos_bets for stats in self.streak_stats.values())
-        total_pairs = sum(
-            len(streak) - 1
-            for stats in self.streak_stats.values()
-            for streak in stats.streak_history
-            if len(streak) > 1
-        )
+        Detects bot-like betting behavior based on general bet statistics.
 
-        same_block_ratio = total_same_block / total_pairs if total_pairs > 0 else 0
-        return same_block_ratio > 0.6 or total_consecutive > 0
+        Bots tend to place bets in predictable patterns — either consecutively
+        in the same block positions or repeatedly on the same block. This method
+        flags users whose betting patterns exceed human-like randomness thresholds.
+
+        Returns:
+            bool: True if bot-like behavior is detected, False otherwise.
+        """
+        if not self.visit_stats:
+            return False
+
+        # Aggregate bet metrics across all visits
+        total_bets = sum(s.total_win_loss for s in self.visit_stats.values())
+        total_consecutive = sum(s.consecutive_block_pos_bets for s in self.visit_stats.values())
+        total_same_block = sum(s.same_block_bets for s in self.visit_stats.values())
+
+        # Require a minimum sample size to avoid false positives on low activity
+        if total_bets < 500:
+            return False
+
+        # Calculate the proportion of suspicious bet patterns
+        consecutive_ratio = total_consecutive / total_bets
+        same_block_ratio = total_same_block / total_bets
+
+        # Flag as bot if either pattern exceeds its threshold:
+        #   - >40% of bets placed consecutively in the same block position
+        #   - >60% of bets placed on the same block overall
+        return consecutive_ratio > 0.4 or same_block_ratio > 0.6
+
+    @property
+    def is_bot_in_streaks(self):
+        """
+        Detects bot-like betting behavior based on streak statistics.
+
+        mirrors is_bot_in_bets but operates on streak data rather than visit data,
+        with a lower minimum sample threshold (50 vs 500) since streaks are less
+        frequent than individual visits.
+
+        Returns:
+            bool: True if bot-like behavior is detected, False otherwise.
+        """
+        if not self.streak_stats:
+            return False
+
+        # Aggregate bet metrics across all streaks
+        total_bets = sum(s.total_win_loss for s in self.streak_stats.values())
+        total_consecutive = sum(s.consecutive_block_pos_bets for s in self.streak_stats.values())
+        total_same_block = sum(s.same_block_bets for s in self.streak_stats.values())
+
+        # Lower minimum threshold than visit stats — streaks are less frequent
+        if total_bets < 50:
+            return False
+
+        # Calculate the proportion of suspicious bet patterns
+        consecutive_ratio = total_consecutive / total_bets
+        same_block_ratio = total_same_block / total_bets
+
+        # Flag as bot if either pattern exceeds its threshold:
+        #   - >40% of bets placed consecutively in the same block position
+        #   - >60% of bets placed on the same block overall
+        return consecutive_ratio > 0.4 or same_block_ratio > 0.6
 
     # general totals — always from visit_stats regardless of strategy
     @property
@@ -353,7 +433,7 @@ class PlayerDiceProfile:
     def general_total_losses(self):
         return sum(stats.total_losses for stats in self.visit_stats.values())
 
-    def record_bet(self, cur, dice_address, is_win, amount):
+    def record_bet(self, cur, dice_address, is_win, amount, block_height, block_pos):
         """
         Logs a single bet into the player's visit_stats.
         If the player is interacting with a new dice_address for the first time,
@@ -374,7 +454,7 @@ class PlayerDiceProfile:
             )
 
         # Apply the bet outcome to the respective game's tracker
-        self.visit_stats[dice_address].update(is_win, amount)
+        self.visit_stats[dice_address].update(is_win, amount, block_height, block_pos)
 
     def record_streak(self, cur, dice_address, streak):
         """

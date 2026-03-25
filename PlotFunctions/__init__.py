@@ -23,8 +23,8 @@ from .streak_plots import *
 
 from .bet_plots import *
 
-from .timing_plots import *
-
 from .validation_plots import *
 
 from .comparison_plots import *
+
+from .bot_detection_plots import *

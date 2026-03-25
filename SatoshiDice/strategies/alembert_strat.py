@@ -100,7 +100,7 @@ class Alembert(Strategy):
             current_win = secret_key_helper.find_winner(secret, less_than)
 
             # Record the bet in the wallet's general visit stats
-            wallet_profile.record_bet(cur, dice_address, current_win, sent_amount)
+            wallet_profile.record_bet(cur, dice_address, current_win, sent_amount, block_height, block_pos)
 
             if prev_amount is None:
                 # First bet of a new streak: initialize the base unit and state
@@ -112,6 +112,9 @@ class Alembert(Strategy):
 
             # d'Alembert rule: decrease by base unit after a win, increase after a loss
             expected_btc = (prev_amount - base_bet_amount) if prev_win else (prev_amount + base_bet_amount)
+            # Enforce the d'Alembert floor: never drop below the base bet
+            if expected_btc < base_bet_amount:
+                expected_btc = base_bet_amount
 
             if self.amounts_match(sent_amount, expected_btc):
                 # Bet fits the pattern — extend the current streak

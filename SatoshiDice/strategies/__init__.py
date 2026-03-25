@@ -17,4 +17,3 @@ from .martingale_strat import *
 from .alembert_strat import *
 from .flatbet_strat import *
 from .wheel_strat import *
-
