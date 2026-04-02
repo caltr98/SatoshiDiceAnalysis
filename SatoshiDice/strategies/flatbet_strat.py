@@ -16,24 +16,32 @@ class FlatBet(Strategy):
     rounding) that would otherwise break what is effectively a constant bet.
     """
 
-    def get_interesting_wallets(self, cur, limit, **kwargs):
+    def get_interesting_wallets(self, cur, limit_per_address, **kwargs):
         """
-        Returns wallet IDs from the top-player table that interacted with
-        the given dice addresses, ordered by wallet_id and capped at limit.
+        Returns a distinct list of wallet IDs by pulling a capped amount
+        (limit_per_address) for EACH address independently.
         """
         address_list = kwargs.get('address_list', [])
-        # Build a parameterized IN clause to avoid SQL injection
-        placeholders = ','.join('?' for _ in address_list)
 
-        cur.execute(f"""
-            SELECT DISTINCT wallet_id
-            FROM top_player_wallets
-            WHERE address IN ({placeholders})
-            ORDER BY wallet_id
-            LIMIT ?
-        """, (*address_list, limit))
+        # We use a set to automatically prevent duplicate wallet IDs
+        # in case a player played on multiple addresses in your list.
+        distinct_wallets = set()
 
-        return [row[0] for row in cur.fetchall()]
+        for address in address_list:
+            cur.execute("""
+                        SELECT DISTINCT wallet_id
+                        FROM top_player_wallets
+                        WHERE address = ? AND wallet_id != '(multiple)'
+                        AND wallet_id != '-'
+                        ORDER BY wallet_id
+                        LIMIT ?
+                        """, (address, limit_per_address))
+
+            # Add the fetched wallets to our set
+            distinct_wallets.update(row[0] for row in cur.fetchall())
+
+        # Convert the set back to a sorted list for consistent processing
+        return sorted(list(distinct_wallets))
 
     def analyze(self, wallet_profile, cur, secret_key_helper, **kwargs):
         """

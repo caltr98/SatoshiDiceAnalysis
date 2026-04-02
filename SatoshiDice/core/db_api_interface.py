@@ -279,7 +279,7 @@ class DatabaseHelper:
             print(f'Error adding player wallets: {e}')
             self.conn.rollback()
 
-    def add_top_player_wallets(self, dice_addresses, limit=500):
+    def add_top_player_wallets(self, dice_addresses, limit=5000):
         """Identifies and stores the most active players for specific 1dice addresses."""
         for address in dice_addresses:
             query = """

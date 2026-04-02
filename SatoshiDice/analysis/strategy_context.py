@@ -74,8 +74,8 @@ class SatoshiDiceAnalyzer:
 
             # Save the successful profile and trigger the strategy's per-wallet visual exports
             self.wallet_profiles[wallet_id] = wallet_profile
-            self._strategy.plot_binomial(wallet_profile, self._strategy.__class__.__name__, self.base_save_path)
-            self._strategy.create_graph(wallet_profile, self._strategy.__class__.__name__, self.base_save_path)
+            #self._strategy.plot_binomial(wallet_profile, self._strategy.__class__.__name__, self.base_save_path)
+            #self._strategy.create_graph(wallet_profile, self._strategy.__class__.__name__, self.base_save_path)
 
         return self.wallet_profiles
 
@@ -100,6 +100,20 @@ class SatoshiDiceAnalyzer:
         """Aggregates initial wager amounts to show the most common starting bets globally."""
         plot_base_bet_amount_histogram(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
 
+    def create_avg_streak_profit_loss_graph(self):
+        """
+        Plots the distribution of average streak profits vs. average streak losses
+        across all analyzed wallets.
+        """
+        plot_global_avg_streak_profit_loss(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
+
+    def create_avg_streak_profit_loss_boxplot(self):
+        """
+        Plots the distribution of average streak profits vs. average streak losses
+        across all analyzed wallets.
+        """
+        plot_streak_gain_boxplot(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
+
     def create_streaks_outcome_histogram(self):
         """Plots how many streak_stats entries ended with a win vs. a loss on the final bet."""
         plot_streaks_outcome_summary(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
@@ -122,15 +136,19 @@ class SatoshiDiceAnalyzer:
         plot_days_back_to_fix_histogram(self.secret_key_helper.days_back_to_fix, self._strategy.__class__.__name__,
                                         self._output_dir)
 
-    def plot_bot_detection_overview(self):
+    def create_bot_detection_overview(self):
         """Shows bots found in streaks only, bets only, or both."""
         plot_bot_detection_overview(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
 
-    def plot_consecutive_block_pos_histogram(self):
+    def create_bot_human_heatmap(self):
+        """Generates a 3x3 heatmap classifying wallets based on general volume vs. strategy streaks."""
+        plot_bot_human_heatmap(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
+
+    def create_consecutive_block_pos_histogram(self):
         """Histogram of block position distances between consecutive bets."""
         plot_consecutive_block_pos_histogram(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
 
-    def plot_block_height_distance_histogram(self):
+    def create_block_height_distance_histogram(self):
         """Histogram of block height distances between consecutive bets."""
         plot_block_height_distance_histogram(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
 

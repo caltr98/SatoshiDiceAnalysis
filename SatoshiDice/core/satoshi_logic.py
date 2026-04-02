@@ -104,20 +104,16 @@ class SatoshiDiceLogic :
         """
 
         date_key = str(date)[:10]
-
         secret = self.secret_key_map.get(date_key, None)
 
-        if secret and isinstance(secret, (str, bytes, bytearray)) :
-
+        if secret and isinstance(secret, (str, bytes, bytearray)):
             result = self.hmac_sha512(secret, txid)
-
             first_bytes = result[:4]
             lucky_number = int(first_bytes, 16)
 
             return lucky_number
 
-        else :
-
+        else:
             return -1
 
     def find_lucky_number_with_retry(self, date, txid, target_address):
@@ -164,6 +160,9 @@ class SatoshiDiceLogic :
         if not next_tx:
             return -1
 
+        if out_amount == 0:
+            return -1
+
         # find out the sender's wallet_id from satoshi_tx_received
         self.cur.execute("""
                          SELECT received_from
@@ -195,11 +194,16 @@ class SatoshiDiceLogic :
 
         # Get the tx fee
         self.cur.execute("""
-                            SELECT sent_amount FROM satoshi_tx_sent
-                            WHERE txid = ? AND sent_to = '(fee)'
-                            """, (next_tx,))
+                         SELECT sent_amount
+                         FROM satoshi_tx_sent
+                         WHERE txid = ?
+                           AND sent_to = '(fee)'
+                         """, (next_tx,))
         fee_row = self.cur.fetchone()
         fee = fee_row[0] if fee_row else 0.0
+
+        if out_amount == 0:
+            return -1  # treat like an unresolvable bet
 
         # Check for invalid bets that were refunded (usually ~100% of the bet amount minus)
         ratio = pay_amount / out_amount
@@ -221,13 +225,17 @@ class SatoshiDiceLogic :
         algo_win = self.find_winner(lucky_number, less_than)
 
         # If our math matches the blockchain, we found the right key.
-        if algo_win == blockchain_win :
+        if algo_win == blockchain_win:
             self.match_fees[fee] += 1
             return lucky_number
 
+        # Check if the transaction occurred in the first hour of the day (UTC)
+        tx_full_datetime = datetime.strptime(str(date)[:19], '%Y-%m-%d %H:%M:%S')
+        in_midnight_window = tx_full_datetime.hour == 0
+
         # If the math disagrees with the blockchain, the server likely used a previous day's key.
         # This happens if a transaction sat unconfirmed (e.g. low fees), or the wager was placed near a key rotation (around midnight UTC).
-        for days_back in range(1, 14) :
+        for days_back in range(1, 14):
 
             prev_day = (tx_datetime - timedelta(days=days_back)).strftime('%Y-%m-%d')
             prev_secret = self.secret_key_map.get(prev_day, None)
@@ -246,13 +254,15 @@ class SatoshiDiceLogic :
             prev_algo_win = self.find_winner(prev_lucky_number, less_than)
 
             if prev_algo_win == blockchain_win:
-                self.mismatch_fees[fee] += 1
+                if not in_midnight_window:
+                    self.mismatch_fees[fee] += 1
                 self.days_back_to_fix[days_back] += 1
                 return prev_lucky_number
 
         # If all 14 days fail, default back to the current day's number
         # (Likely an error from Satoshi Dice's part, but we return the closest guess)
-        self.mismatch_fees[fee] += 1
+        if not in_midnight_window:
+            self.mismatch_fees[fee] += 1
         return lucky_number
 
     def find_winner(self, secret_num, less_than) :
