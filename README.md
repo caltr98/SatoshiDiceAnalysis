@@ -7,12 +7,14 @@ Run all commands from the repository root unless noted otherwise.
 ## Prerequisites
 
 - Python `3.10+`
-- `filteredDice.txt` from Zenodo: `[placeholder]`
-- `filteredDicemapTxHash2Ids.csv` from Zenodo: `[placeholder]`
-- a WalletExplorer CSV such as `walletexplorer-0050fa30353702a9.csv` from Zenodo: `[placeholder]`
-- optional `keys.csv` from Zenodo: `[placeholder]`
+Files from Zenodo: https://zenodo.org/uploads/19512775
+- `filteredDice.txt` from Zenodo
+- `filteredDicemapTxHash2Ids.csv`
+-  optional `keys.csv`
+Other file:
+- a WalletExplorer CSV snapshot.csv` from WalletExplorer: `https://www.walletexplorer.com/wallet/SatoshiDice.com-original?format=csv&page=all`
 
-All required input files are provided on Zenodo. Replace the placeholder links above with the final dataset URLs.
+All required input files are provided on Zenodo and WalletExplorer.
 
 Install the Python packages used by the DB builder and plotting scripts:
 
