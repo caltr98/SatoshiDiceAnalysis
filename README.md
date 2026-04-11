@@ -25,7 +25,7 @@ Start from a clean workspace, or delete any existing `my_wallet_data.db*` files 
 
 ### 1. Remap `filteredDice` to real txids
 
-If your `filteredDice.txt` still contains numeric ids, rewrite it first:
+If your `filteredDice.txt` contains numeric ids, rewrite it first:
 
 ```bash
 python3 scripts/remap_filtered_dice_txids.py \
