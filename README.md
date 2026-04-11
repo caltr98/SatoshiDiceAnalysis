@@ -183,9 +183,7 @@ SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet
 SatoshiDiceAnalysis/Analysis_Results/Global_Results/WinrateFinder
 ```
 
-`WinrateFinder` appears after you run `run_winrate_analysis.py`.
-
-Typical outputs inside each strategy folder include:
+Outputs inside each strategy folder include:
 
 - summary text files
 - plot payload JSON files
@@ -194,15 +192,6 @@ Typical outputs inside each strategy folder include:
 - `.html` plots
 - `.pdf` plots
 
-Examples:
-
-```text
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/Martingale/progression_stats_Martingale_summary.txt
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/Martingale/progression_stats_Martingale_plot_payload.json
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/Martingale/Martingale_block_height_distances.html
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet/FlatBet_net_btc_binned_summary.html
-```
-
 ### Default Filename Prefixes
 
 - combined progression run: `progression_stats`
@@ -210,8 +199,6 @@ SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet/FlatBet_net_btc_binn
 - single FlatBet run: `flatbet_stats`
 - single d'Alembert run: `alembert_stats`
 - single Winrate run: `winrate_stats`
-
-This is why the summary and payload files differ slightly depending on which script generated them.
 
 ## 5. Rebuild Plots Without Recomputing The Analysis
 
