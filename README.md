@@ -21,9 +21,6 @@ pip install pandas plotly kaleido matplotlib seaborn tqdm requests
 ```
 
 ## Build From Scratch
-
-This project uses SQLite, not MySQL.
-
 Start from a clean workspace, or delete any existing `my_wallet_data.db*` files before rebuilding.
 
 ### 1. Remap `filteredDice` to real txids
