@@ -67,10 +67,6 @@ class DatabaseHelper:
         # filter out CoinJoin transactions, as they obfuscate the true sender/receiver.
         df = df[~df['received_from'].astype(str).str.contains('CoinJoinMess', na=False)]
         df = df[~df['sent_to'].astype(str).str.contains('CoinJoinMess', na=False)]
-        df = df[~df['received_from'].astype(str).str.contains('-', na=False)]
-        df = df[~df['sent_to'].astype(str).str.contains('-', na=False)]
-        df = df[~df['received_from'].astype(str).str.contains('(multiple)', na=False)]
-        df = df[~df['sent_to'].astype(str).str.contains('(multiple)', na=False)]
 
         # populate satoshi_tx_received
         df_received = df[df['received_from'].notna() & df['received_amount'].notna()][
@@ -279,7 +275,7 @@ class DatabaseHelper:
             print(f'Error adding player wallets: {e}')
             self.conn.rollback()
 
-    def add_top_player_wallets(self, dice_addresses, limit=5000):
+    def add_top_player_wallets(self, dice_addresses, limit=50):
         """Identifies and stores the most active players for specific 1dice addresses."""
         for address in dice_addresses:
             query = """

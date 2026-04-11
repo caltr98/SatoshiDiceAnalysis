@@ -1,7 +1,6 @@
 import os
 
 from SatoshiDice.core import Strategy, PlayerDiceProfile
-from PlotFunctions import plot_binomial_bet_graph
 
 class WinrateFinder(Strategy):
     """
@@ -24,13 +23,8 @@ class WinrateFinder(Strategy):
         No address filtering is applied because this strategy analyses all
         dice addresses a wallet has interacted with.
         """
-        cur.execute("""
-            SELECT wallet_id
-            FROM top_player_wallets
-            ORDER BY total_bets DESC
-            LIMIT ?
-        """, (limit,))
-        return [row[0] for row in cur.fetchall()]
+        offset = kwargs.get('offset', 0)
+        return self._get_ranked_wallets(cur, limit, offset=offset)
 
     def analyze(self, wallet_profile, cur, secret_key_helper, **kwargs):
         """
@@ -41,46 +35,77 @@ class WinrateFinder(Strategy):
         Unlike the pattern-based strategies, no streak state is maintained —
         each bet is evaluated independently and all bets are kept.
         """
-        # Fetch all bets sent by this wallet across all dice addresses
+        outcome_mode = kwargs.get('outcome_mode', 'hash')
+        target_address = kwargs.get('dice_address')
+        preloaded_tx_map = kwargs.get('preloaded_tx_map')
+
+        if preloaded_tx_map is not None:
+            if target_address:
+                address_items = [(target_address, preloaded_tx_map.get(target_address, []))]
+            else:
+                address_items = sorted(preloaded_tx_map.items())
+
+            total_bets = sum(len(tx_rows) for _, tx_rows in address_items)
+            if total_bets == 0:
+                return wallet_profile
+
+            wallet_profile.total_bets_analyzed += total_bets
+
+            for dice_address, tx_rows in address_items:
+                for _, sent_amount, _, stored_win, block_height, block_pos in tx_rows:
+                    if sent_amount is None:
+                        continue
+                    wallet_profile.record_bet(cur, dice_address, stored_win, sent_amount, block_height, block_pos)
+
+            return wallet_profile
+
         query = """
-            SELECT st.date, st.received_amount, st.txid, st.block_height, st.block_pos
+            SELECT st.date, st.received_amount, st.txid, sa.address, dc.less_than, st.block_height, st.block_pos
             FROM satoshi_tx_received st
             JOIN satoshi_addresses sa ON st.txid = sa.txid
+            JOIN dice_chances dc ON sa.address = dc.address
             WHERE st.received_from = ?
         """
-        cur.execute(query, (wallet_profile.wallet_id,))
+        params = [wallet_profile.wallet_id]
+        if target_address:
+            query += " AND sa.address = ?"
+            params.append(target_address)
+        query += " ORDER BY st.date ASC, st.block_height ASC, st.block_pos ASC, st.txid ASC"
+        cur.execute(query, tuple(params))
         tx_info = cur.fetchall()
 
         if not tx_info:
-            return
+            return wallet_profile
 
-        for tx_date, sent_amount, txid in tx_info:
+        wallet_profile.total_bets_analyzed += len(tx_info)
 
-            # Look up the dice address and its winning threshold for this specific TX
-            query = """
-                SELECT sa.address, dc.less_than
-                FROM satoshi_addresses sa
-                JOIN dice_chances dc ON sa.address = dc.address
-                WHERE txid = ?
-            """
-            cur.execute(query, (txid,))
-            row          = cur.fetchone()
-            dice_address = row[0]
-            less_than    = row[1]
-
-            # Resolve the server's secret number for this transaction
-            secret = secret_key_helper.find_lucky_number_with_retry(tx_date, txid, dice_address)
-
-            if secret == -1:
-                # Secret could not be verified — skip this bet
+        for tx_date, sent_amount, txid, dice_address, less_than, block_height, block_pos in tx_info:
+            if sent_amount is None:
                 continue
 
-            current_win = secret_key_helper.find_winner(secret, less_than)
+            if outcome_mode == 'wager_table':
+                outcome = secret_key_helper.get_wager_event(txid, dice_address)
+                if outcome is None:
+                    continue
+                current_win = outcome['blockchain_win']
+            elif outcome_mode == 'blockchain':
+                outcome = secret_key_helper.resolve_bet_outcome(
+                    tx_date,
+                    txid,
+                    dice_address,
+                    outcome_mode=outcome_mode,
+                )
+                if outcome is None:
+                    continue
+                current_win = outcome['win']
+            else:
+                secret = secret_key_helper.find_lucky_number_with_retry(tx_date, txid, dice_address)
+                if secret == -1:
+                    continue
+                current_win = secret_key_helper.find_winner(secret, less_than)
 
-            # Record the bet outcome in the wallet's general visit stats
-            wallet_profile.record_bet(cur, dice_address, current_win, sent_amount)
+            wallet_profile.record_bet(cur, dice_address, current_win, sent_amount, block_height, block_pos)
 
-        print(f'Done Winrate for {wallet_profile.wallet_id}')
         return wallet_profile
 
     def create_graph(self, wallet_profile, strategy_name, base_save_path):
@@ -93,6 +118,7 @@ class WinrateFinder(Strategy):
         in the wallet's visit_stats, comparing observed win rate against the
         expected distribution for that address's win probability.
         """
+        from PlotFunctions import plot_binomial_bet_graph
 
         for dice_address, stats in wallet_profile.visit_stats.items():
             binomial_distribution_path = os.path.join(

@@ -1,0 +1,23 @@
+=== Alembert Analysis Summary ===
+Total Wallets Analyzed           : 307230
+Total Bets Analyzed              : 4683589
+Global General Bets              : 748422
+Global General Win Rate          : 52.39%
+==============================================
+Total Alembert Bets       : 9674
+Global Alembert Wins      : 6440
+Global Alembert Losses    : 3234
+Global Alembert Win Rate  : 66.57%
+Total BTC Wagered                : 3551.26872096
+Global Net BTC                   : -967.88468597
+==============================================
+Total Streaks                    : 1143
+Streaks Started With Win         : 699
+Streaks Started With Loss        : 444
+Streaks Ended With Win           : 410
+Streaks Ended With Loss          : 733
+Streaks With Profit              : 906
+Streaks With Loss                : 237
+Address Changes                 : 275
+Streak Profit Rate               : 79.27%
+==============================================

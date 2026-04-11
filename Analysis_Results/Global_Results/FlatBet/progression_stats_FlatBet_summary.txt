@@ -1,0 +1,23 @@
+=== FlatBet Analysis Summary ===
+Total Wallets Analyzed           : 307230
+Total Bets Analyzed              : 4683589
+Global General Bets              : 4683589
+Global General Win Rate          : 44.45%
+==============================================
+Total FlatBet Bets       : 1096010
+Global FlatBet Wins      : 470918
+Global FlatBet Losses    : 625092
+Global FlatBet Win Rate  : 42.97%
+Total BTC Wagered                : 195385.66313200
+Global Net BTC                   : -350.37337915
+==============================================
+Total Streaks                    : 76446
+Streaks Started With Win         : 37969
+Streaks Started With Loss        : 38477
+Streaks Ended With Win           : 31842
+Streaks Ended With Loss          : 44604
+Streaks With Profit              : 38798
+Streaks With Loss                : 37609
+Address Changes                 : 0
+Streak Profit Rate               : 50.75%
+==============================================

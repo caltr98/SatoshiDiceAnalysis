@@ -9,7 +9,7 @@ def setup_database():
         date TEXT,
         received_from TEXT,
         received_amount REAL,
-        txid TEXT PRIMARY KEY
+        txid TEXT PRIMARY KEY,
         block_height INTEGER,
         block_pos INTEGER
     )""")
@@ -77,6 +77,60 @@ def setup_database():
         address TEXT,
         PRIMARY KEY (wallet_id, address)
     )""")
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS wager_events (
+        bet_txid TEXT PRIMARY KEY,
+        bet_date TEXT,
+        block_height INTEGER,
+        wallet_id TEXT,
+        dice_address TEXT,
+        bet_amount REAL,
+        payout_txid TEXT,
+        payout_amount REAL,
+        fee_amount REAL,
+        blockchain_win INTEGER,
+        profit_amount REAL,
+        algo1_lucky_number INTEGER,
+        algo1_win INTEGER,
+        algo1_is_same_day_key INTEGER,
+        algo2_lucky_number INTEGER,
+        algo2_win INTEGER,
+        algo2_is_same_day_key INTEGER
+    )""")
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS wager_wallet_counts (
+        wallet_id TEXT,
+        dice_address TEXT,
+        bet_count INTEGER NOT NULL,
+        PRIMARY KEY (wallet_id, dice_address)
+    )""")
+
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_wager_events_wallet_address_date
+    ON wager_events (wallet_id, dice_address, bet_date, bet_txid)
+    """)
+
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_wager_events_address_wallet_date
+    ON wager_events (dice_address, wallet_id, bet_date, bet_txid)
+    """)
+
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_wager_events_wallet_date
+    ON wager_events (wallet_id, bet_date, bet_txid)
+    """)
+
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_wager_wallet_counts_address_wallet
+    ON wager_wallet_counts (dice_address, wallet_id, bet_count)
+    """)
+
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_wager_wallet_counts_wallet
+    ON wager_wallet_counts (wallet_id, bet_count)
+    """)
 
     conn.commit()
     conn.close()

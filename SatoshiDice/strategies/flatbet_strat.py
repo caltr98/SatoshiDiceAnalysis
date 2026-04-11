@@ -1,7 +1,6 @@
 import os
 
 from SatoshiDice.core import Strategy
-from PlotFunctions import plot_flat_bet_graph, plot_binomial_bet_graph
 
 
 class FlatBet(Strategy):
@@ -16,32 +15,14 @@ class FlatBet(Strategy):
     rounding) that would otherwise break what is effectively a constant bet.
     """
 
-    def get_interesting_wallets(self, cur, limit_per_address, **kwargs):
+    def get_interesting_wallets(self, cur, limit, **kwargs):
         """
-        Returns a distinct list of wallet IDs by pulling a capped amount
-        (limit_per_address) for EACH address independently.
+        Returns the top wallet IDs that interacted with the target dice
+        addresses, ranked directly from the filteredDice-enriched DB.
         """
         address_list = kwargs.get('address_list', [])
-
-        # We use a set to automatically prevent duplicate wallet IDs
-        # in case a player played on multiple addresses in your list.
-        distinct_wallets = set()
-
-        for address in address_list:
-            cur.execute("""
-                        SELECT DISTINCT wallet_id
-                        FROM top_player_wallets
-                        WHERE address = ? AND wallet_id != '(multiple)'
-                        AND wallet_id != '-'
-                        ORDER BY wallet_id
-                        LIMIT ?
-                        """, (address, limit_per_address))
-
-            # Add the fetched wallets to our set
-            distinct_wallets.update(row[0] for row in cur.fetchall())
-
-        # Convert the set back to a sorted list for consistent processing
-        return sorted(list(distinct_wallets))
+        offset = kwargs.get('offset', 0)
+        return self._get_ranked_wallets(cur, limit, address_list=address_list, offset=offset)
 
     def analyze(self, wallet_profile, cur, secret_key_helper, **kwargs):
         """
@@ -52,19 +33,29 @@ class FlatBet(Strategy):
         A new streak begins whenever the amount drifts outside that band,
         and the previous streak is saved if it meets the minimum length threshold.
         """
-        min_length   = kwargs.get('min_length', 3)
+        min_length   = kwargs.get('min_length', 6)
         dice_address = kwargs.get('dice_address')
+        outcome_mode = kwargs.get('outcome_mode', 'hash')
+        preloaded_tx_map = kwargs.get('preloaded_tx_map')
 
-        # Fetch all bets from this wallet to this dice address, oldest first
-        query = """
-            SELECT st.date, st.received_amount, st.txid, st.block_height, st.block_pos
-            FROM satoshi_tx_received st
-            JOIN satoshi_addresses sa ON st.txid = sa.txid
-            WHERE st.received_from = ? AND sa.address LIKE ?
-            ORDER BY st.date ASC
-        """
-        cur.execute(query, (wallet_profile.wallet_id, dice_address))
-        tx_info = cur.fetchall()
+        if preloaded_tx_map is not None:
+            tx_info = preloaded_tx_map.get(dice_address, [])
+        elif outcome_mode == 'wager_table':
+            tx_info = secret_key_helper.get_wager_table_bets(wallet_profile.wallet_id, dice_address)
+        else:
+            # Fetch all bets from this wallet to this dice address, oldest first
+            query = """
+                SELECT st.date, st.received_amount, st.txid, st.block_height, st.block_pos
+                FROM satoshi_tx_received st
+                JOIN satoshi_addresses sa ON st.txid = sa.txid
+                WHERE st.received_from = ? AND sa.address LIKE ?
+                ORDER BY st.date ASC
+            """
+            cur.execute(query, (wallet_profile.wallet_id, dice_address))
+            tx_info = [
+                (tx_date, sent_amount, txid, None, block_height, block_pos)
+                for tx_date, sent_amount, txid, block_height, block_pos in cur.fetchall()
+            ]
 
         if not tx_info:
             return None
@@ -76,23 +67,26 @@ class FlatBet(Strategy):
         current_streak   = []  # Bets accumulated in the streak being built
         prev_amount      = None  # Amount wagered on the previous bet
 
-        # Look up the winning threshold for this dice address
-        cur.execute("SELECT less_than FROM dice_chances WHERE address = ?", (dice_address,))
-        less_than = cur.fetchone()[0]
-
-        for tx_date, sent_amount, txid, block_height, block_pos in tx_info:
+        for tx_date, sent_amount, txid, stored_win, block_height, block_pos in tx_info:
 
             if sent_amount is None:
                 continue
 
-            # Resolve the server's secret number for this transaction
-            secret = secret_key_helper.find_lucky_number_with_retry(tx_date, txid, dice_address)
+            if outcome_mode == 'wager_table':
+                current_win = stored_win
+            else:
+                outcome = secret_key_helper.resolve_bet_outcome(
+                    tx_date,
+                    txid,
+                    dice_address,
+                    outcome_mode=outcome_mode,
+                )
 
-            if secret == -1:
-                # Secret could not be verified — skip this bet
-                continue
+                if outcome is None:
+                    # Bet could not be resolved under the selected outcome mode
+                    continue
 
-            current_win = secret_key_helper.find_winner(secret, less_than)
+                current_win = outcome['win']
 
             # Record the bet in the wallet's general visit stats
             wallet_profile.record_bet(cur, dice_address, current_win, sent_amount, block_height, block_pos)
@@ -124,7 +118,7 @@ class FlatBet(Strategy):
 
         # Persist all detected streaks into the wallet profile's streak stats
         wallet_profile.record_streak(cur, dice_address, flat_bet_streaks)
-        print(f'Done Flatbet for {wallet_profile.wallet_id} on {dice_address}')
+
         return wallet_profile
 
     def create_graph(self, wallet_profile, strategy_name, base_save_path):
@@ -132,6 +126,8 @@ class FlatBet(Strategy):
         Generates an interactive HTML graph of the flat-bet streak history
         for each dice address in the wallet's streak stats.
         """
+        from PlotFunctions import plot_flat_bet_graph
+
 
         for dice_address, stats in wallet_profile.streak_stats.items():
             graph_path = os.path.join(
@@ -150,6 +146,7 @@ class FlatBet(Strategy):
         Generates a binomial distribution overlay plot for each dice address,
         comparing the observed streak win rate against the expected distribution.
         """
+        from PlotFunctions import plot_binomial_bet_graph
 
         for dice_address, stats in wallet_profile.streak_stats.items():
             binomial_distribution_path = os.path.join(

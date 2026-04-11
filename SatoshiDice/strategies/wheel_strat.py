@@ -6,7 +6,6 @@ from copy import deepcopy
 import networkx as nx
 
 from SatoshiDice.core import Strategy, PlayerDiceProfile, WheelResult
-from PlotFunctions import plot_wheel_graph, plot_binomial_bet_graph
 
 
 class WheelPatternFinder(Strategy):
@@ -36,15 +35,10 @@ class WheelPatternFinder(Strategy):
         Returns the top wallet IDs by total bet count, capped at limit.
         Unlike other strategies, wheel detection is not filtered by address
         because a wheel can span multiple dice addresses in one chain.
-        Instead we query for the top ? wallets
+        Instead we rank directly from the filteredDice-enriched DB.
         """
-        cur.execute("""
-            SELECT wallet_id
-            FROM top_player_wallets
-            ORDER BY total_bets DESC
-            LIMIT ?
-        """, (limit,))
-        return [row[0] for row in cur.fetchall()]
+        offset = kwargs.get('offset', 0)
+        return self._get_ranked_wallets(cur, limit, offset=offset)
 
     def analyze(self, wallet_profile, cur, secret_key_helper, **kwargs):
         """
@@ -194,7 +188,14 @@ class WheelPatternFinder(Strategy):
                             if secret_num != -1:
                                 # Outcome is known — record the bet and color the edge accordingly
                                 has_won = secret_key_helper.find_winner(secret_num, less_than_val)
-                                temp_profile.record_bet(cur, out_address, has_won, sent_amount)
+                                temp_profile.record_bet(
+                                    cur,
+                                    out_address,
+                                    has_won,
+                                    sent_amount,
+                                    output_data["block_height"],
+                                    output_data["block_pos"],
+                                )
 
                                 if has_won:
                                     G.add_edge(current_tx, unique_hub_id,
@@ -257,6 +258,8 @@ class WheelPatternFinder(Strategy):
         Exports each discovered wheel as an interactive HTML graph file,
         numbered sequentially (wheel_00.html, wheel_01.html, …).
         """
+        from PlotFunctions import plot_wheel_graph
+
         bfs_tree_dir = os.path.join(base_save_path, 'WalletID Analysis', 'wheel', wallet_profile.wallet_id)
         os.makedirs(bfs_tree_dir, exist_ok=True)
 
@@ -270,6 +273,8 @@ class WheelPatternFinder(Strategy):
         Generates a binomial distribution overlay plot for each dice address
         found in the wallet's visit stats across all discovered wheels.
         """
+        from PlotFunctions import plot_binomial_bet_graph
+
         for dice_address, stats in wallet_profile.visit_stats.items():
 
             binomial_distribution_path = os.path.join(

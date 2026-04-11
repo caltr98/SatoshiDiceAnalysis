@@ -12,6 +12,14 @@ import json
 import networkx as nx
 from pyvis.network import Network
 
+from .palette import (
+    EDGE_NEUTRAL_COLOR,
+    LOSS_COLOR,
+    NODE_DEFAULT_COLOR,
+    NODE_HIGHLIGHT_COLOR,
+    WIN_COLOR,
+)
+
 
 def plot_wheel_graph(G, output_file='wallet_graph.html'):
     """
@@ -25,7 +33,7 @@ def plot_wheel_graph(G, output_file='wallet_graph.html'):
 
     Node size distinguishes dice-address hubs (star shape, size 22) from plain
     transaction nodes (dot shape, size 14). Edge colors carry outcome meaning:
-    green = win, red = loss, gray = unknown.
+    shared-palette win/loss/unknown values.
 
     Note: pyvis uses a left-handed coordinate system, so X and Y from NetworkX
     are swapped and Y is negated to produce a conventional top-down layout.
@@ -47,7 +55,7 @@ def plot_wheel_graph(G, output_file='wallet_graph.html'):
       "edges": {
         "smooth": { "type": "curvedCW", "roundness": 0.2 },
         "arrows": { "to": { "enabled": true, "scaleFactor": 0.6 } },
-        "font": { "size": 22, "color": "#4a5568", "align": "middle" }
+        "font": { "size": 22, "color": "#5B6C8F", "align": "middle" }
       },
       "nodes": {
         "font": { "size": 22, "color": "#1a1a2e" },
@@ -79,11 +87,11 @@ def plot_wheel_graph(G, output_file='wallet_graph.html'):
             label=attrs.get('label', str(node_id)[:10]),
             title=attrs.get('title', ''),
             color={
-                'background': attrs.get('color', '#4a5568'),
+                'background': attrs.get('color', NODE_DEFAULT_COLOR),
                 'border': '#1a1a2e',
                 'highlight': {
                     'background': '#f3f4f6',
-                    'border': '#6b46c1'
+                    'border': NODE_HIGHLIGHT_COLOR
                 }
             },
             shape=attrs.get('shape', 'dot'),
@@ -102,7 +110,7 @@ def plot_wheel_graph(G, output_file='wallet_graph.html'):
             str(dst),
             title=attrs.get('title', ''),
             label=attrs.get('label', ''),
-            color=attrs.get('color', '#9ca3af'),
+            color=attrs.get('color', EDGE_NEUTRAL_COLOR),
             dashes=attrs.get('dashes', False),
             width=2
         )
@@ -115,7 +123,8 @@ def plot_martingale_graph(martingale_streaks, filename='martingale_graph.html'):
     """
     Renders detected Martingale streaks as a column-per-streak node graph.
 
-    Each bet is a square node colored green (win) or red (loss). Nodes within
+    Each bet is a square node colored with the shared high-contrast win/loss
+    palette. Nodes within
     the same streak are laid out vertically (increasing Y), and streaks are
     spaced horizontally so all streaks are visible side-by-side.
 
@@ -139,7 +148,7 @@ def plot_martingale_graph(martingale_streaks, filename='martingale_graph.html'):
         for i, (tx_date, received_amount, txid, current_win, *_) in enumerate(streak):
 
             short_id = f'{txid[:8]}...'
-            color    = '#2ecc71' if current_win else '#e74c3c'
+            color    = WIN_COLOR if current_win else LOSS_COLOR
             node_id  = f'{streak_id}_{txid}'  # namespaced to avoid collisions across streaks
 
             net.add_node(
@@ -165,7 +174,7 @@ def plot_martingale_graph(martingale_streaks, filename='martingale_graph.html'):
                     node_id,
                     label=edge_label,
                     title=f'{prev_amount:.4f} → {received_amount:.4f}',
-                    color='#848484'
+                    color=EDGE_NEUTRAL_COLOR
                 )
 
     options = {
@@ -174,7 +183,7 @@ def plot_martingale_graph(martingale_streaks, filename='martingale_graph.html'):
             'font': {'color': '#333333', 'size': 12}
         },
         'edges': {
-            'color': {'color': '#848484', 'highlight': '#333333'},
+            'color': {'color': EDGE_NEUTRAL_COLOR, 'highlight': '#333333'},
             'arrows': {'to': {'enabled': True, 'scaleFactor': 0.5}},
             'font': {'color': '#555555', 'size': 12, 'background': 'white'}
         },
@@ -194,7 +203,8 @@ def plot_alembert_graph(alembert_streaks, filename='alembert_graph.html'):
     """
     Renders detected D'Alembert streaks as a column-per-streak node graph.
 
-    Layout mirrors create_martingale_graph: green nodes for wins, red for losses,
+    Layout mirrors create_martingale_graph, using the same high-contrast
+    win/loss palette,
     streaks spread horizontally, bets stacked vertically within each streak.
 
     Edge labels show the actual BTC change applied between consecutive bets,
@@ -215,7 +225,7 @@ def plot_alembert_graph(alembert_streaks, filename='alembert_graph.html'):
         for i, (tx_date, received_amount, txid, current_win, *_) in enumerate(streak):
 
             short_id = f'{txid[:8]}...'
-            color    = '#2ecc71' if current_win else '#e74c3c'
+            color    = WIN_COLOR if current_win else LOSS_COLOR
             node_id  = f'{streak_id}_{txid}'  # namespaced to avoid collisions across streaks
 
             net.add_node(
@@ -245,7 +255,7 @@ def plot_alembert_graph(alembert_streaks, filename='alembert_graph.html'):
                     node_id,
                     label=edge_label,
                     title=f'{prev_amount:.4f} → {received_amount:.4f}',
-                    color='#848484'
+                    color=EDGE_NEUTRAL_COLOR
                 )
 
     options = {
@@ -272,8 +282,9 @@ def plot_flat_bet_graph(flat_bet_streaks, filename='flat_bet_graph.html'):
     """
     Renders detected flat-bet streaks as a column-per-streak node graph.
 
-    Layout and color scheme are identical to the other streak graphs (green =
-    win, red = loss, columns per streak, vertical bet order). Because flat
+    Layout and color scheme are identical to the other streak graphs
+    (high-contrast win/loss nodes, columns per streak, vertical bet order).
+    Because flat
     betting uses a constant amount, edges carry no label — only a hover tooltip
     showing the two amounts — so the graph focuses purely on the win/loss
     sequence rather than bet-size progression.
@@ -292,7 +303,7 @@ def plot_flat_bet_graph(flat_bet_streaks, filename='flat_bet_graph.html'):
         for i, (tx_date, received_amount, txid, current_win, *_) in enumerate(streak):
 
             short_id = f'{txid[:8]}...'
-            color    = '#2ecc71' if current_win else '#e74c3c'
+            color    = WIN_COLOR if current_win else LOSS_COLOR
             node_id  = f'{streak_id}_{txid}'  # namespaced to avoid collisions across streaks
 
             net.add_node(
@@ -315,7 +326,7 @@ def plot_flat_bet_graph(flat_bet_streaks, filename='flat_bet_graph.html'):
                     prev_node_id,
                     node_id,
                     title=f'{prev_amount:.4f} → {received_amount:.4f}',
-                    color='#848484'
+                    color=EDGE_NEUTRAL_COLOR
                 )
 
     options = {

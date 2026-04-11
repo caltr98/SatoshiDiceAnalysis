@@ -1,26 +1,138 @@
 """
 bot_detection_plots.py
 ----------------------
-Visualization functions for bot detection analysis:
-- create_bot_or_human_histogram         — bot vs human wallet classification
-- plot_bot_detection_overview           — stacked bar: bots in streaks only / bets only / both
-- plot_consecutive_block_pos_histogram  — histogram of consecutive block position distances
-- plot_block_height_distance_histogram  — histogram of block height distances between bets
+Visualization functions for bot detection analysis.
 """
 
-import os
+from __future__ import annotations
+
 import math
-import plotly.graph_objects as go
+import os
 from collections import Counter
 
-def create_bot_or_human_histogram(wallet_profiles, strategy_name, output_dir):
-    """
-    Two-bar chart: how many wallets were classified as bots vs humans.
+import plotly.graph_objects as go
 
-    A wallet is flagged as a bot if is_bot_in_bets or is_bot_in_streaks is True.
-    Sets are used to deduplicate wallets that appear under multiple dice addresses.
-    """
+from .palette import (
+    BOT_COLOR,
+    HUMAN_COLOR,
+    MATCH_COLOR,
+    MISMATCH_COLOR,
+    MISSING_COLOR,
+    NODE_HIGHLIGHT_COLOR,
+    get_strategy_display_name,
+)
+
+
+PLOT_STYLE_DEFAULTS = {
+    "title_font_size": 28,
+    "axis_title_font_size": 28,
+    "tick_font_size": 24,
+    "legend_font_size": 24,
+    "legend_title_font_size": 24,
+    "annotation_font_size": 24,
+    "text_font_size": 24,
+    "height": 600,
+    "width": 1280,
+    "margin_top": 200,
+    "margin_right": 50,
+}
+
+ADDRESS_CHANGE_BINS = (
+    "0",
+    "1",
+    "2",
+    "3-5",
+    "6-10",
+    "11-25",
+    "26-50",
+    "51-100",
+    "101+",
+)
+
+
+def _style_with_overrides(style=None):
+    merged = dict(PLOT_STYLE_DEFAULTS)
+    if style:
+        merged.update(style)
+    return merged
+
+
+def _write_plot(fig, output_dir, base_name, style):
     os.makedirs(output_dir, exist_ok=True)
+    html_path = os.path.join(output_dir, f"{base_name}.html")
+    pdf_path = os.path.join(output_dir, f"{base_name}.pdf")
+    fig.write_html(html_path)
+    fig.write_image(pdf_path, width=max(style["width"], 1600), height=max(style["height"], 900))
+
+
+def _address_change_bucket(value):
+    value = max(int(value), 0)
+    if value == 0:
+        return "0"
+    if value == 1:
+        return "1"
+    if value == 2:
+        return "2"
+    if value <= 5:
+        return "3-5"
+    if value <= 10:
+        return "6-10"
+    if value <= 25:
+        return "11-25"
+    if value <= 50:
+        return "26-50"
+    if value <= 100:
+        return "51-100"
+    return "101+"
+
+
+def _collect_address_change_counts(wallet_profiles):
+    address_change_counts = Counter()
+    bot_counts = {
+        "Not Bot": Counter(),
+        "Bot": Counter(),
+    }
+
+    for profile in wallet_profiles.values():
+        if not profile.streak_stats:
+            continue
+
+        total_streaks = sum(
+            stats.streaks_ended_with_win + stats.streaks_ended_with_loss
+            for stats in profile.streak_stats.values()
+        )
+        if total_streaks <= 0:
+            continue
+
+        address_changes = sum(
+            getattr(stats, "address_changes", 0)
+            for stats in profile.streak_stats.values()
+        )
+        address_change_counts[address_changes] += 1
+        bot_key = "Bot" if profile.is_bot else "Not Bot"
+        bot_counts[bot_key][address_changes] += 1
+
+    return address_change_counts, bot_counts
+
+
+def _bin_address_change_counts(raw_counts):
+    binned = Counter({label: 0 for label in ADDRESS_CHANGE_BINS})
+    for raw_value, count in raw_counts.items():
+        binned[_address_change_bucket(raw_value)] += count
+    return binned
+
+
+def _summarize_address_change_counts(raw_counts):
+    total_wallets = sum(raw_counts.values())
+    changed_wallets = sum(count for value, count in raw_counts.items() if int(value) > 0)
+    total_changes = sum(int(value) * count for value, count in raw_counts.items())
+    avg_changes = total_changes / total_wallets if total_wallets > 0 else 0.0
+    return total_wallets, changed_wallets, avg_changes
+
+
+def create_bot_or_human_histogram(wallet_profiles, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
 
     bot_wallets = set()
     human_wallets = set()
@@ -35,44 +147,43 @@ def create_bot_or_human_histogram(wallet_profiles, strategy_name, output_dir):
     bot_pct = len(bot_wallets) / total_wallets * 100 if total_wallets > 0 else 0
     human_pct = len(human_wallets) / total_wallets * 100 if total_wallets > 0 else 0
 
-    labels = ['<b>Human</b>', '<b>Bot</b>']
+    labels = ["<b>Human</b>", "<b>Bot</b>"]
     values = [len(human_wallets), len(bot_wallets)]
-    colors = ['steelblue', 'orangered']
 
     fig = go.Figure()
-
     fig.add_trace(go.Bar(
         x=labels,
         y=values,
-        marker_color=colors,
-        text=[f'<b>{v}</b>' for v in values],
-        textposition='outside',
-        textfont=dict(size=24, color='black'),
-        hovertemplate='<b>%{x}</b><br>Count: %{y}<extra></extra>'
+        marker_color=[HUMAN_COLOR, BOT_COLOR],
+        text=[f"<b>{value}</b>" for value in values],
+        textposition="outside",
+        textfont=dict(size=style["text_font_size"], color="black"),
+        hovertemplate="<b>%{x}</b><br>Count: %{y}<extra></extra>",
     ))
 
     fig.update_layout(
-        font=dict(size=18, color='black'),
+        font=dict(size=18, color="black"),
         title=dict(
-            text=f'<b>Bot vs Human Wallets — {strategy_name}</b>',
-            font=dict(size=28, color='black')
+            text=f"<b>Bot vs Human Wallets - {display_name}</b>",
+            font=dict(size=style["title_font_size"], color="black"),
         ),
         xaxis=dict(
-            title='<b>Wallet Type</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=24, color='black'),
-            showgrid=False
+            title="<b>Wallet Type</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            showgrid=False,
         ),
         yaxis=dict(
-            title='<b>Number of Wallets</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=24, color='black'),
-            gridcolor='lightgrey'
+            title="<b>Number of Wallets</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
         ),
-        margin=dict(t=200, r=50),
-        plot_bgcolor='white',
-        paper_bgcolor='white',
-        height=600
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        height=style["height"],
+        width=style["width"],
     )
 
     fig.add_annotation(
@@ -81,33 +192,96 @@ def create_bot_or_human_histogram(wallet_profiles, strategy_name, output_dir):
             f"<b>Human:</b> {len(human_wallets)} ({human_pct:.1f}%)<br>"
             f"<b>Bot:</b> {len(bot_wallets)} ({bot_pct:.1f}%)"
         ),
-        xref='paper', yref='paper',
-        x=1.0, y=1.15,
-        xanchor='right',
-        yanchor='bottom',
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
         showarrow=False,
-        align='right',
-        font=dict(size=24, color='black'),
-        bgcolor='white',
-        bordercolor='black',
-        borderwidth=2
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
     )
 
-    html_path = os.path.join(output_dir, 'bot_vs_human.html')
-    pdf_path = os.path.join(output_dir, 'bot_vs_human.pdf')
-    fig.write_html(html_path)
-    fig.write_image(pdf_path, width=1920, height=1080)
-    print(f"Bot vs human graph saved as HTML and PDF to '{output_dir}'.")
+    _write_plot(fig, output_dir, "bot_vs_human", style)
 
-def plot_bot_detection_overview(wallet_profiles, strategy_name, output_dir):
-    """
-    Grouped bar chart with four mutually exclusive categories:
-    - Bots in Bets Only    : bot signal in general bets but not in streaks
-    - Bots in Streaks Only : bot signal in streaks but not in general bets
-    - Both                 : bot signal in both
-    - Humans               : no bot signal detected
-    """
-    os.makedirs(output_dir, exist_ok=True)
+
+def create_bot_or_human_histogram_from_counts(human_wallets, bot_wallets, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+
+    total_wallets = human_wallets + bot_wallets
+    bot_pct = bot_wallets / total_wallets * 100 if total_wallets > 0 else 0
+    human_pct = human_wallets / total_wallets * 100 if total_wallets > 0 else 0
+
+    labels = ["<b>Human</b>", "<b>Bot</b>"]
+    values = [human_wallets, bot_wallets]
+
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=labels,
+        y=values,
+        marker_color=[HUMAN_COLOR, BOT_COLOR],
+        text=[f"<b>{value}</b>" for value in values],
+        textposition="outside",
+        textfont=dict(size=style["text_font_size"], color="black"),
+        hovertemplate="<b>%{x}</b><br>Count: %{y}<extra></extra>",
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=f"<b>Bot vs Human Wallets - {display_name}</b>",
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Wallet Type</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            showgrid=False,
+        ),
+        yaxis=dict(
+            title="<b>Number of Wallets</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+        ),
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        height=style["height"],
+        width=style["width"],
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>Total Wallets:</b> {total_wallets}<br>"
+            f"<b>Human:</b> {human_wallets} ({human_pct:.1f}%)<br>"
+            f"<b>Bot:</b> {bot_wallets} ({bot_pct:.1f}%)"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, "bot_vs_human", style)
+
+
+def plot_bot_detection_overview(wallet_profiles, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
 
     streaks_only = 0
     bets_only = 0
@@ -130,47 +304,52 @@ def plot_bot_detection_overview(wallet_profiles, strategy_name, output_dir):
     total_wallets = len(wallet_profiles)
     total_bots = streaks_only + bets_only + both
 
-    categories = ['<b>Bots in Bets Only</b>', '<b>Bots in Streaks Only</b>', '<b>Both</b>', '<b>Humans</b>']
+    categories = [
+        "<b>Bots in Bets Only</b>",
+        "<b>Bots in Streaks Only</b>",
+        "<b>Both</b>",
+        "<b>Humans</b>",
+    ]
     values = [bets_only, streaks_only, both, humans]
-    colors = ['orangered', 'steelblue', 'purple', 'green']
+    colors = [MISMATCH_COLOR, MATCH_COLOR, NODE_HIGHLIGHT_COLOR, HUMAN_COLOR]
 
     fig = go.Figure()
-
     for category, value, color in zip(categories, values, colors):
         fig.add_trace(go.Bar(
             x=[category],
             y=[value],
             name=category,
             marker_color=color,
-            hovertemplate=f'{category}: %{{y}}<extra></extra>'
+            hovertemplate=f"{category}: %{{y}}<extra></extra>",
         ))
 
     fig.update_layout(
-        font=dict(size=18, color='black'),
+        font=dict(size=18, color="black"),
         title=dict(
-            text=f'<b>Bot Detection Overview — {strategy_name}</b>',
-            font=dict(size=28, color='black')
+            text=f"<b>Behavior Flag Overview - {display_name}</b>",
+            font=dict(size=style["title_font_size"], color="black"),
         ),
         xaxis=dict(
-            title='<b>Category</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=20, color='black'),  # slightly scaled down to fit labels
+            title="<b>Category</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=20, color="black"),
         ),
         yaxis=dict(
-            title='<b>Number of Wallets</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=24, color='black'),
-            gridcolor='lightgrey'
+            title="<b>Number of Wallets</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
         ),
-        margin=dict(t=200, r=50),
-        plot_bgcolor='white',
-        paper_bgcolor='white',
-        barmode='group',
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        barmode="group",
         legend=dict(
-            font=dict(size=24, color='black'),
-            title_font=dict(size=24, color='black')
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
         ),
-        height=600
+        height=style["height"],
+        width=style["width"],
     )
 
     fig.add_annotation(
@@ -182,321 +361,800 @@ def plot_bot_detection_overview(wallet_profiles, strategy_name, output_dir):
             f"<b>Both:</b> {both}<br>"
             f"<b>Humans:</b> {humans}"
         ),
-        xref='paper', yref='paper',
-        x=1.0, y=1.15,
-        xanchor='right',
-        yanchor='bottom',
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
         showarrow=False,
-        align='right',
-        font=dict(size=24, color='black'),
-        bgcolor='white',
-        bordercolor='black',
-        borderwidth=2
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
     )
 
-    html_path = os.path.join(output_dir, f'{strategy_name}_bot_detection_overview.html')
-    pdf_path = os.path.join(output_dir, f'{strategy_name}_bot_detection_overview.pdf')
-    fig.write_html(html_path)
-    fig.write_image(pdf_path, width=1920, height=1080)
-    print(f"Bot detection overview saved as HTML and PDF to '{output_dir}'.")
+    _write_plot(fig, output_dir, f"{strategy_name}_bot_detection_overview", style)
 
-def plot_bot_human_heatmap(wallet_profiles, strategy_name, output_dir):
-    """
-    3x3 heatmap classifying wallets by overall betting behavior (Y axis)
-    vs strategy streak behavior (X axis).
 
-    Cell values are log10-scaled so a single massive outlier doesn't wash
-    out the rest of the chart. Raw counts are displayed as text inside each cell.
-    """
+def plot_bot_detection_overview_from_counts(category_counts, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+
+    bets_only = category_counts.get("bets_only", 0)
+    streaks_only = category_counts.get("streaks_only", 0)
+    both = category_counts.get("both", 0)
+    humans = category_counts.get("humans", 0)
+    total_wallets = bets_only + streaks_only + both + humans
+    total_bots = bets_only + streaks_only + both
+
+    categories = [
+        "<b>Bots in Bets Only</b>",
+        "<b>Bots in Streaks Only</b>",
+        "<b>Both</b>",
+        "<b>Humans</b>",
+    ]
+    values = [bets_only, streaks_only, both, humans]
+    colors = [MISMATCH_COLOR, MATCH_COLOR, NODE_HIGHLIGHT_COLOR, HUMAN_COLOR]
+
+    fig = go.Figure()
+    for category, value, color in zip(categories, values, colors):
+        fig.add_trace(go.Bar(
+            x=[category],
+            y=[value],
+            name=category,
+            marker_color=color,
+            hovertemplate=f"{category}: %{{y}}<extra></extra>",
+        ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=f"<b>Behavior Flag Overview - {display_name}</b>",
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Category</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=20, color="black"),
+        ),
+        yaxis=dict(
+            title="<b>Number of Wallets</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+        ),
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        barmode="group",
+        legend=dict(
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
+        ),
+        height=style["height"],
+        width=style["width"],
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>Total Wallets:</b> {total_wallets}<br>"
+            f"<b>Total Bots:</b> {total_bots}<br>"
+            f"<b>Bots in Bets Only:</b> {bets_only}<br>"
+            f"<b>Bots in Streaks Only:</b> {streaks_only}<br>"
+            f"<b>Both:</b> {both}<br>"
+            f"<b>Humans:</b> {humans}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, f"{strategy_name}_bot_detection_overview", style)
+
+
+def plot_bot_human_heatmap(wallet_profiles, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+
     matrix = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
 
     def get_x_index(status):
         if status is True:
             return 0
-        elif status is False:
+        if status is False:
             return 1
-        elif status is None:
-            return 2
+        return 2
 
     def get_y_index(status):
         if status is None:
             return 0
-        elif status is False:
+        if status is False:
             return 1
-        elif status is True:
-            return 2
+        return 2
 
     for profile in wallet_profiles.values():
         y_idx = get_y_index(profile.is_bot_in_bets)
         x_idx = get_x_index(profile.is_bot_in_streaks)
         matrix[y_idx][x_idx] += 1
 
-    z_matrix = [[math.log10(val + 1) for val in row] for row in matrix]
-
-    y_labels = ['<b>All Bets: Insufficient</b>', '<b>All Bets: Human</b>', '<b>All Bets: Bot</b>']
-    x_labels = ['<b>Streak Bets: Bot</b>', '<b>Streak Bets: Human</b>', '<b>Streak Bets: Insufficient</b>']
+    z_matrix = [[math.log10(value + 1) for value in row] for row in matrix]
+    y_labels = [
+        "<b>All Bets: Insufficient</b>",
+        "<b>All Bets: Human</b>",
+        "<b>All Bets: Bot</b>",
+    ]
+    x_labels = [
+        "<b>Streak Bets: Bot</b>",
+        "<b>Streak Bets: Human</b>",
+        "<b>Streak Bets: Insufficient</b>",
+    ]
 
     fig = go.Figure(data=go.Heatmap(
         z=z_matrix,
         x=x_labels,
         y=y_labels,
-        colorscale='Blues',
+        colorscale=[[0.0, "#f2f2f2"], [0.5, MATCH_COLOR], [1.0, BOT_COLOR]],
         text=matrix,
         texttemplate="<b>%{text}</b>",
-        textfont=dict(size=24),
+        textfont=dict(size=style["text_font_size"]),
         hovertemplate="Overall: %{y}<br>Strategy: %{x}<br>Count: %{text}<extra></extra>",
         showscale=False,
         xgap=2,
-        ygap=2
+        ygap=2,
     ))
 
     fig.update_layout(
-        font=dict(size=18, color='black'),
+        font=dict(size=18, color="black"),
         title=dict(
-            text=f'<b>{strategy_name}: Human and Bot Classification</b>',
-            font=dict(size=20, color='black')
+            text=f"<b>{display_name}: Behavior Classification Comparison</b>",
+            font=dict(size=style["title_font_size"], color="black"),
         ),
         xaxis=dict(
-            title='<b>Strategy Bets Classification (is_bot_in_streaks)</b>',
-            title_font=dict(size=20, color='black'),
-            tickfont=dict(size=18, color='black'),
+            title="<b>Strategy-Bet Classification</b>",
+            title_font=dict(size=20, color="black"),
+            tickfont=dict(size=18, color="black"),
         ),
         yaxis=dict(
-            title='<b>General Bets Classification (is_bot_in_bets)</b>',
-            title_font=dict(size=20, color='black'),
-            tickfont=dict(size=18, color='black'),
-            autorange='reversed'
+            title="<b>All-Bet Classification</b>",
+            title_font=dict(size=20, color="black"),
+            tickfont=dict(size=18, color="black"),
+            autorange="reversed",
         ),
-        margin=dict(t=200, r=50),
-        width=1000,
-        height=800,
-        plot_bgcolor='white',
-        paper_bgcolor='white'
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        width=max(style["width"], 1000),
+        height=max(style["height"], 800),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
     )
 
-    fig.update_xaxes(showline=True, linewidth=1, linecolor='black', mirror=True)
-    fig.update_yaxes(showline=True, linewidth=1, linecolor='black', mirror=True)
+    fig.update_xaxes(showline=True, linewidth=1, linecolor="black", mirror=True)
+    fig.update_yaxes(showline=True, linewidth=1, linecolor="black", mirror=True)
 
-    base_name = f'{strategy_name}_bot_human_heatmap'
-    html_path = os.path.join(output_dir, f'{base_name}.html')
-    pdf_path = os.path.join(output_dir, f'{base_name}.pdf')
+    _write_plot(fig, output_dir, f"{strategy_name}_bot_human_heatmap", style)
 
-    os.makedirs(output_dir, exist_ok=True)
-    fig.write_html(html_path)
-    fig.write_image(pdf_path, width=1920, height=1080)
-    print(f"Saved bot/human heatmap as HTML and PDF to '{output_dir}'")
 
-def plot_consecutive_block_pos_histogram(wallet_profiles, strategy_name, output_dir):
-    """
-    Overlaid histogram of block position distances between consecutive bets,
-    split by all bets vs streak bets.
+def plot_bot_human_heatmap_from_matrix(matrix, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
 
-    A spike at distance == 1 is the main bot signal — bets landing in adjacent
-    positions within the same block don't happen by chance. Capped at 50 to
-    keep the chart readable; the long tail beyond that isn't informative.
-    """
-    os.makedirs(output_dir, exist_ok=True)
+    z_matrix = [[math.log10(value + 1) for value in row] for row in matrix]
+    y_labels = [
+        "<b>All Bets: Insufficient</b>",
+        "<b>All Bets: Human</b>",
+        "<b>All Bets: Bot</b>",
+    ]
+    x_labels = [
+        "<b>Streak Bets: Bot</b>",
+        "<b>Streak Bets: Human</b>",
+        "<b>Streak Bets: Insufficient</b>",
+    ]
+
+    fig = go.Figure(data=go.Heatmap(
+        z=z_matrix,
+        x=x_labels,
+        y=y_labels,
+        colorscale=[[0.0, "#f2f2f2"], [0.5, MATCH_COLOR], [1.0, BOT_COLOR]],
+        text=matrix,
+        texttemplate="<b>%{text}</b>",
+        textfont=dict(size=style["text_font_size"]),
+        hovertemplate="Overall: %{y}<br>Strategy: %{x}<br>Count: %{text}<extra></extra>",
+        showscale=False,
+        xgap=2,
+        ygap=2,
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=f"<b>{display_name}: Behavior Classification Comparison</b>",
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Strategy-Bet Classification</b>",
+            title_font=dict(size=20, color="black"),
+            tickfont=dict(size=18, color="black"),
+        ),
+        yaxis=dict(
+            title="<b>All-Bet Classification</b>",
+            title_font=dict(size=20, color="black"),
+            tickfont=dict(size=18, color="black"),
+            autorange="reversed",
+        ),
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        width=max(style["width"], 1000),
+        height=max(style["height"], 800),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+    )
+
+    fig.update_xaxes(showline=True, linewidth=1, linecolor="black", mirror=True)
+    fig.update_yaxes(showline=True, linewidth=1, linecolor="black", mirror=True)
+
+    _write_plot(fig, output_dir, f"{strategy_name}_bot_human_heatmap", style)
+
+
+def plot_address_change_histogram(wallet_profiles, strategy_name, output_dir, style=None):
+    raw_counts, _ = _collect_address_change_counts(wallet_profiles)
+    plot_address_change_histogram_from_counts(raw_counts, strategy_name, output_dir, style=style)
+
+
+def plot_address_change_histogram_from_counts(address_change_counts, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+
+    if not address_change_counts:
+        return
+
+    binned_counts = _bin_address_change_counts(address_change_counts)
+    total_wallets, changed_wallets, avg_changes = _summarize_address_change_counts(address_change_counts)
+
+    labels = [f"<b>{label}</b>" for label in ADDRESS_CHANGE_BINS]
+    values = [binned_counts[label] for label in ADDRESS_CHANGE_BINS]
+
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=labels,
+        y=values,
+        marker_color=NODE_HIGHLIGHT_COLOR,
+        text=[f"<b>{value:,}</b>" if value > 0 else "" for value in values],
+        textposition="outside",
+        textfont=dict(size=style["text_font_size"], color="black"),
+        hovertemplate="Address changes: %{x}<br>Wallets: %{y}<extra></extra>",
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=f"<b>Address-Change Distribution - {display_name}</b>",
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Address Changes per Wallet</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+        ),
+        yaxis=dict(
+            title="<b>Number of Wallets</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+            type="log",
+            dtick=1,
+        ),
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        height=style["height"],
+        width=style["width"],
+        showlegend=False,
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>Wallets With Strategy Streaks:</b> {total_wallets:,}<br>"
+            f"<b>Wallets With >=1 Address Change:</b> {changed_wallets:,}<br>"
+            f"<b>Average Address Changes:</b> {avg_changes:.2f}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, f"{strategy_name}_address_change_histogram", style)
+
+
+def plot_address_change_bot_heatmap(wallet_profiles, strategy_name, output_dir, style=None):
+    _, bot_counts = _collect_address_change_counts(wallet_profiles)
+    plot_address_change_bot_heatmap_from_counts(bot_counts, strategy_name, output_dir, style=style)
+
+
+def plot_address_change_bot_heatmap_from_counts(address_change_bot_counts, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+
+    bot_raw_counts = address_change_bot_counts.get("Bot", {})
+    not_bot_raw_counts = address_change_bot_counts.get("Not Bot", {})
+    if not bot_raw_counts and not not_bot_raw_counts:
+        return
+
+    bot_binned = _bin_address_change_counts(bot_raw_counts)
+    not_bot_binned = _bin_address_change_counts(not_bot_raw_counts)
+
+    matrix = [
+        [not_bot_binned[label] for label in ADDRESS_CHANGE_BINS],
+        [bot_binned[label] for label in ADDRESS_CHANGE_BINS],
+    ]
+    z_matrix = [[math.log10(value + 1) for value in row] for row in matrix]
+
+    total_wallets = sum(sum(row) for row in matrix)
+    total_bots = sum(matrix[1])
+    changed_wallets = sum(
+        count
+        for value, count in not_bot_raw_counts.items()
+        if int(value) > 0
+    ) + sum(
+        count
+        for value, count in bot_raw_counts.items()
+        if int(value) > 0
+    )
+
+    fig = go.Figure(data=go.Heatmap(
+        z=z_matrix,
+        x=[f"<b>{label}</b>" for label in ADDRESS_CHANGE_BINS],
+        y=["<b>Not Bot</b>", "<b>Bot</b>"],
+        colorscale=[[0.0, "#f2f2f2"], [0.5, MATCH_COLOR], [1.0, BOT_COLOR]],
+        text=matrix,
+        texttemplate="<b>%{text}</b>",
+        textfont=dict(size=style["text_font_size"]),
+        hovertemplate="Wallet class: %{y}<br>Address changes: %{x}<br>Wallets: %{text}<extra></extra>",
+        showscale=False,
+        xgap=2,
+        ygap=2,
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=f"<b>{display_name}: Address Changes vs Bot Flag</b>",
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Address Changes per Wallet</b>",
+            title_font=dict(size=20, color="black"),
+            tickfont=dict(size=18, color="black"),
+        ),
+        yaxis=dict(
+            title="<b>Wallet Bot Flag</b>",
+            title_font=dict(size=20, color="black"),
+            tickfont=dict(size=18, color="black"),
+            autorange="reversed",
+        ),
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        width=max(style["width"], 1000),
+        height=max(style["height"], 700),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>Wallets With Strategy Streaks:</b> {total_wallets:,}<br>"
+            f"<b>Bots:</b> {total_bots:,}<br>"
+            f"<b>Wallets With >=1 Address Change:</b> {changed_wallets:,}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    fig.update_xaxes(showline=True, linewidth=1, linecolor="black", mirror=True)
+    fig.update_yaxes(showline=True, linewidth=1, linecolor="black", mirror=True)
+
+    _write_plot(fig, output_dir, f"{strategy_name}_address_change_bot_heatmap", style)
+
+
+def plot_consecutive_block_pos_histogram(wallet_profiles, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+    all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
+    streak_bets_label = f"<b>{display_name} Streak Bets</b>"
 
     bets_distances = Counter()
     streak_distances = Counter()
 
     for profile in wallet_profiles.values():
         for stats in profile.visit_stats.values():
-            if hasattr(stats, 'block_pos_distances'):
-                bets_distances.update(stats.block_pos_distances)
-
+            bets_distances.update(stats.block_pos_distances)
         for stats in profile.streak_stats.values():
             streak_distances.update(stats.block_pos_distances)
 
     if not bets_distances and not streak_distances:
-        print("No block position distance data to plot.")
         return
 
-    MAX_DISTANCE = 50
-
-    all_distances = sorted(d for d in (set(bets_distances) | set(streak_distances)) if d <= MAX_DISTANCE)
+    max_distance = 50
+    all_distances = sorted(
+        distance for distance in (set(bets_distances) | set(streak_distances))
+        if distance <= max_distance
+    )
 
     fig = go.Figure()
-
     fig.add_trace(go.Bar(
         x=all_distances,
-        y=[bets_distances.get(d, 0) for d in all_distances],
-        name='<b>All Bets</b>',
-        marker_color='steelblue',
+        y=[bets_distances.get(distance, 0) for distance in all_distances],
+        name=all_bets_label,
+        marker_color=HUMAN_COLOR,
         opacity=0.75,
-        hovertemplate='Distance: %{x}<br>Count: %{y}<extra>All Bets</extra>'
+        hovertemplate=f"Distance: %{{x}}<br>Count: %{{y}}<extra>All Bets in {display_name} Wallets</extra>",
     ))
-
     fig.add_trace(go.Bar(
         x=all_distances,
-        y=[streak_distances.get(d, 0) for d in all_distances],
-        name='<b>Streak Bets</b>',
-        marker_color='orangered',
+        y=[streak_distances.get(distance, 0) for distance in all_distances],
+        name=streak_bets_label,
+        marker_color=BOT_COLOR,
         opacity=0.75,
-        hovertemplate='Distance: %{x}<br>Count: %{y}<extra>Streak Bets</extra>'
+        hovertemplate=f"Distance: %{{x}}<br>Count: %{{y}}<extra>{display_name} Streak Bets</extra>",
     ))
-
-    total_bets = sum(bets_distances.values())
-    total_streaks = sum(streak_distances.values())
 
     fig.update_layout(
-        font=dict(size=18, color='black'),
+        font=dict(size=18, color="black"),
         title=dict(
-            text=f'<b>Block Position Distance Distribution — {strategy_name}</b>',
-            font=dict(size=28, color='black')
+            text=(
+                f"<b>Block Position Distance Distribution - {display_name}</b><br>"
+                f"<b>All Bets vs. Detected {display_name} Streak Bets</b>"
+            ),
+            font=dict(size=style["title_font_size"], color="black"),
         ),
         xaxis=dict(
-            title='<b>Block Position Distance</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=20, color='black'),
-            dtick=1
+            title="<b>Block Position Distance</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=20, color="black"),
+            dtick=1,
         ),
         yaxis=dict(
-            title='<b>Count</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=24, color='black'),
-            gridcolor='lightgrey',
-            type='log',
-            dtick=1
+            title="<b>Count</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+            type="log",
+            dtick=1,
         ),
-        margin=dict(t=200, r=50),
-        plot_bgcolor='white',
-        paper_bgcolor='white',
-        barmode='overlay',
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        barmode="overlay",
         legend=dict(
-            font=dict(size=24, color='black'),
-            title_font=dict(size=24, color='black')
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
         ),
-        height=600
+        height=style["height"],
+        width=style["width"],
     )
 
     fig.add_annotation(
         text=(
-            f"<b>All Bets Pairs:</b> {total_bets:,}<br>"
-            f"<b>Streak Pairs:</b> {total_streaks:,}"
+            f"<b>All Bet Pairs in {display_name} Wallets:</b> {sum(bets_distances.values()):,}<br>"
+            f"<b>{display_name} Streak Pairs:</b> {sum(streak_distances.values()):,}"
         ),
-        xref='paper', yref='paper',
-        x=1.0, y=1.15,
-        xanchor='right',
-        yanchor='bottom',
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
         showarrow=False,
-        align='right',
-        font=dict(size=24, color='black'),
-        bgcolor='white',
-        bordercolor='black',
-        borderwidth=2
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
     )
 
-    html_path = os.path.join(output_dir, f'{strategy_name}_block_pos_distances.html')
-    pdf_path = os.path.join(output_dir, f'{strategy_name}_block_pos_distances.pdf')
-    fig.write_html(html_path)
-    fig.write_image(pdf_path, width=1920, height=1080)
-    print(f"Block position distance histogram saved as HTML and PDF to '{output_dir}'.")
+    _write_plot(fig, output_dir, f"{strategy_name}_block_pos_distances", style)
 
-def plot_block_height_distance_histogram(wallet_profiles, strategy_name, output_dir):
-    """
-    Overlaid histogram of block height distances between consecutive bets,
-    split by all bets vs streak bets.
 
-    Distance 0 = same block (same_block_bets). Distance 1 = consecutive blocks,
-    typical of a bot that just missed landing in the same block. A long tail is
-    the normal human pattern. Capped at 50 for the same reason as the block
-    position chart.
-    """
-    os.makedirs(output_dir, exist_ok=True)
+def plot_consecutive_block_pos_histogram_from_counts(bets_distances, streak_distances, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+    all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
+    streak_bets_label = f"<b>{display_name} Streak Bets</b>"
+
+    if not bets_distances and not streak_distances:
+        return
+
+    max_distance = 50
+    all_distances = sorted(
+        distance for distance in (set(bets_distances) | set(streak_distances))
+        if distance <= max_distance
+    )
+
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=all_distances,
+        y=[bets_distances.get(distance, 0) for distance in all_distances],
+        name=all_bets_label,
+        marker_color=HUMAN_COLOR,
+        opacity=0.75,
+        hovertemplate=f"Distance: %{{x}}<br>Count: %{{y}}<extra>All Bets in {display_name} Wallets</extra>",
+    ))
+    fig.add_trace(go.Bar(
+        x=all_distances,
+        y=[streak_distances.get(distance, 0) for distance in all_distances],
+        name=streak_bets_label,
+        marker_color=BOT_COLOR,
+        opacity=0.75,
+        hovertemplate=f"Distance: %{{x}}<br>Count: %{{y}}<extra>{display_name} Streak Bets</extra>",
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=(
+                f"<b>Block Position Distance Distribution - {display_name}</b><br>"
+                f"<b>All Bets vs. Detected {display_name} Streak Bets</b>"
+            ),
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Block Position Distance</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=20, color="black"),
+            dtick=1,
+        ),
+        yaxis=dict(
+            title="<b>Count</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+            type="log",
+            dtick=1,
+        ),
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        barmode="overlay",
+        legend=dict(
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
+        ),
+        height=style["height"],
+        width=style["width"],
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>All Bet Pairs in {display_name} Wallets:</b> {sum(bets_distances.values()):,}<br>"
+            f"<b>{display_name} Streak Pairs:</b> {sum(streak_distances.values()):,}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, f"{strategy_name}_block_pos_distances", style)
+
+
+def plot_block_height_distance_histogram(wallet_profiles, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+    all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
+    streak_bets_label = f"<b>{display_name} Streak Bets</b>"
 
     bets_distances = Counter()
     streak_distances = Counter()
 
     for profile in wallet_profiles.values():
         for stats in profile.visit_stats.values():
-            if hasattr(stats, 'block_height_distances'):
-                bets_distances.update(stats.block_height_distances)
-
+            bets_distances.update(stats.block_height_distances)
         for stats in profile.streak_stats.values():
             streak_distances.update(stats.block_height_distances)
 
     if not bets_distances and not streak_distances:
-        print("No block height distance data to plot.")
         return
 
-    MAX_DISTANCE = 50
-
-    all_distances = sorted(d for d in (set(bets_distances) | set(streak_distances)) if d <= MAX_DISTANCE)
+    max_distance = 50
+    all_distances = sorted(
+        distance for distance in (set(bets_distances) | set(streak_distances))
+        if distance <= max_distance
+    )
 
     fig = go.Figure()
-
     fig.add_trace(go.Bar(
         x=all_distances,
-        y=[bets_distances.get(d, 0) for d in all_distances],
-        name='<b>All Bets</b>',
-        marker_color='steelblue',
+        y=[bets_distances.get(distance, 0) for distance in all_distances],
+        name=all_bets_label,
+        marker_color=HUMAN_COLOR,
         opacity=0.75,
-        hovertemplate='Distance: %{x}<br>Count: %{y}<extra>All Bets</extra>'
+        hovertemplate=f"Distance: %{{x}}<br>Count: %{{y}}<extra>All Bets in {display_name} Wallets</extra>",
     ))
-
     fig.add_trace(go.Bar(
         x=all_distances,
-        y=[streak_distances.get(d, 0) for d in all_distances],
-        name='<b>Streak Bets</b>',
-        marker_color='orangered',
+        y=[streak_distances.get(distance, 0) for distance in all_distances],
+        name=streak_bets_label,
+        marker_color=BOT_COLOR,
         opacity=0.75,
-        hovertemplate='Distance: %{x}<br>Count: %{y}<extra>Streak Bets</extra>'
+        hovertemplate=f"Distance: %{{x}}<br>Count: %{{y}}<extra>{display_name} Streak Bets</extra>",
     ))
-
-    total_bets = sum(bets_distances.values())
-    total_streaks = sum(streak_distances.values())
 
     fig.update_layout(
-        font=dict(size=18, color='black'),
+        font=dict(size=18, color="black"),
         title=dict(
-            text=f'<b>Block Height Distance Distribution — {strategy_name}</b>',
-            font=dict(size=28, color='black')
+            text=(
+                f"<b>Block Height Distance Distribution - {display_name}</b><br>"
+                f"<b>All Bets vs. Detected {display_name} Streak Bets</b>"
+            ),
+            font=dict(size=style["title_font_size"], color="black"),
         ),
         xaxis=dict(
-            title='<b>Block Height Distance</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=20, color='black'),
-            dtick=1
+            title="<b>Block Height Distance</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=20, color="black"),
+            dtick=1,
         ),
         yaxis=dict(
-            title='<b>Count</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=24, color='black'),
-            gridcolor='lightgrey',
-            type='log',
-            dtick=1
+            title="<b>Count</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+            type="log",
+            dtick=1,
         ),
-        margin=dict(t=200, r=50),
-        plot_bgcolor='white',
-        paper_bgcolor='white',
-        barmode='overlay',
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        barmode="overlay",
         legend=dict(
-            font=dict(size=24, color='black'),
-            title_font=dict(size=24, color='black')
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
         ),
-        height=600
+        height=style["height"],
+        width=style["width"],
     )
 
     fig.add_annotation(
         text=(
-            f"<b>All Bets Pairs:</b> {total_bets:,}<br>"
-            f"<b>Streak Pairs:</b> {total_streaks:,}"
+            f"<b>All Bet Pairs in {display_name} Wallets:</b> {sum(bets_distances.values()):,}<br>"
+            f"<b>{display_name} Streak Pairs:</b> {sum(streak_distances.values()):,}"
         ),
-        xref='paper', yref='paper',
-        x=1.0, y=1.15,
-        xanchor='right',
-        yanchor='bottom',
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
         showarrow=False,
-        align='right',
-        font=dict(size=24, color='black'),
-        bgcolor='white',
-        bordercolor='black',
-        borderwidth=2
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
     )
 
-    html_path = os.path.join(output_dir, f'{strategy_name}_block_height_distances.html')
-    pdf_path = os.path.join(output_dir, f'{strategy_name}_block_height_distances.pdf')
-    fig.write_html(html_path)
-    fig.write_image(pdf_path, width=1920, height=1080)
-    print(f"Block height distance histogram saved as HTML and PDF to '{output_dir}'.")
+    _write_plot(fig, output_dir, f"{strategy_name}_block_height_distances", style)
+
+
+def plot_block_height_distance_histogram_from_counts(bets_distances, streak_distances, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+    all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
+    streak_bets_label = f"<b>{display_name} Streak Bets</b>"
+
+    if not bets_distances and not streak_distances:
+        return
+
+    max_distance = 50
+    all_distances = sorted(
+        distance for distance in (set(bets_distances) | set(streak_distances))
+        if distance <= max_distance
+    )
+
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=all_distances,
+        y=[bets_distances.get(distance, 0) for distance in all_distances],
+        name=all_bets_label,
+        marker_color=HUMAN_COLOR,
+        opacity=0.75,
+        hovertemplate=f"Distance: %{{x}}<br>Count: %{{y}}<extra>All Bets in {display_name} Wallets</extra>",
+    ))
+    fig.add_trace(go.Bar(
+        x=all_distances,
+        y=[streak_distances.get(distance, 0) for distance in all_distances],
+        name=streak_bets_label,
+        marker_color=BOT_COLOR,
+        opacity=0.75,
+        hovertemplate=f"Distance: %{{x}}<br>Count: %{{y}}<extra>{display_name} Streak Bets</extra>",
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=(
+                f"<b>Block Height Distance Distribution - {display_name}</b><br>"
+                f"<b>All Bets vs. Detected {display_name} Streak Bets</b>"
+            ),
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Block Height Distance</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=20, color="black"),
+            dtick=1,
+        ),
+        yaxis=dict(
+            title="<b>Count</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+            type="log",
+            dtick=1,
+        ),
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        barmode="overlay",
+        legend=dict(
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
+        ),
+        height=style["height"],
+        width=style["width"],
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>All Bet Pairs in {display_name} Wallets:</b> {sum(bets_distances.values()):,}<br>"
+            f"<b>{display_name} Streak Pairs:</b> {sum(streak_distances.values()):,}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, f"{strategy_name}_block_height_distances", style)

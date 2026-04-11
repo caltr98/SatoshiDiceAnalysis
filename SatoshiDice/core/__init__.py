@@ -14,6 +14,7 @@ Modules:
 
 from .player_stats_classes import *
 from .db_api_interface import *
+from .db_api_interface_filtered import *
 from .satoshi_logic import *
 from .initialize_db import *
 from .dice_dict import *

@@ -1,19 +1,30 @@
 """
 SatoshiDice.strategies
 ----------------------
-Betting strategy implementations.
-
-
-Modules:
-- WinrateStrategy   : WinrateFinder — general win rate analysis
-- MartingaleStrategy: Martingale    — double on loss strategy
-- AlembertStrategy  : Alembert      — increase/decrease by base unit strategy
-- FlatbetStrategy   : FlatBet       — constant bet amount strategy
-- WheelFinder       : WheelPatternFinder — BFS graph traversal for wheel patterns
+Betting strategy implementations with lazy imports so non-plotting CLI paths
+do not pull in optional visualization dependencies at import time.
 """
 
-from .winrate_strat import *
-from .martingale_strat import *
-from .alembert_strat import *
-from .flatbet_strat import *
-from .wheel_strat import *
+from importlib import import_module
+
+
+_LAZY_EXPORTS = {
+    "WinrateFinder": (".winrate_strat", "WinrateFinder"),
+    "Martingale": (".martingale_strat", "Martingale"),
+    "Alembert": (".alembert_strat", "Alembert"),
+    "FlatBet": (".flatbet_strat", "FlatBet"),
+    "WheelPatternFinder": (".wheel_strat", "WheelPatternFinder"),
+}
+
+__all__ = list(_LAZY_EXPORTS)
+
+
+def __getattr__(name):
+    if name not in _LAZY_EXPORTS:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+    module_name, attr_name = _LAZY_EXPORTS[name]
+    module = import_module(module_name, __name__)
+    value = getattr(module, attr_name)
+    globals()[name] = value
+    return value

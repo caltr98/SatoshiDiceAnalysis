@@ -1,0 +1,23 @@
+=== Martingale Analysis Summary ===
+Total Wallets Analyzed           : 307230
+Total Bets Analyzed              : 4683589
+Global General Bets              : 4683589
+Global General Win Rate          : 44.45%
+==============================================
+Total Martingale Bets       : 659521
+Global Martingale Wins      : 293340
+Global Martingale Losses    : 366181
+Global Martingale Win Rate  : 44.48%
+Total BTC Wagered                : 109216.62239535
+Global Net BTC                   : 7845.28056093
+==============================================
+Total Streaks                    : 54747
+Streaks Started With Win         : 33442
+Streaks Started With Loss        : 21305
+Streaks Ended With Win           : 14384
+Streaks Ended With Loss          : 40363
+Streaks With Profit              : 36562
+Streaks With Loss                : 18147
+Address Changes                 : 16080
+Streak Profit Rate               : 66.78%
+==============================================

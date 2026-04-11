@@ -1,210 +1,308 @@
 """
 bet_plots.py
 ------------
-Visualization functions for bet amount analysis:
-- plot_base_bet_amount_histogram    — distribution of base bet amounts
-- plot_fee_match_mismatch_histogram — fee distribution for matched vs mismatched bets
-- plot_binomial_bet_graph           — binomial distribution simulation per wallet
+Visualization functions for bet amount analysis.
 """
 
+from __future__ import annotations
+
 import os
-import numpy as np
-import plotly.express as px
-import plotly.graph_objects as go
 from collections import Counter, defaultdict
 
-def plot_base_bet_amount_histogram(wallet_profiles, strategy_name, output_dir):
-    """
-    Stacked bar chart of base bet amount distribution across all wallets,
-    broken down by dice address.
+import numpy as np
+import plotly.graph_objects as go
 
-    Amounts are bucketed into BTC ranges so the X axis stays readable.
-    Log-scale Y axis because bet counts can span several orders of magnitude.
-    The annotation box in the top right shows the most frequent base bet and
-    total streak count per address.
-    """
+from .palette import (
+    MATCH_COLOR,
+    MISMATCH_COLOR,
+    REFERENCE_LINE_COLOR,
+    get_distinct_color,
+    get_strategy_display_name,
+)
+
+
+PLOT_STYLE_DEFAULTS = {
+    "title_font_size": 28,
+    "axis_title_font_size": 28,
+    "tick_font_size": 24,
+    "legend_font_size": 24,
+    "legend_title_font_size": 24,
+    "annotation_font_size": 24,
+    "text_font_size": 24,
+    "height": 720,
+    "width": 1400,
+    "margin_top": 220,
+    "margin_right": 50,
+}
+
+BASE_BET_BUCKETS = [
+    (0.0, 0.001, "0-0.001"),
+    (0.001, 0.005, "0.001-0.005"),
+    (0.005, 0.01, "0.005-0.01"),
+    (0.01, 0.05, "0.01-0.05"),
+    (0.05, 0.1, "0.05-0.1"),
+    (0.1, 0.25, "0.1-0.25"),
+    (0.25, 0.5, "0.25-0.5"),
+    (0.5, 1.0, "0.5-1.0"),
+    (1.0, float("inf"), ">1.0"),
+]
+
+
+def _style_with_overrides(style=None):
+    merged = dict(PLOT_STYLE_DEFAULTS)
+    if style:
+        merged.update(style)
+    return merged
+
+
+def _write_plot(fig, output_dir, base_name, style):
     os.makedirs(output_dir, exist_ok=True)
+    html_path = os.path.join(output_dir, f"{base_name}.html")
+    pdf_path = os.path.join(output_dir, f"{base_name}.pdf")
+    fig.write_html(html_path)
+    fig.write_image(pdf_path, width=max(style["width"], 1600), height=max(style["height"], 900))
 
+
+def _get_bucket_label(amount):
+    for low, high, label in BASE_BET_BUCKETS:
+        if low <= amount < high:
+            return label
+    return ">1.0"
+
+
+def plot_base_bet_amount_histogram(wallet_profiles, strategy_name, output_dir, style=None):
     buckets = defaultdict(Counter)
-
-    for wallet_id, profile in wallet_profiles.items():
+    for profile in wallet_profiles.values():
         for address, stats in profile.streak_stats.items():
             if stats.base_bet_amounts:
                 buckets[address].update(stats.base_bet_amounts)
 
-    address_stats = {}
-    for address, counter in buckets.items():
-        total = sum(counter.values())
-        most_common_amount, most_common_count = counter.most_common(1)[0]
-        address_stats[address] = {
-            'total_streaks': total,
-            'most_common_bet': most_common_amount,
-            'most_common_count': most_common_count
-        }
+    plot_aggregated_base_bet_amount_histogram_from_counts(buckets, strategy_name, output_dir, style=style)
 
-    bet_buckets = [
-        (0.0, 0.001, '0-0.001'),
-        (0.001, 0.005, '0.001-0.005'),
-        (0.005, 0.01, '0.005-0.01'),
-        (0.01, 0.05, '0.01-0.05'),
-        (0.05, 0.1, '0.05-0.1'),
-        (0.1, 0.25, '0.1-0.25'),
-        (0.25, 0.5, '0.25-0.5'),
-        (0.5, 1.0, '0.5-1.0'),
-        (1.0, float('inf'), '>1.0'),
-    ]
 
-    def get_bucket_label(amount):
-        for low, high, label in bet_buckets:
-            if low <= amount < high:
-                return label
-        return '>1.0'
+def plot_base_bet_amount_histogram_from_counts(base_bet_buckets, strategy_name, output_dir, style=None):
+    plot_aggregated_base_bet_amount_histogram_from_counts(base_bet_buckets, strategy_name, output_dir, style=style)
 
-    labels = [b[2] for b in bet_buckets]
-    bold_labels = [f'<b>{label}</b>' for label in labels]
-    colors = ['steelblue', 'orangered', 'green', 'purple', 'gold']
 
-    fig = go.Figure()
+def plot_aggregated_base_bet_amount_histogram_from_counts(base_bet_buckets, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    os.makedirs(output_dir, exist_ok=True)
+    display_name = get_strategy_display_name(strategy_name)
 
-    for i, (address, counter) in enumerate(sorted(buckets.items())):
+    if not base_bet_buckets:
+        return
 
-        short_address = f"{address[:8]}..."
+    aggregated_counter = Counter()
+    for counter in base_bet_buckets.values():
+        aggregated_counter.update(counter)
 
-        binned = defaultdict(int)
-        for amount, count in counter.items():
-            binned[get_bucket_label(amount)] += count
+    binned = Counter()
+    for amount, count in aggregated_counter.items():
+        binned[_get_bucket_label(amount)] += count
 
-        counts = [binned.get(label, 0) for label in labels]
+    labels = [bucket[2] for bucket in BASE_BET_BUCKETS]
+    counts = [binned.get(label, 0) for label in labels]
 
-        fig.add_trace(go.Bar(
-            x=bold_labels,
-            y=counts,
-            name=f'<b>{short_address}</b>',
-            marker_color=colors[i % len(colors)],
-            opacity=1.0,
-            hovertemplate='Base Bet: %{x} BTC<br>Count: %{y}<extra>' + short_address + '</extra>'
-        ))
-
-    annotation_lines = []
-    for address, stats in sorted(address_stats.items()):
-        short_address = f"{address[:8]}..."
-        annotation_lines.append(
-            f"<b>{short_address}</b> — "
-            f"<b>Streaks:</b> {stats['total_streaks']} | "
-            f"<b>Most Common:</b> {stats['most_common_bet']:.4f} BTC ({stats['most_common_count']}x)"
-        )
+    fig = go.Figure(go.Bar(
+        x=[f"<b>{label}</b>" for label in labels],
+        y=counts,
+        marker_color=MATCH_COLOR,
+        text=[f"<b>{count}</b>" if count > 0 else "" for count in counts],
+        textposition="outside",
+        textfont=dict(size=style["text_font_size"], color="black"),
+        hovertemplate="Base Bet: %{x} BTC<br>Count: %{y}<extra></extra>",
+    ))
 
     fig.update_layout(
-        font=dict(size=18, color='black'),
+        font=dict(size=18, color="black"),
         title=dict(
-            text=f'<b>Base Bet Amount Distribution — {strategy_name}</b>',
-            font=dict(size=24, color='black')
+            text=f"<b>Base Bet Amount Distribution - {display_name}</b><br><b>All SatoshiDice Addresses</b>",
+            font=dict(size=style["title_font_size"], color="black"),
         ),
         xaxis=dict(
-            title='<b>Base Bet Amount (BTC)</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=20, color='black'),  # 20px so the bucket labels don't overlap
+            title="<b>Base Bet Amount (BTC)</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=20, color="black"),
         ),
         yaxis=dict(
-            title='<b>Count (log scale)</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=24, color='black'),
-            type='log',
-            gridcolor='lightgrey',
-            dtick=1
+            title="<b>Count (log scale)</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            type="log",
+            gridcolor="lightgrey",
+            dtick=1,
         ),
-        margin=dict(t=500, r=50),
-        plot_bgcolor='white',
-        paper_bgcolor='white',
-        barmode='stack',
-        legend=dict(
-            title='<b>Address</b>',
-            font=dict(size=24, color='black'),
-            title_font=dict(size=24, color='black')
-        ),
-        height=600
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        showlegend=False,
+        height=style["height"],
+        width=style["width"],
     )
 
-    fig.add_annotation(
-        text='<br>'.join(annotation_lines),
-        xref='paper', yref='paper',
-        x=1.0, y=1.15,
-        xanchor='right',
-        yanchor='bottom',
-        showarrow=False,
-        align='right',
-        font=dict(size=25, color='black'),
-        bgcolor='white',
-        bordercolor='black',
-        borderwidth=2
-    )
+    _write_plot(fig, output_dir, "aggregated_base_bet_histogram", style)
 
-    html_path = os.path.join(output_dir, 'base_bet_histogram.html')
-    pdf_path = os.path.join(output_dir, 'base_bet_histogram.pdf')
-    fig.write_html(html_path)
-    fig.write_image(pdf_path, width=1920, height=1080)
-    print(f"Base bet histogram saved as HTML and PDF to '{output_dir}'.")
 
 def plot_binomial_bet_graph(wallet_id, strategy_name, dice_address, results, path):
-    """
-    Simulates the expected win distribution under the null hypothesis (fair dice)
-    and overlays the wallet's actual win count as a red dashed vertical line.
-
-    Runs 1000 binomial trials with n = total bets and p = house win probability.
-    A line far in the tail of the simulated distribution flags a statistically
-    unusual win rate for this wallet.
-    """
     n = results.total_win_loss
     simulated = np.random.default_rng().binomial(n, p=results.chance, size=1000)
+    display_name = get_strategy_display_name(strategy_name)
 
     fig = go.Figure(data=[go.Histogram(
         x=simulated,
-        marker_color='steelblue',
+        marker_color=MATCH_COLOR,
         opacity=0.8,
-        hovertemplate='<b>Wins: %{x}</b><br>Frequency: %{y}<extra></extra>'
+        hovertemplate="<b>Wins: %{x}</b><br>Frequency: %{y}<extra></extra>",
     )])
 
     fig.update_layout(
-        font=dict(size=18, color='black'),
+        font=dict(size=18, color="black"),
         title=dict(
-            text=f'<b>Simulated Binomial Distribution on {dice_address}<br>(n={n}, p={results.chance})</b>',
-            font=dict(size=28, color='black')
+            text=f"<b>Simulated Binomial Distribution on {dice_address}<br>(n={n}, p={results.chance})</b>",
+            font=dict(size=28, color="black"),
         ),
         xaxis=dict(
-            title='<b>Number of Wins</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=24, color='black'),
+            title="<b>Number of Wins</b>",
+            title_font=dict(size=28, color="black"),
+            tickfont=dict(size=24, color="black"),
         ),
         yaxis=dict(
-            title='<b>Frequency</b>',
-            title_font=dict(size=28, color='black'),
-            tickfont=dict(size=24, color='black'),
-            gridcolor='lightgrey'
+            title="<b>Frequency</b>",
+            title_font=dict(size=28, color="black"),
+            tickfont=dict(size=24, color="black"),
+            gridcolor="lightgrey",
         ),
         margin=dict(t=200, r=50),
-        plot_bgcolor='white',
-        paper_bgcolor='white',
-        height=600
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        height=600,
     )
 
     fig.add_vline(
         x=results.total_wins,
-        line_color='red',
-        line_dash='dash',
+        line_color=REFERENCE_LINE_COLOR,
+        line_dash="dash",
         line_width=3,
         annotation_text=(
-            f'<b>Wins for Wallet : {wallet_id} using {strategy_name}</b><br>'
-            f'<b>Wins : {results.total_wins} out of {n} Bets</b>'
+            f"<b>Wins for Wallet : {wallet_id} using {display_name}</b><br>"
+            f"<b>Wins : {results.total_wins} out of {n} Bets</b>"
         ),
-        annotation_font=dict(size=20, color='red'),
-        annotation_position='top right'
+        annotation_font=dict(size=20, color=REFERENCE_LINE_COLOR),
+        annotation_position="top right",
     )
 
     html_path = path
-    pdf_path = path.replace('.html', '.pdf')
-
+    pdf_path = path.replace(".html", ".pdf")
     os.makedirs(os.path.dirname(html_path), exist_ok=True)
-
     fig.write_html(html_path)
     fig.write_image(pdf_path, width=1920, height=1080)
-    print(f"Binomial distribution graph saved as HTML and PDF to '{os.path.dirname(html_path)}'.")
+
+
+def plot_fee_match_mismatch_histogram(match_fees, mismatch_fees, strategy_name, output_dir, style=None):
+    style = _style_with_overrides(style)
+    os.makedirs(output_dir, exist_ok=True)
+    display_name = get_strategy_display_name(strategy_name)
+
+    def get_bucket_label(fee, buckets):
+        for low, high, label in buckets:
+            if low <= fee < high:
+                return label
+        return ">0.005"
+
+    buckets = [
+        (0.0, 0.0005, "0-0.0005"),
+        (0.0005, 0.001, "0.0005-0.001"),
+        (0.001, 0.0015, "0.001-0.0015"),
+        (0.0015, 0.002, "0.0015-0.002"),
+        (0.002, 0.003, "0.002-0.003"),
+        (0.003, 0.004, "0.003-0.004"),
+        (0.004, 0.005, "0.004-0.005"),
+        (0.005, float("inf"), ">0.005"),
+    ]
+
+    match_buckets = defaultdict(int)
+    mismatch_buckets = defaultdict(int)
+    for fee, count in match_fees.items():
+        match_buckets[get_bucket_label(fee, buckets)] += count
+    for fee, count in mismatch_fees.items():
+        mismatch_buckets[get_bucket_label(fee, buckets)] += count
+
+    labels = [bucket[2] for bucket in buckets]
+    bold_labels = [f"<b>{label}</b>" for label in labels]
+    match_counts = [match_buckets.get(label, 0) for label in labels]
+    mismatch_counts = [mismatch_buckets.get(label, 0) for label in labels]
+    total_matches = sum(match_fees.values())
+    total_mismatches = sum(mismatch_fees.values())
+    total = total_matches + total_mismatches
+
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=bold_labels,
+        y=match_counts,
+        name="<b>Match</b>",
+        marker_color=MATCH_COLOR,
+        opacity=1.0,
+        hovertemplate="Fee: %{x} BTC<br>Count: %{y}<extra>Match</extra>",
+    ))
+    fig.add_trace(go.Bar(
+        x=bold_labels,
+        y=mismatch_counts,
+        name="<b>Mismatch</b>",
+        marker_color=MISMATCH_COLOR,
+        opacity=1.0,
+        hovertemplate="Fee: %{x} BTC<br>Count: %{y}<extra>Mismatch</extra>",
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=f"<b>Fee Distribution - {display_name}</b>",
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Fee Amount (BTC)</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=20, color="black"),
+        ),
+        yaxis=dict(
+            title="<b>Count (log scale)</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            type="log",
+            gridcolor="lightgrey",
+            dtick=1,
+        ),
+        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        barmode="overlay",
+        legend=dict(
+            title="<b>Type</b>",
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
+        ),
+        height=style["height"],
+        width=style["width"],
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>Total Bets:</b> {total}<br>"
+            f"<b>Matched:</b> {total_matches}<br>"
+            f"<b>Mismatched:</b> {total_mismatches}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.15,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, "fee_histogram", style)
