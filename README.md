@@ -7,12 +7,15 @@ Run all commands from the repository root unless noted otherwise.
 ## Prerequisites
 
 - Python `3.10+`
-- `filteredDice.txt` from Zenodo: `[placeholder]`
-- `filteredDicemapTxHash2Ids.csv` from Zenodo: `[placeholder]`
-- a WalletExplorer CSV such as `walletexplorer-0050fa30353702a9.csv` from Zenodo: `[placeholder]`
-- optional `keys.csv` from Zenodo: `[placeholder]`
+Files from Zenodo: https://zenodo.org/uploads/19512775
+- `filteredDice.txt` from Zenodo
+- `filteredDicemapTxHash2Ids.csv`
+- optional `keys.csv`
 
-All required input files are provided on Zenodo. Replace the placeholder links above with the final dataset URLs.
+Other file:
+- a WalletExplorer CSV snapshot from WalletExplorer: https://www.walletexplorer.com/wallet/SatoshiDice.com-original?format=csv&page=all
+
+All required input files are provided on Zenodo and WalletExplorer.
 
 Install the Python packages used by the DB builder and plotting scripts:
 
@@ -189,9 +192,7 @@ SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet
 SatoshiDiceAnalysis/Analysis_Results/Global_Results/WinrateFinder
 ```
 
-`WinrateFinder` appears after you run `run_winrate_analysis.py`.
-
-Typical outputs inside each strategy folder include:
+Outputs inside each strategy folder include:
 
 - summary text files
 - plot payload JSON files
@@ -200,15 +201,6 @@ Typical outputs inside each strategy folder include:
 - `.html` plots
 - `.pdf` plots
 
-Examples:
-
-```text
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/Martingale/progression_stats_Martingale_summary.txt
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/Martingale/progression_stats_Martingale_plot_payload.json
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/Martingale/Martingale_block_height_distances.html
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet/FlatBet_net_btc_binned_summary.html
-```
-
 ### Default Filename Prefixes
 
 - combined progression run: `progression_stats`
@@ -216,8 +208,6 @@ SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet/FlatBet_net_btc_binn
 - single FlatBet run: `flatbet_stats`
 - single d'Alembert run: `alembert_consloss_stats`
 - single Winrate run: `winrate_stats`
-
-This is why the summary and payload files differ slightly depending on which script generated them.
 
 ## 5. Rebuild Plots Without Recomputing The Analysis
 
