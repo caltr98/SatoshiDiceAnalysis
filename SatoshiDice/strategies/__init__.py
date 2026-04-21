@@ -12,6 +12,7 @@ _LAZY_EXPORTS = {
     "WinrateFinder": (".winrate_strat", "WinrateFinder"),
     "Martingale": (".martingale_strat", "Martingale"),
     "Alembert": (".alembert_strat", "Alembert"),
+    "AlembertConsLoss": (".alembert_consloss_strat", "AlembertConsLoss"),
     "FlatBet": (".flatbet_strat", "FlatBet"),
     "WheelPatternFinder": (".wheel_strat", "WheelPatternFinder"),
 }

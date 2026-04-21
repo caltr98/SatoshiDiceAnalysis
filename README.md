@@ -1,137 +1,81 @@
 # SatoshiDiceAnalysis
 
-`SatoshiDiceAnalysis` builds a local SQLite database from the SatoshiDice datasets and runs strategy analyses such as Martingale, FlatBet, and d'Alembert. This README focuses on the practical workflow:
-
-1. prepare the input data
-2. initialize and build the database
-3. run the analyses
-4. find the generated results
+`SatoshiDiceAnalysis` builds a local SQLite database from the SatoshiDice datasets and runs strategy analyses such as Martingale, FlatBet, and d'Alembert.
 
 Run all commands from the repository root unless noted otherwise.
 
 ## Prerequisites
 
 - Python `3.10+`
-- local input files:
-  - `filteredDice.txt` or a remapped `filteredDice.real_txids.txt`
-  - optional `filteredDicemapTxHash2Ids.csv`
-  - optional WalletExplorer CSV
-  - optional `keys.csv` for hash-based validation
+- `filteredDice.txt` from Zenodo: `[placeholder]`
+- `filteredDicemapTxHash2Ids.csv` from Zenodo: `[placeholder]`
+- a WalletExplorer CSV such as `walletexplorer-0050fa30353702a9.csv` from Zenodo: `[placeholder]`
+- optional `keys.csv` from Zenodo: `[placeholder]`
+
+All required input files are provided on Zenodo. Replace the placeholder links above with the final dataset URLs.
 
 Install the Python packages used by the DB builder and plotting scripts:
 
 ```bash
-pip install pandas plotly kaleido matplotlib seaborn tqdm
+pip install pandas plotly kaleido matplotlib seaborn tqdm requests
 ```
 
-## Input Files
+## Build From Scratch
 
-The repo works primarily from `filteredDice`.
+This project uses SQLite, not MySQL.
 
-- `filteredDice.txt`: main transaction dataset
-- `filteredDicemapTxHash2Ids.csv`: mapping from numeric tx ids to real tx hashes
-- `walletexplorer-...csv`: optional CSV import for a larger wallet history
-- `keys.csv`: optional secret keys used only for hash-based outcome validation
+Start from a clean workspace, or delete any existing `my_wallet_data.db*` files before rebuilding.
 
-For a fresh analysis DB, `filteredDice` alone is not enough. The wallet-level analysis depends on WalletExplorer wallet ids, so a useful first-time build normally starts from the WalletExplorer CSV and then enriches those rows with `filteredDice`.
+### 1. Remap `filteredDice` to real txids
 
-## 1. Inspect Or Remap `filteredDice`
-
-To inspect the structure of `filteredDice.txt`:
+If your `filteredDice.txt` still contains numeric ids, rewrite it first:
 
 ```bash
-python3 SatoshiDiceAnalysis/scripts/understand_filtered_dice.py \
-  filteredDice.txt \
-  --max-lines 1000 \
-  --sample-size 10
-```
-
-If your `filteredDice.txt` still uses numeric tx ids, remap it to real hashes before DB enrichment:
-
-```bash
-python3 SatoshiDiceAnalysis/scripts/remap_filtered_dice_txids.py \
+python3 scripts/remap_filtered_dice_txids.py \
   --input filteredDice.txt \
   --mapping filteredDicemapTxHash2Ids.csv \
   --output filteredDice.real_txids.txt
 ```
 
-Or replace the source file in place:
+If you want to overwrite the source file in place, add `--in-place` and omit `--output`.
+
+### 2. Create the empty database schema
 
 ```bash
-python3 SatoshiDiceAnalysis/scripts/remap_filtered_dice_txids.py --in-place
+python3 -c "from SatoshiDice.core.initialize_db import setup_database; setup_database()"
 ```
 
-The remap script creates a sidecar index on first use:
+This creates `my_wallet_data.db` with the core tables.
 
-```text
-filteredDicemapTxHash2Ids.csv.index.sqlite
-```
+### 3. Load WalletExplorer data and enrich it from `filteredDice`
 
-The DB enrichment step creates or reuses an index beside the dataset:
-
-```text
-filteredDice.txt.index.sqlite
-```
-
-## 2. Initialize And Build The Database
-
-The main DB preparation entry point is:
-
-```text
-SatoshiDiceAnalysis/scripts/augment_existing_db_from_filtered_dice.py
-```
-
-Important: `augment_existing_db_from_filtered_dice.py` is an enrichment step. It expects the base SQLite schema to exist already, and a meaningful first-time build normally also needs the WalletExplorer CSV so the DB has wallet ids and bet/payout rows to enrich.
-
-### Fresh Build From Scratch
-
-Create the base schema once:
+Use the WalletExplorer CSV to populate wallet ids and then enrich the DB from `filteredDice`:
 
 ```bash
-(cd SatoshiDiceAnalysis && python3 -c "from SatoshiDice.core.initialize_db import setup_database; setup_database()")
-```
-
-Then import the WalletExplorer CSV and enrich those rows from `filteredDice`:
-
-```bash
-python3 SatoshiDiceAnalysis/scripts/augment_existing_db_from_filtered_dice.py \
-  --db SatoshiDiceAnalysis/my_wallet_data.db \
+python3 scripts/augment_existing_db_from_filtered_dice.py \
+  --db my_wallet_data.db \
   --filtered-dice filteredDice.real_txids.txt \
-  --wallet-explorer-csv walletexplorer-SatoshiDice_com-original-0050fa30353702a9.csv \
-  --rebuild-player-tables \
-  --rebuild-top-tables
-```
-
-If you do not have a remapped file yet, replace `filteredDice.real_txids.txt` with `filteredDice.txt`.
-
-### Refresh Or Enrich An Existing DB
-
-If `SatoshiDiceAnalysis/my_wallet_data.db` already exists and already contains the WalletExplorer rows, you can refresh the local transaction structure and derived tables with:
-
-```bash
-python3 SatoshiDiceAnalysis/scripts/augment_existing_db_from_filtered_dice.py \
-  --db SatoshiDiceAnalysis/my_wallet_data.db \
-  --filtered-dice filteredDice.real_txids.txt \
-  --rebuild-player-tables \
-  --rebuild-top-tables
-```
-
-### Optional Hash Validation Fields
-
-If you also want same-day validation fields in `wager_events`, pass `keys.csv`:
-
-```bash
-python3 SatoshiDiceAnalysis/scripts/augment_existing_db_from_filtered_dice.py \
-  --db SatoshiDiceAnalysis/my_wallet_data.db \
-  --filtered-dice filteredDice.real_txids.txt \
+  --wallet-explorer-csv walletexplorer-0050fa30353702a9.csv \
   --secret-key-path keys.csv \
   --rebuild-player-tables \
   --rebuild-top-tables
 ```
 
-### What The DB Build Produces
+If you do not want any WalletExplorer API calls during the build, add:
+`--no-wallet-explorer-api-topup --no-api-fallback` to that command.
 
-After schema initialization plus CSV/enrichment, the DB fills or refreshes tables such as:
+If you skipped `--secret-key-path` during the first build and want to fill the validation columns later, run:
+
+```bash
+python3 scripts/backfill_wager_validation.py \
+  --db my_wallet_data.db \
+  --filtered-dice filteredDice.real_txids.txt \
+  --secret-key-path keys.csv
+```
+
+### What the DB Holds
+
+The DB holds tables such as:
 
 - `satoshi_tx_received`
 - `satoshi_tx_sent`
@@ -143,9 +87,9 @@ After schema initialization plus CSV/enrichment, the DB fills or refreshes table
 - `top_player_wallets` if `--rebuild-top-tables` is used
 - `wager_events` unless `--skip-wager-events` is used
 
-`wager_events` is important because it powers the default `wager_table` outcome mode used by the analysis scripts.
+`wager_events` powers the default `wager_table` outcome mode used by the analysis scripts.
 
-## 3. Run The Analyses
+## Run The Analyses
 
 All global results are written under:
 
@@ -157,7 +101,7 @@ unless you override `--save-path`.
 
 ### Combined Progression Run
 
-To run Martingale, d'Alembert, and FlatBet together in one pass:
+To run Martingale, consecutive-loss d'Alembert, and FlatBet together in one pass:
 
 ```bash
 python3 SatoshiDiceAnalysis/scripts/run_progression_analyses.py \
@@ -194,6 +138,9 @@ python3 SatoshiDiceAnalysis/scripts/run_flatbet_analysis.py \
 ```
 
 #### d'Alembert
+
+The default d'Alembert script uses the stricter consecutive-loss variant:
+streaks must start with a loss and contain at least two consecutive losses.
 
 ```bash
 python3 SatoshiDiceAnalysis/scripts/run_alembert_analysis.py \
@@ -267,7 +214,7 @@ SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet/FlatBet_net_btc_binn
 - combined progression run: `progression_stats`
 - single Martingale run: `martingale_stats`
 - single FlatBet run: `flatbet_stats`
-- single d'Alembert run: `alembert_stats`
+- single d'Alembert run: `alembert_consloss_stats`
 - single Winrate run: `winrate_stats`
 
 This is why the summary and payload files differ slightly depending on which script generated them.
@@ -281,44 +228,3 @@ python3 SatoshiDiceAnalysis/scripts/rebuild_global_plots.py \
   --payload SatoshiDiceAnalysis/Analysis_Results/Global_Results/Martingale/progression_stats_Martingale_plot_payload.json \
   --payload SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet/progression_stats_FlatBet_plot_payload.json
 ```
-
-This is the fastest option when you only changed plotting code or labels.
-
-## 6. Practical End-To-End Example
-
-### Step A: Build The DB
-
-```bash
-(cd SatoshiDiceAnalysis && python3 -c "from SatoshiDice.core.initialize_db import setup_database; setup_database()")
-
-python3 SatoshiDiceAnalysis/scripts/augment_existing_db_from_filtered_dice.py \
-  --db SatoshiDiceAnalysis/my_wallet_data.db \
-  --filtered-dice filteredDice.real_txids.txt \
-  --wallet-explorer-csv walletexplorer-SatoshiDice_com-original-0050fa30353702a9.csv \
-  --rebuild-player-tables \
-  --rebuild-top-tables
-```
-
-### Step B: Run All Progression Analyses
-
-```bash
-python3 SatoshiDiceAnalysis/scripts/run_progression_analyses.py \
-  --db SatoshiDiceAnalysis/my_wallet_data.db
-```
-
-### Step C: Open The Results
-
-Open, for example:
-
-```text
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/Martingale
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/FlatBet
-SatoshiDiceAnalysis/Analysis_Results/Global_Results/Alembert
-```
-
-## Notes
-
-- For a first-time build, start with the WalletExplorer CSV. `filteredDice` is the local structural enrichment layer, not the wallet-ownership source.
-- `filteredDice.txt` originally uses numeric transaction ids; remapping to real tx hashes is recommended when using `hash` mode.
-- `block_pos` may remain `NULL` for rows that do not have that metadata available.
-- If PDF plots fail to overwrite, close any open PDF viewer first.

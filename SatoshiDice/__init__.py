@@ -16,6 +16,7 @@ from .core import *  # noqa: F401,F403
 _LAZY_EXPORTS = {
     "Martingale": (".strategies", "Martingale"),
     "Alembert": (".strategies", "Alembert"),
+    "AlembertConsLoss": (".strategies", "AlembertConsLoss"),
     "FlatBet": (".strategies", "FlatBet"),
     "WinrateFinder": (".strategies", "WinrateFinder"),
     "WheelPatternFinder": (".strategies", "WheelPatternFinder"),

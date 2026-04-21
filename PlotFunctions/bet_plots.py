@@ -41,8 +41,7 @@ BASE_BET_BUCKETS = [
     (0.005, 0.01, "0.005-0.01"),
     (0.01, 0.05, "0.01-0.05"),
     (0.05, 0.1, "0.05-0.1"),
-    (0.1, 0.25, "0.1-0.25"),
-    (0.25, 0.5, "0.25-0.5"),
+    (0.1, 0.5, "0.1-0.5"),
     (0.5, 1.0, "0.5-1.0"),
     (1.0, float("inf"), ">1.0"),
 ]
@@ -102,15 +101,30 @@ def plot_aggregated_base_bet_amount_histogram_from_counts(base_bet_buckets, stra
 
     labels = [bucket[2] for bucket in BASE_BET_BUCKETS]
     counts = [binned.get(label, 0) for label in labels]
+    total_streak_base_bets = sum(counts)
+    percentages = [
+        (count / total_streak_base_bets * 100) if total_streak_base_bets else 0.0
+        for count in counts
+    ]
+    text_labels = [
+        f"<b>{count} ({percentage:.2f}%)</b>" if count > 0 else ""
+        for count, percentage in zip(counts, percentages)
+    ]
 
     fig = go.Figure(go.Bar(
         x=[f"<b>{label}</b>" for label in labels],
         y=counts,
         marker_color=MATCH_COLOR,
-        text=[f"<b>{count}</b>" if count > 0 else "" for count in counts],
+        text=text_labels,
         textposition="outside",
         textfont=dict(size=style["text_font_size"], color="black"),
-        hovertemplate="Base Bet: %{x} BTC<br>Count: %{y}<extra></extra>",
+        customdata=percentages,
+        hovertemplate=(
+            "Base Bet: %{x} BTC<br>"
+            "Count: %{y}<br>"
+            "Share of Streaks: %{customdata:.2f}%"
+            "<extra></extra>"
+        ),
     ))
 
     fig.update_layout(

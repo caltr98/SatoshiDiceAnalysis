@@ -1078,9 +1078,9 @@ class SatoshiDiceFullRunAnalyzer:
                 progress_bar = _make_tqdm(total=total_wallets, desc=self.strategy.__class__.__name__, unit="wallet")
 
                 for _, wallet_id, preloaded_tx_map in self.iter_wager_wallet_maps(
-                    address_list=address_list,
-                    limit=limit,
-                    offset=offset,
+                        address_list=address_list,
+                        limit=limit,
+                        offset=offset,
                 ):
                     wallet_profile = PlayerDiceProfile(wallet_id)
                     if self.strategy.__class__.__name__ == 'WinrateFinder':

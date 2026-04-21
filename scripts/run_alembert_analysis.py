@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Run a full d'Alembert analysis over the selected wallet population."""
+"""Run a full consecutive-loss d'Alembert analysis over the selected wallets."""
 
 from __future__ import annotations
 
 from run_strategy_analysis_common import run_strategy_cli
-from SatoshiDice.strategies.alembert_strat import Alembert
+from SatoshiDice.strategies.alembert_consloss_strat import AlembertConsLoss
 
 
 def main() -> int:
     return run_strategy_cli(
-        Alembert,
+        AlembertConsLoss,
         (
-            "Run a full d'Alembert analysis from the existing DB, using wager_events "
-            "by default and producing thesis-style global outputs."
+            "Run a full d'Alembert analysis from the existing DB, requiring "
+            "streaks to start with a loss and include consecutive losses."
         ),
-        default_export_prefix="alembert_stats",
+        default_export_prefix="alembert_consloss_stats",
         needs_min_length=True,
     )
 

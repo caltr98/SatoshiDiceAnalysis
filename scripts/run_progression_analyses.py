@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Martingale, d'Alembert, and FlatBet in one wallet-streamed pass."""
+"""Run Martingale, consecutive-loss d'Alembert, and FlatBet in one wallet-streamed pass."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from SatoshiDice.analysis.full_run_context import (
 )
 from SatoshiDice.core import PlayerDiceProfile
 from SatoshiDice.core.dice_dict import dice_chances
-from SatoshiDice.strategies.alembert_strat import Alembert
+from SatoshiDice.strategies.alembert_consloss_strat import AlembertConsLoss
 from SatoshiDice.strategies.flatbet_strat import FlatBet
 from SatoshiDice.strategies.martingale_strat import Martingale
 
@@ -28,7 +28,7 @@ from SatoshiDice.strategies.martingale_strat import Martingale
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Run Martingale, d'Alembert, and FlatBet over the full wallet population "
+            "Run Martingale, consecutive-loss d'Alembert, and FlatBet over the full wallet population "
             "in one wager_table-backed pass, with a single wallet-level progress bar."
         )
     )
@@ -125,7 +125,7 @@ def main() -> int:
     address_list = args.address or list(dice_chances.keys())
     strategy_min_lengths = {
         "Martingale": args.martingale_min_length,
-        "Alembert": args.alembert_min_length,
+        "AlembertConsLoss": args.alembert_min_length,
         "FlatBet": args.flatbet_min_length,
     }
     if args.min_length is not None:
@@ -140,7 +140,7 @@ def main() -> int:
 
     strategies = [
         Martingale(),
-        Alembert(),
+        AlembertConsLoss(),
         FlatBet(),
     ]
     accumulators = {
