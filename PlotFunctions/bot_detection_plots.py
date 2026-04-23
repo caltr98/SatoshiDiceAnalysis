@@ -65,6 +65,87 @@ def _write_plot(fig, output_dir, base_name, style):
     fig.write_image(pdf_path, width=max(style["width"], 1600), height=max(style["height"], 900))
 
 
+def _filter_exact_counter_series(raw_counts, lower_cutoff=None, upper_cutoff=None, min_value=None):
+    filtered = {}
+    for raw_key, raw_value in raw_counts.items():
+        key = int(raw_key)
+        value = int(raw_value)
+        if value <= 0:
+            continue
+        if min_value is not None and key < min_value:
+            continue
+        if lower_cutoff is not None and key < lower_cutoff:
+            continue
+        if upper_cutoff is not None and key > upper_cutoff:
+            continue
+        filtered[key] = value
+    return filtered
+
+
+def _numeric_axis_settings(sorted_values):
+    if not sorted_values:
+        return {}
+
+    x_min = min(sorted_values)
+    x_max = max(sorted_values)
+    span = max(x_max - x_min, 1)
+    if span <= 20:
+        dtick = 1
+    elif span <= 50:
+        dtick = 2
+    elif span <= 100:
+        dtick = 5
+    elif span <= 200:
+        dtick = 10
+    elif span <= 500:
+        dtick = 20
+    else:
+        dtick = 50
+
+    tick0 = (x_min // dtick) * dtick
+    return {
+        "type": "linear",
+        "tickmode": "linear",
+        "tick0": tick0,
+        "dtick": dtick,
+        "range": [max(x_min - 1, 0), x_max + 1],
+    }
+
+
+def _cumulative_leq_series(raw_counts, min_value=0):
+    filtered = _filter_exact_counter_series(raw_counts, min_value=min_value)
+    thresholds = sorted(filtered)
+    running_total = 0
+    values = []
+    for threshold in thresholds:
+        running_total += filtered[threshold]
+        values.append(running_total)
+    return thresholds, values
+
+
+def _cumulative_geq_series(raw_counts, min_value=2):
+    filtered = _filter_exact_counter_series(raw_counts, min_value=min_value)
+    thresholds = sorted(filtered)
+    running_total = sum(filtered.values())
+    values = []
+    for threshold in thresholds:
+        values.append(running_total)
+        running_total -= filtered[threshold]
+    return thresholds, values
+
+
+def _run_length_summary(raw_counts, min_value=2):
+    filtered = _filter_exact_counter_series(raw_counts, min_value=min_value)
+    run_sequences = sum(filtered.values())
+    bets_in_runs = sum(length * count for length, count in filtered.items())
+    zero_distance_pairs = sum((length - 1) * count for length, count in filtered.items())
+    return {
+        "run_sequences": run_sequences,
+        "bets_in_runs": bets_in_runs,
+        "zero_distance_pairs": zero_distance_pairs,
+    }
+
+
 def _bucket_counter_series(raw_counts, lower_cutoff=None, upper_cutoff=None, custom_bins=None, overflow="drop"):
     counts = {int(key): int(value) for key, value in raw_counts.items() if int(value) > 0}
     if not counts:
@@ -167,6 +248,96 @@ def _bucket_counter_series(raw_counts, lower_cutoff=None, upper_cutoff=None, cus
         labels = labels + [f"{upper_cutoff}+"]
         values = values + [overflow_count]
     return labels, values
+
+
+def _auto_run_length_bins(max_length, start_length=2):
+    max_length = int(max_length)
+    start_length = max(int(start_length), 2)
+    if max_length < start_length:
+        return []
+
+    bins = []
+    exact_end = min(max_length, max(start_length, 30))
+    for value in range(start_length, exact_end + 1):
+        bins.append((value, value, str(value)))
+
+    range_templates = (
+        (31, 35),
+        (36, 40),
+        (41, 45),
+        (46, 50),
+        (51, 60),
+        (61, 70),
+        (71, 80),
+        (81, 90),
+        (91, 100),
+        (101, 110),
+        (111, 125),
+        (126, 140),
+        (141, 160),
+        (161, 180),
+        (181, 200),
+        (201, 225),
+        (226, 250),
+        (251, 275),
+        (276, 300),
+        (301, 330),
+        (331, 360),
+        (361, 400),
+        (401, 450),
+        (451, 500),
+        (501, 560),
+        (561, 620),
+        (621, 750),
+        (751, 900),
+        (901, 1000),
+    )
+
+    for low, high in range_templates:
+        if high < start_length or low > max_length:
+            continue
+        actual_low = max(low, start_length)
+        actual_high = min(high, max_length)
+        bins.append((actual_low, actual_high, f"{actual_low}-<br>{actual_high}"))
+
+    last_high = bins[-1][1] if bins else start_length - 1
+    if last_high < max_length:
+        bins.append((last_high + 1, max_length, f"{last_high + 1}-<br>{max_length}"))
+
+    return bins
+
+
+def _auto_block_distance_bins(max_distance, start_distance=0):
+    max_distance = int(max_distance)
+    start_distance = max(int(start_distance), 0)
+    if max_distance < start_distance:
+        return []
+
+    bins = []
+    exact_end = min(max_distance, max(start_distance, 10))
+    for value in range(start_distance, exact_end + 1):
+        bins.append((value, value, str(value)))
+
+    range_templates = (
+        (11, 15),
+        (16, 20),
+        (21, 30),
+        (31, 40),
+        (41, 50),
+    )
+
+    for low, high in range_templates:
+        if high < start_distance or low > max_distance:
+            continue
+        actual_low = max(low, start_distance)
+        actual_high = min(high, max_distance)
+        bins.append((actual_low, actual_high, f"{actual_low}-{actual_high}"))
+
+    last_high = bins[-1][1] if bins else start_distance - 1
+    if last_high < max_distance:
+        bins.append((last_high + 1, max_distance, f"{last_high + 1}+"))
+
+    return bins
 
 
 def _address_change_bucket(value):
@@ -909,6 +1080,7 @@ def plot_consecutive_block_pos_histogram(wallet_profiles, strategy_name, output_
         distance for distance in (set(bets_distances) | set(streak_distances))
         if distance <= max_distance
     )
+    axis_settings = _numeric_axis_settings(all_distances)
 
     fig = go.Figure()
     fig.add_trace(go.Bar(
@@ -941,7 +1113,7 @@ def plot_consecutive_block_pos_histogram(wallet_profiles, strategy_name, output_
             title="<b>Block Position Distance</b>",
             title_font=dict(size=style["axis_title_font_size"], color="black"),
             tickfont=dict(size=20, color="black"),
-            dtick=1,
+            **axis_settings,
         ),
         yaxis=dict(
             title="<b>Count</b>",
@@ -1080,6 +1252,8 @@ def plot_block_height_distance_histogram(wallet_profiles, strategy_name, output_
     display_name = get_strategy_display_name(strategy_name)
     all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
     streak_bets_label = f"<b>{display_name} Streak Bets</b>"
+    top_margin = max(style["margin_top"] - 20, 180)
+    right_margin = max(style["margin_right"] - 10, 24)
 
     bets_distances = Counter()
     streak_distances = Counter()
@@ -1098,6 +1272,7 @@ def plot_block_height_distance_histogram(wallet_profiles, strategy_name, output_
         distance for distance in (set(bets_distances) | set(streak_distances))
         if distance <= max_distance
     )
+    axis_settings = _numeric_axis_settings(all_distances)
 
     fig = go.Figure()
     fig.add_trace(go.Bar(
@@ -1130,7 +1305,7 @@ def plot_block_height_distance_histogram(wallet_profiles, strategy_name, output_
             title="<b>Block Height Distance</b>",
             title_font=dict(size=style["axis_title_font_size"], color="black"),
             tickfont=dict(size=max(style["tick_font_size"] + 4, 24), color="black"),
-            dtick=1,
+            **axis_settings,
         ),
         yaxis=dict(
             title="<b>Count</b>",
@@ -1140,11 +1315,18 @@ def plot_block_height_distance_histogram(wallet_profiles, strategy_name, output_
             type="log",
             dtick=1,
         ),
-        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        margin=dict(t=top_margin, r=right_margin),
         plot_bgcolor="white",
         paper_bgcolor="white",
         barmode="overlay",
         legend=dict(
+            x=0.98,
+            y=0.98,
+            xanchor="right",
+            yanchor="top",
+            bgcolor="rgba(255,255,255,0.88)",
+            bordercolor="black",
+            borderwidth=1,
             font=dict(size=style["legend_font_size"], color="black"),
             title_font=dict(size=style["legend_title_font_size"], color="black"),
         ),
@@ -1160,7 +1342,7 @@ def plot_block_height_distance_histogram(wallet_profiles, strategy_name, output_
         xref="paper",
         yref="paper",
         x=1.0,
-        y=1.15,
+        y=1.11,
         xanchor="right",
         yanchor="bottom",
         showarrow=False,
@@ -1179,6 +1361,8 @@ def plot_block_height_distance_histogram_from_counts(bets_distances, streak_dist
     display_name = get_strategy_display_name(strategy_name)
     all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
     streak_bets_label = f"<b>{display_name} Streak Bets</b>"
+    top_margin = max(style["margin_top"] - 20, 180)
+    right_margin = max(style["margin_right"] - 10, 24)
 
     if not bets_distances and not streak_distances:
         return
@@ -1188,6 +1372,7 @@ def plot_block_height_distance_histogram_from_counts(bets_distances, streak_dist
         distance for distance in (set(bets_distances) | set(streak_distances))
         if distance <= max_distance
     )
+    axis_settings = _numeric_axis_settings(all_distances)
 
     fig = go.Figure()
     fig.add_trace(go.Bar(
@@ -1220,7 +1405,7 @@ def plot_block_height_distance_histogram_from_counts(bets_distances, streak_dist
             title="<b>Block Height Distance</b>",
             title_font=dict(size=style["axis_title_font_size"], color="black"),
             tickfont=dict(size=max(style["tick_font_size"] + 4, 24), color="black"),
-            dtick=1,
+            **axis_settings,
         ),
         yaxis=dict(
             title="<b>Count</b>",
@@ -1230,11 +1415,18 @@ def plot_block_height_distance_histogram_from_counts(bets_distances, streak_dist
             type="log",
             dtick=1,
         ),
-        margin=dict(t=style["margin_top"], r=style["margin_right"]),
+        margin=dict(t=top_margin, r=right_margin),
         plot_bgcolor="white",
         paper_bgcolor="white",
         barmode="overlay",
         legend=dict(
+            x=0.98,
+            y=0.98,
+            xanchor="right",
+            yanchor="top",
+            bgcolor="rgba(255,255,255,0.88)",
+            bordercolor="black",
+            borderwidth=1,
             font=dict(size=style["legend_font_size"], color="black"),
             title_font=dict(size=style["legend_title_font_size"], color="black"),
         ),
@@ -1250,7 +1442,7 @@ def plot_block_height_distance_histogram_from_counts(bets_distances, streak_dist
         xref="paper",
         yref="paper",
         x=1.0,
-        y=1.15,
+        y=1.11,
         xanchor="right",
         yanchor="bottom",
         showarrow=False,
@@ -1308,55 +1500,66 @@ def plot_same_block_height_run_length_histogram_from_counts(
     overflow="drop",
 ):
     style = _style_with_overrides(style)
+    plot_style = dict(style)
     display_name = get_strategy_display_name(strategy_name)
     all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
     streak_bets_label = f"<b>{display_name} Streak Bets</b>"
-    top_margin = max(style["margin_top"], 260)
+    run_all_color = "#009E73"
+    run_streak_color = "#D55E00"
+    top_margin = max(plot_style["margin_top"] + 20, 220)
+    right_margin = max(plot_style["margin_right"] - 10, 24)
 
     if not bets_run_lengths and not streak_run_lengths:
         return
 
-    bet_labels, bet_values = _bucket_counter_series(
+    filtered_bets = _filter_exact_counter_series(
         bets_run_lengths,
         lower_cutoff=lower_cutoff,
         upper_cutoff=upper_cutoff,
-        custom_bins=custom_bins,
-        overflow=overflow,
+        min_value=2,
     )
-    streak_labels, streak_values = _bucket_counter_series(
+    filtered_streaks = _filter_exact_counter_series(
         streak_run_lengths,
         lower_cutoff=lower_cutoff,
         upper_cutoff=upper_cutoff,
-        custom_bins=custom_bins,
-        overflow=overflow,
+        min_value=2,
     )
-
-    labels = []
-    for label in bet_labels + streak_labels:
-        if label not in labels:
-            labels.append(label)
-
-    if not labels:
+    x_values = sorted(set(filtered_bets) | set(filtered_streaks))
+    if not x_values:
         return
 
-    bet_lookup = dict(zip(bet_labels, bet_values))
-    streak_lookup = dict(zip(streak_labels, streak_values))
+    if len(x_values) > 200:
+        plot_style["width"] = max(plot_style["width"], 2400)
+        plot_style["height"] = max(plot_style["height"], 860)
+    elif len(x_values) > 120:
+        plot_style["width"] = max(plot_style["width"], 2000)
+        plot_style["height"] = max(plot_style["height"], 820)
+    x_labels = [str(length) for length in x_values]
+    tickvals = None
+    if len(x_labels) > 40:
+        target_ticks = 20
+        step = max((len(x_labels) + target_ticks - 1) // target_ticks, 1)
+        tickvals = x_labels[::step]
+        if x_labels[-1] not in tickvals:
+            tickvals.append(x_labels[-1])
+    bet_summary = _run_length_summary(filtered_bets, min_value=2)
+    streak_summary = _run_length_summary(filtered_streaks, min_value=2)
 
     fig = go.Figure()
     fig.add_trace(go.Bar(
-        x=labels,
-        y=[bet_lookup.get(label, 0) for label in labels],
+        x=x_labels,
+        y=[filtered_bets.get(length, 0) for length in x_values],
         name=all_bets_label,
-        marker_color=HUMAN_COLOR,
-        opacity=0.75,
+        marker_color=run_all_color,
+        opacity=0.74,
         hovertemplate=f"Run Length: %{{x}}<br>Count: %{{y}}<extra>All Bets in {display_name} Wallets</extra>",
     ))
     fig.add_trace(go.Bar(
-        x=labels,
-        y=[streak_lookup.get(label, 0) for label in labels],
+        x=x_labels,
+        y=[filtered_streaks.get(length, 0) for length in x_values],
         name=streak_bets_label,
-        marker_color=BOT_COLOR,
-        opacity=0.75,
+        marker_color=run_streak_color,
+        opacity=0.74,
         hovertemplate=f"Run Length: %{{x}}<br>Count: %{{y}}<extra>{display_name} Streak Bets</extra>",
     ))
 
@@ -1367,26 +1570,168 @@ def plot_same_block_height_run_length_histogram_from_counts(
                 f"<b>Same-Height Bets Run Length Distribution - {display_name}</b><br>"
                 f"<b>All Bets vs. Detected {display_name} Streak Bets</b>"
             ),
-            font=dict(size=style["title_font_size"], color="black"),
+            font=dict(size=plot_style["title_font_size"], color="black"),
         ),
         xaxis=dict(
             title="<b>Run Length (Bets)</b>",
-            title_font=dict(size=style["axis_title_font_size"], color="black"),
-            tickfont=dict(size=max(style["tick_font_size"] + 4, 24), color="black"),
+            title_font=dict(size=plot_style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=max(plot_style["tick_font_size"] + 4, 24), color="black"),
+            type="category",
+            categoryorder="array",
+            categoryarray=x_labels,
+            tickmode="array" if tickvals is not None else "auto",
+            tickvals=tickvals,
+            ticktext=tickvals,
+            tickangle=0,
+            automargin=True,
+            ticklabeloverflow="allow",
         ),
         yaxis=dict(
             title="<b>Count</b>",
-            title_font=dict(size=style["axis_title_font_size"], color="black"),
-            tickfont=dict(size=style["tick_font_size"], color="black"),
+            title_font=dict(size=plot_style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=plot_style["tick_font_size"], color="black"),
             gridcolor="lightgrey",
             type="log",
             dtick=1,
+            automargin=True,
         ),
-        margin=dict(t=top_margin, r=style["margin_right"]),
+        margin=dict(t=top_margin, r=max(right_margin, 90), b=185, l=110),
         plot_bgcolor="white",
         paper_bgcolor="white",
         barmode="overlay",
         legend=dict(
+            x=0.98,
+            y=0.98,
+            xanchor="right",
+            yanchor="top",
+            bgcolor="rgba(255,255,255,0.84)",
+            bordercolor="rgba(0,0,0,0)",
+            borderwidth=0,
+            font=dict(size=plot_style["legend_font_size"], color="black"),
+            title_font=dict(size=plot_style["legend_title_font_size"], color="black"),
+        ),
+        height=plot_style["height"],
+        width=plot_style["width"],
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>All Bet Pairs in {display_name} Wallets:</b> {bet_summary['zero_distance_pairs']:,}<br>"
+            f"<b>{display_name} Streak Pairs:</b> {streak_summary['zero_distance_pairs']:,}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.14,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=plot_style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, f"{strategy_name}_block_height_zero_run_lengths", plot_style)
+
+
+def plot_block_height_distance_cumulative_thresholds(wallet_profiles, strategy_name, output_dir, style=None):
+    bets_distances = Counter()
+    streak_distances = Counter()
+
+    for profile in wallet_profiles.values():
+        for stats in profile.visit_stats.values():
+            bets_distances.update(stats.block_height_distances)
+        for stats in profile.streak_stats.values():
+            streak_distances.update(stats.block_height_distances)
+
+    plot_block_height_distance_cumulative_thresholds_from_counts(
+        bets_distances,
+        streak_distances,
+        strategy_name,
+        output_dir,
+        style=style,
+    )
+
+
+def plot_block_height_distance_cumulative_thresholds_from_counts(
+    bets_distances,
+    streak_distances,
+    strategy_name,
+    output_dir,
+    style=None,
+):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+    all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
+    streak_bets_label = f"<b>{display_name} Streak Bets</b>"
+
+    bet_thresholds, bet_values = _cumulative_leq_series(bets_distances, min_value=0)
+    streak_thresholds, streak_values = _cumulative_leq_series(streak_distances, min_value=0)
+    thresholds = sorted(set(bet_thresholds) | set(streak_thresholds))
+    if not thresholds:
+        return
+
+    bet_lookup = dict(zip(bet_thresholds, bet_values))
+    streak_lookup = dict(zip(streak_thresholds, streak_values))
+    axis_settings = _numeric_axis_settings(thresholds)
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=thresholds,
+        y=[bet_lookup.get(threshold, 0) for threshold in thresholds],
+        mode="lines+markers",
+        name=all_bets_label,
+        line=dict(color=HUMAN_COLOR, width=3),
+        marker=dict(size=7, color=HUMAN_COLOR),
+        hovertemplate=f"Threshold: %{{x}}<br>Pairs with distance <= threshold: %{{y}}<extra>All Bets in {display_name} Wallets</extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=thresholds,
+        y=[streak_lookup.get(threshold, 0) for threshold in thresholds],
+        mode="lines+markers",
+        name=streak_bets_label,
+        line=dict(color=BOT_COLOR, width=3),
+        marker=dict(size=7, color=BOT_COLOR),
+        hovertemplate=f"Threshold: %{{x}}<br>Pairs with distance <= threshold: %{{y}}<extra>{display_name} Streak Bets</extra>",
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=(
+                f"<b>Cumulative Block Height Distance Thresholds - {display_name}</b><br>"
+                f"<b>All Bets vs. Detected {display_name} Streak Bets</b>"
+            ),
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Block Height Distance Threshold</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=max(style["tick_font_size"] + 4, 24), color="black"),
+            automargin=True,
+            **axis_settings,
+        ),
+        yaxis=dict(
+            title="<b>Cumulative Count (Distance <= Threshold)</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+            rangemode="tozero",
+            automargin=True,
+        ),
+        margin=dict(t=max(style["margin_top"] - 20, 180), r=max(style["margin_right"] - 10, 24)),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        legend=dict(
+            x=0.98,
+            y=0.98,
+            xanchor="right",
+            yanchor="top",
+            bgcolor="rgba(255,255,255,0.88)",
+            bordercolor="black",
+            borderwidth=1,
             font=dict(size=style["legend_font_size"], color="black"),
             title_font=dict(size=style["legend_title_font_size"], color="black"),
         ),
@@ -1396,13 +1741,13 @@ def plot_same_block_height_run_length_histogram_from_counts(
 
     fig.add_annotation(
         text=(
-            f"<b>All Bet Runs in {display_name} Wallets:</b> {sum(int(value) for value in bets_run_lengths.values()):,}<br>"
-            f"<b>{display_name} Streak Runs:</b> {sum(int(value) for value in streak_run_lengths.values()):,}"
+            f"<b>All Bet Pairs in {display_name} Wallets:</b> {sum(int(value) for value in bets_distances.values()):,}<br>"
+            f"<b>{display_name} Streak Pairs:</b> {sum(int(value) for value in streak_distances.values()):,}"
         ),
         xref="paper",
         yref="paper",
         x=1.0,
-        y=1.22,
+        y=1.11,
         xanchor="right",
         yanchor="bottom",
         showarrow=False,
@@ -1413,4 +1758,120 @@ def plot_same_block_height_run_length_histogram_from_counts(
         borderwidth=2,
     )
 
-    _write_plot(fig, output_dir, f"{strategy_name}_block_height_zero_run_lengths", style)
+    _write_plot(fig, output_dir, f"{strategy_name}_block_height_distance_cumulative_thresholds", style)
+
+
+def plot_same_block_height_run_length_cumulative_thresholds(wallet_profiles, strategy_name, output_dir, style=None):
+    bets_run_lengths = Counter()
+    streak_run_lengths = Counter()
+
+    for profile in wallet_profiles.values():
+        for stats in profile.visit_stats.values():
+            bets_run_lengths.update(stats.same_block_height_run_lengths)
+        for stats in profile.streak_stats.values():
+            streak_run_lengths.update(stats.same_block_height_run_lengths)
+
+    plot_same_block_height_run_length_cumulative_thresholds_from_counts(
+        bets_run_lengths,
+        streak_run_lengths,
+        strategy_name,
+        output_dir,
+        style=style,
+    )
+
+
+def plot_same_block_height_run_length_cumulative_thresholds_from_counts(
+    bets_run_lengths,
+    streak_run_lengths,
+    strategy_name,
+    output_dir,
+    style=None,
+):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+    streak_bets_label = f"<b>{display_name} Streak Bets</b>"
+    run_streak_color = "#D55E00"
+
+    filtered_streaks = _filter_exact_counter_series(streak_run_lengths, min_value=2)
+    run_lengths = sorted(filtered_streaks)
+    if not run_lengths:
+        return
+
+    streak_thresholds, streak_values = _cumulative_geq_series(filtered_streaks, min_value=2)
+    streak_lookup = dict(zip(streak_thresholds, streak_values))
+    streak_summary = _run_length_summary(streak_run_lengths, min_value=2)
+    axis_settings = _numeric_axis_settings(run_lengths)
+    axis_settings["autorange"] = "reversed"
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=run_lengths,
+        y=[streak_lookup.get(length, 0) for length in run_lengths],
+        mode="lines",
+        name=streak_bets_label,
+        line=dict(color=run_streak_color, width=3),
+        fill="tozeroy",
+        fillcolor="rgba(213, 94, 0, 0.35)",
+        hovertemplate=f"Run Length Threshold: %{{x}}<br>Cumulative streak run sequences (>= threshold): %{{y}}<extra>{display_name} Streak Bets</extra>",
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=(
+                f"<b>Same-Height Run Length Thresholds (Cumulative) - {display_name} Streak Bets</b>"
+            ),
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Run Length Threshold (Bets)</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=max(style["tick_font_size"] + 4, 24), color="black"),
+            automargin=True,
+            **axis_settings,
+        ),
+        yaxis=dict(
+            title="<b>Cumulative Streak Run Sequences (>= Threshold)</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+            rangemode="tozero",
+            automargin=True,
+        ),
+        margin=dict(t=max(style["margin_top"] + 20, 220), r=max(style["margin_right"] - 10, 24)),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        legend=dict(
+            x=0.98,
+            y=0.98,
+            xanchor="right",
+            yanchor="top",
+            bgcolor="rgba(255,255,255,0.84)",
+            bordercolor="rgba(0,0,0,0)",
+            borderwidth=0,
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
+        ),
+        height=style["height"],
+        width=style["width"],
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>{display_name} Streak Pairs:</b> {streak_summary['zero_distance_pairs']:,}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.14,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, f"{strategy_name}_block_height_zero_run_length_cumulative_thresholds", style)

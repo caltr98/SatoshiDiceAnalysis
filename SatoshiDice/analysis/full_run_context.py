@@ -71,7 +71,9 @@ LOW_LEVEL_PLOT_BASENAMES = (
     '{strategy_name}_bot_human_heatmap',
     '{strategy_name}_block_pos_distances',
     '{strategy_name}_block_height_distances',
+    '{strategy_name}_block_height_distance_cumulative_thresholds',
     '{strategy_name}_block_height_zero_run_lengths',
+    '{strategy_name}_block_height_zero_run_length_cumulative_thresholds',
 )
 
 OBSOLETE_PROFITABILITY_PLOT_BASENAMES = (
@@ -216,6 +218,11 @@ class GlobalRunAccumulator:
             if self.strategy_name == 'WinrateFinder'
             else wallet_profile.strategy_stats
         )
+        has_detected_strategy_streaks = any(
+            getattr(stats, 'streak_history', None)
+            for stats in strategy_stats.values()
+            if hasattr(stats, 'streak_history')
+        )
 
         def _matrix_x(status):
             if status is True:
@@ -250,7 +257,7 @@ class GlobalRunAccumulator:
             else:
                 self.human_wallets += 1
 
-        if strategy_stats:
+        if has_detected_strategy_streaks:
             for stats in wallet_profile.visit_stats.values():
                 self.global_general_wins += stats.total_wins
                 self.global_general_bets += stats.total_win_loss
@@ -618,7 +625,9 @@ class GlobalRunAccumulator:
                 plot_address_change_bot_heatmap_from_counts,
                 plot_consecutive_block_pos_histogram_from_counts,
                 plot_block_height_distance_histogram_from_counts,
+                plot_block_height_distance_cumulative_thresholds_from_counts,
                 plot_same_block_height_run_length_histogram_from_counts,
+                plot_same_block_height_run_length_cumulative_thresholds_from_counts,
                 plot_winrate_vs_strategy_from_records,
                 plot_wallet_winrates_from_records,
                 plot_wallet_profit_leaderboard_from_rows,
@@ -734,7 +743,21 @@ class GlobalRunAccumulator:
                 self.output_dir,
                 style=style,
             )
+            plot_block_height_distance_cumulative_thresholds_from_counts(
+                self.bet_block_height_distances,
+                self.streak_block_height_distances,
+                self.strategy_name,
+                self.output_dir,
+                style=style,
+            )
             plot_same_block_height_run_length_histogram_from_counts(
+                self.bet_same_block_height_run_lengths,
+                self.streak_same_block_height_run_lengths,
+                self.strategy_name,
+                self.output_dir,
+                style=style,
+            )
+            plot_same_block_height_run_length_cumulative_thresholds_from_counts(
                 self.bet_same_block_height_run_lengths,
                 self.streak_same_block_height_run_lengths,
                 self.strategy_name,

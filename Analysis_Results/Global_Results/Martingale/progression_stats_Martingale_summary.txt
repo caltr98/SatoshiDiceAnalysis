@@ -1,8 +1,8 @@
 === Martingale Analysis Summary ===
 Total Wallets Analyzed           : 307230
 Total Bets Analyzed              : 4683589
-Global General Bets              : 4683589
-Global General Win Rate          : 44.45%
+Global General Bets              : 3650671
+Global General Win Rate          : 45.78%
 ==============================================
 Total Martingale Bets       : 659521
 Global Martingale Wins      : 293340

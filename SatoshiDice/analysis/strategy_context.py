@@ -17,7 +17,9 @@ LOW_LEVEL_PLOT_BASENAMES = (
     '{strategy_name}_bot_human_heatmap',
     '{strategy_name}_block_pos_distances',
     '{strategy_name}_block_height_distances',
+    '{strategy_name}_block_height_distance_cumulative_thresholds',
     '{strategy_name}_block_height_zero_run_lengths',
+    '{strategy_name}_block_height_zero_run_length_cumulative_thresholds',
 )
 
 class SatoshiDiceAnalyzer:
@@ -230,11 +232,31 @@ class SatoshiDiceAnalyzer:
 
         plot_block_height_distance_histogram(self.wallet_profiles, self._strategy.__class__.__name__, self._output_dir)
 
+    def create_block_height_distance_cumulative_thresholds(self):
+        """Cumulative thresholds for inter-block gaps between consecutive bets."""
+        from PlotFunctions import plot_block_height_distance_cumulative_thresholds
+
+        plot_block_height_distance_cumulative_thresholds(
+            self.wallet_profiles,
+            self._strategy.__class__.__name__,
+            self._output_dir,
+        )
+
     def create_same_block_height_run_length_histogram(self):
         """Histogram of same-block-height run lengths across all bets and detected streak bets."""
         from PlotFunctions import plot_same_block_height_run_length_histogram
 
         plot_same_block_height_run_length_histogram(
+            self.wallet_profiles,
+            self._strategy.__class__.__name__,
+            self._output_dir,
+        )
+
+    def create_same_block_height_run_length_cumulative_thresholds(self):
+        """Cumulative thresholds for same-block-height run lengths across all bets and detected streak bets."""
+        from PlotFunctions import plot_same_block_height_run_length_cumulative_thresholds
+
+        plot_same_block_height_run_length_cumulative_thresholds(
             self.wallet_profiles,
             self._strategy.__class__.__name__,
             self._output_dir,

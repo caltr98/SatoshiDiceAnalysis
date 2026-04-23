@@ -20,7 +20,9 @@ LOW_LEVEL_PLOT_BASENAMES = (
     "{strategy_name}_bot_human_heatmap",
     "{strategy_name}_block_pos_distances",
     "{strategy_name}_block_height_distances",
+    "{strategy_name}_block_height_distance_cumulative_thresholds",
     "{strategy_name}_block_height_zero_run_lengths",
+    "{strategy_name}_block_height_zero_run_length_cumulative_thresholds",
 )
 
 OBSOLETE_PROFITABILITY_PLOT_BASENAMES = (
@@ -60,18 +62,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--zero-run-lower-cutoff", type=int, default=None)
     parser.add_argument("--zero-run-upper-cutoff", type=int, default=None)
-    parser.add_argument(
-        "--zero-run-overflow",
-        choices=("drop", "separate", "clip"),
-        default="drop",
-        help="Overflow handling for the zero-distance run-length plot when cutoffs or custom bins are used.",
-    )
-    parser.add_argument(
-        "--zero-run-bin",
-        action="append",
-        default=None,
-        help="Custom inclusive range for the zero-distance run-length plot in LOW-HIGH or LOW-HIGH:LABEL format.",
-    )
     return parser
 
 
@@ -100,19 +90,6 @@ def _style_from_args(args):
         "height": args.height,
         "width": args.width,
     }
-
-
-def _parse_zero_run_bins(values):
-    if not values:
-        return None
-    parsed = []
-    for raw_value in values:
-        range_part, sep, label = raw_value.partition(":")
-        low_text, dash, high_text = range_part.partition("-")
-        if not dash:
-            raise ValueError(f"Invalid --zero-run-bin value '{raw_value}'. Expected LOW-HIGH or LOW-HIGH:LABEL.")
-        parsed.append((int(low_text), int(high_text), label if sep else None))
-    return parsed
 
 
 def _remove_low_level_plot_outputs(output_dir: Path, strategy_name: str):
@@ -165,7 +142,9 @@ def rebuild_payload(payload_path: Path, output_dir: Path | None, style):
             plot_address_change_bot_heatmap_from_counts,
             plot_consecutive_block_pos_histogram_from_counts,
             plot_block_height_distance_histogram_from_counts,
+            plot_block_height_distance_cumulative_thresholds_from_counts,
             plot_same_block_height_run_length_histogram_from_counts,
+            plot_same_block_height_run_length_cumulative_thresholds_from_counts,
             plot_wallet_winrates_from_records,
             plot_winrate_vs_strategy_from_records,
             plot_wallet_profit_leaderboard_from_rows,
@@ -316,6 +295,13 @@ def rebuild_payload(payload_path: Path, output_dir: Path | None, style):
             str(target_dir),
             style=style,
         )
+        plot_block_height_distance_cumulative_thresholds_from_counts(
+            bet_block_height_distances,
+            streak_block_height_distances,
+            strategy_name,
+            str(target_dir),
+            style=style,
+        )
         plot_same_block_height_run_length_histogram_from_counts(
             bet_same_block_height_run_lengths,
             streak_same_block_height_run_lengths,
@@ -324,8 +310,13 @@ def rebuild_payload(payload_path: Path, output_dir: Path | None, style):
             style=style,
             lower_cutoff=getattr(rebuild_payload, "_zero_run_lower_cutoff", None),
             upper_cutoff=getattr(rebuild_payload, "_zero_run_upper_cutoff", None),
-            custom_bins=getattr(rebuild_payload, "_zero_run_bins", None),
-            overflow=getattr(rebuild_payload, "_zero_run_overflow", "drop"),
+        )
+        plot_same_block_height_run_length_cumulative_thresholds_from_counts(
+            bet_same_block_height_run_lengths,
+            streak_same_block_height_run_lengths,
+            strategy_name,
+            str(target_dir),
+            style=style,
         )
         if strategy_name != "WinrateFinder":
             plot_winrate_vs_strategy_from_records(
@@ -356,8 +347,6 @@ def main() -> int:
     style = _style_from_args(args)
     rebuild_payload._zero_run_lower_cutoff = args.zero_run_lower_cutoff
     rebuild_payload._zero_run_upper_cutoff = args.zero_run_upper_cutoff
-    rebuild_payload._zero_run_bins = _parse_zero_run_bins(args.zero_run_bin)
-    rebuild_payload._zero_run_overflow = args.zero_run_overflow
     output_dir = Path(args.output_dir).resolve() if args.output_dir else None
     for payload_path in payload_paths:
         rebuild_payload(payload_path, output_dir, style)
