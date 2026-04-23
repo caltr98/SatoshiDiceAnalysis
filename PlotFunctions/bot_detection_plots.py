@@ -65,6 +65,110 @@ def _write_plot(fig, output_dir, base_name, style):
     fig.write_image(pdf_path, width=max(style["width"], 1600), height=max(style["height"], 900))
 
 
+def _bucket_counter_series(raw_counts, lower_cutoff=None, upper_cutoff=None, custom_bins=None, overflow="drop"):
+    counts = {int(key): int(value) for key, value in raw_counts.items() if int(value) > 0}
+    if not counts:
+        return [], []
+
+    overflow = overflow.lower()
+    if overflow not in {"drop", "separate", "clip"}:
+        raise ValueError("overflow must be one of: drop, separate, clip")
+
+    if custom_bins:
+        normalized_bins = []
+        for entry in custom_bins:
+            if len(entry) == 2:
+                low, high = entry
+                label = None
+            elif len(entry) == 3:
+                low, high, label = entry
+            else:
+                raise ValueError("custom_bins entries must be (low, high) or (low, high, label)")
+            low = int(low)
+            high = int(high)
+            normalized_bins.append((low, high, label or f"{low}-{high}"))
+
+        labels = [label for _, _, label in normalized_bins]
+        values = [0] * len(normalized_bins)
+        underflow = 0
+        overflow_count = 0
+
+        for length, count in sorted(counts.items()):
+            if lower_cutoff is not None and length < lower_cutoff:
+                if overflow == "clip":
+                    values[0] += count
+                elif overflow == "separate":
+                    underflow += count
+                continue
+            if upper_cutoff is not None and length > upper_cutoff:
+                if overflow == "clip":
+                    values[-1] += count
+                elif overflow == "separate":
+                    overflow_count += count
+                continue
+
+            assigned = False
+            for index, (low, high, _) in enumerate(normalized_bins):
+                if low <= length <= high:
+                    values[index] += count
+                    assigned = True
+                    break
+            if assigned:
+                continue
+            if length < normalized_bins[0][0]:
+                if overflow == "clip":
+                    values[0] += count
+                elif overflow == "separate":
+                    underflow += count
+            elif length > normalized_bins[-1][1]:
+                if overflow == "clip":
+                    values[-1] += count
+                elif overflow == "separate":
+                    overflow_count += count
+
+        if overflow == "separate":
+            if underflow:
+                labels = [f"<{normalized_bins[0][0]}"] + labels
+                values = [underflow] + values
+            if overflow_count:
+                labels = labels + [f"{normalized_bins[-1][1]}+"]
+                values = values + [overflow_count]
+        return labels, values
+
+    filtered = Counter()
+    underflow = 0
+    overflow_count = 0
+
+    for length, count in sorted(counts.items()):
+        if lower_cutoff is not None and length < lower_cutoff:
+            if overflow == "drop":
+                continue
+            if overflow == "separate":
+                underflow += count
+            else:
+                filtered[lower_cutoff] += count
+            continue
+        if upper_cutoff is not None and length > upper_cutoff:
+            if overflow == "drop":
+                continue
+            if overflow == "separate":
+                overflow_count += count
+            else:
+                filtered[upper_cutoff] += count
+            continue
+        filtered[length] += count
+
+    labels = [str(length) for length in sorted(filtered)]
+    values = [filtered[length] for length in sorted(filtered)]
+    if overflow == "separate" and underflow:
+        labels = [f"<{lower_cutoff}"] + labels
+        values = [underflow] + values
+    if overflow == "separate" and overflow_count:
+        labels = labels + [f"{upper_cutoff}+"]
+        values = values + [overflow_count]
+    return labels, values
+
+
 def _address_change_bucket(value):
     value = max(int(value), 0)
     if value == 0:
@@ -1025,7 +1129,7 @@ def plot_block_height_distance_histogram(wallet_profiles, strategy_name, output_
         xaxis=dict(
             title="<b>Block Height Distance</b>",
             title_font=dict(size=style["axis_title_font_size"], color="black"),
-            tickfont=dict(size=20, color="black"),
+            tickfont=dict(size=max(style["tick_font_size"] + 4, 24), color="black"),
             dtick=1,
         ),
         yaxis=dict(
@@ -1115,7 +1219,7 @@ def plot_block_height_distance_histogram_from_counts(bets_distances, streak_dist
         xaxis=dict(
             title="<b>Block Height Distance</b>",
             title_font=dict(size=style["axis_title_font_size"], color="black"),
-            tickfont=dict(size=20, color="black"),
+            tickfont=dict(size=max(style["tick_font_size"] + 4, 24), color="black"),
             dtick=1,
         ),
         yaxis=dict(
@@ -1158,3 +1262,155 @@ def plot_block_height_distance_histogram_from_counts(bets_distances, streak_dist
     )
 
     _write_plot(fig, output_dir, f"{strategy_name}_block_height_distances", style)
+
+
+def plot_same_block_height_run_length_histogram(
+    wallet_profiles,
+    strategy_name,
+    output_dir,
+    style=None,
+    lower_cutoff=None,
+    upper_cutoff=None,
+    custom_bins=None,
+    overflow="drop",
+):
+    bets_run_lengths = Counter()
+    streak_run_lengths = Counter()
+
+    for profile in wallet_profiles.values():
+        for stats in profile.visit_stats.values():
+            bets_run_lengths.update(stats.same_block_height_run_lengths)
+        for stats in profile.streak_stats.values():
+            streak_run_lengths.update(stats.same_block_height_run_lengths)
+
+    plot_same_block_height_run_length_histogram_from_counts(
+        bets_run_lengths,
+        streak_run_lengths,
+        strategy_name,
+        output_dir,
+        style=style,
+        lower_cutoff=lower_cutoff,
+        upper_cutoff=upper_cutoff,
+        custom_bins=custom_bins,
+        overflow=overflow,
+    )
+
+
+def plot_same_block_height_run_length_histogram_from_counts(
+    bets_run_lengths,
+    streak_run_lengths,
+    strategy_name,
+    output_dir,
+    style=None,
+    lower_cutoff=None,
+    upper_cutoff=None,
+    custom_bins=None,
+    overflow="drop",
+):
+    style = _style_with_overrides(style)
+    display_name = get_strategy_display_name(strategy_name)
+    all_bets_label = f"<b>All Bets in {display_name} Wallets</b>"
+    streak_bets_label = f"<b>{display_name} Streak Bets</b>"
+    top_margin = max(style["margin_top"], 260)
+
+    if not bets_run_lengths and not streak_run_lengths:
+        return
+
+    bet_labels, bet_values = _bucket_counter_series(
+        bets_run_lengths,
+        lower_cutoff=lower_cutoff,
+        upper_cutoff=upper_cutoff,
+        custom_bins=custom_bins,
+        overflow=overflow,
+    )
+    streak_labels, streak_values = _bucket_counter_series(
+        streak_run_lengths,
+        lower_cutoff=lower_cutoff,
+        upper_cutoff=upper_cutoff,
+        custom_bins=custom_bins,
+        overflow=overflow,
+    )
+
+    labels = []
+    for label in bet_labels + streak_labels:
+        if label not in labels:
+            labels.append(label)
+
+    if not labels:
+        return
+
+    bet_lookup = dict(zip(bet_labels, bet_values))
+    streak_lookup = dict(zip(streak_labels, streak_values))
+
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=labels,
+        y=[bet_lookup.get(label, 0) for label in labels],
+        name=all_bets_label,
+        marker_color=HUMAN_COLOR,
+        opacity=0.75,
+        hovertemplate=f"Run Length: %{{x}}<br>Count: %{{y}}<extra>All Bets in {display_name} Wallets</extra>",
+    ))
+    fig.add_trace(go.Bar(
+        x=labels,
+        y=[streak_lookup.get(label, 0) for label in labels],
+        name=streak_bets_label,
+        marker_color=BOT_COLOR,
+        opacity=0.75,
+        hovertemplate=f"Run Length: %{{x}}<br>Count: %{{y}}<extra>{display_name} Streak Bets</extra>",
+    ))
+
+    fig.update_layout(
+        font=dict(size=18, color="black"),
+        title=dict(
+            text=(
+                f"<b>Same-Height Bets Run Length Distribution - {display_name}</b><br>"
+                f"<b>All Bets vs. Detected {display_name} Streak Bets</b>"
+            ),
+            font=dict(size=style["title_font_size"], color="black"),
+        ),
+        xaxis=dict(
+            title="<b>Run Length (Bets)</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=max(style["tick_font_size"] + 4, 24), color="black"),
+        ),
+        yaxis=dict(
+            title="<b>Count</b>",
+            title_font=dict(size=style["axis_title_font_size"], color="black"),
+            tickfont=dict(size=style["tick_font_size"], color="black"),
+            gridcolor="lightgrey",
+            type="log",
+            dtick=1,
+        ),
+        margin=dict(t=top_margin, r=style["margin_right"]),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        barmode="overlay",
+        legend=dict(
+            font=dict(size=style["legend_font_size"], color="black"),
+            title_font=dict(size=style["legend_title_font_size"], color="black"),
+        ),
+        height=style["height"],
+        width=style["width"],
+    )
+
+    fig.add_annotation(
+        text=(
+            f"<b>All Bet Runs in {display_name} Wallets:</b> {sum(int(value) for value in bets_run_lengths.values()):,}<br>"
+            f"<b>{display_name} Streak Runs:</b> {sum(int(value) for value in streak_run_lengths.values()):,}"
+        ),
+        xref="paper",
+        yref="paper",
+        x=1.0,
+        y=1.22,
+        xanchor="right",
+        yanchor="bottom",
+        showarrow=False,
+        align="right",
+        font=dict(size=style["annotation_font_size"], color="black"),
+        bgcolor="white",
+        bordercolor="black",
+        borderwidth=2,
+    )
+
+    _write_plot(fig, output_dir, f"{strategy_name}_block_height_zero_run_lengths", style)

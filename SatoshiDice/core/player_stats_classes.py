@@ -12,6 +12,18 @@ BOT_CONSECUTIVE_POSITION_RATIO_THRESHOLD = 0.4
 BOT_SAME_BLOCK_RATIO_THRESHOLD = 0.6
 
 
+def _extend_run_length_counter(counter: Counter, current_length: int) -> int:
+    if current_length >= 2:
+        counter[current_length] -= 1
+        if counter[current_length] <= 0:
+            del counter[current_length]
+        new_length = current_length + 1
+    else:
+        new_length = 2
+    counter[new_length] += 1
+    return new_length
+
+
 @dataclass
 class BetResults :
 
@@ -45,8 +57,10 @@ class BetResults :
     same_block_bets: int = 0
     block_pos_distances: Counter = field(default_factory=Counter)
     block_height_distances: Counter = field(default_factory=Counter)
+    same_block_height_run_lengths: Counter = field(default_factory=Counter)
     last_block_pos: int = None
     last_block_height: int = None
+    current_same_block_height_run_length: int = 0
 
 
     
@@ -103,17 +117,31 @@ class BetResults :
             # Loss is simply the amount wagered
             self.total_loss_btc += amount
 
-        if all(v is not None for v in (self.last_block_height, self.last_block_pos, block_height, block_pos)):
+        if self.last_block_height is not None and block_height is not None:
             block_height_distance = abs(block_height - self.last_block_height)
             self.block_height_distances[block_height_distance] += 1
 
-            if self.last_block_height == block_height:
+            if block_height_distance == 0:
                 self.same_block_bets += 1
+                self.current_same_block_height_run_length = _extend_run_length_counter(
+                    self.same_block_height_run_lengths,
+                    self.current_same_block_height_run_length,
+                )
+            else:
+                self.current_same_block_height_run_length = 0
+
+            if (
+                self.last_block_pos is not None
+                and block_pos is not None
+                and self.last_block_height == block_height
+            ):
                 bp_distance = abs(block_pos - self.last_block_pos)
                 self.block_pos_distances[bp_distance] += 1
 
                 if bp_distance == 1:
                     self.consecutive_block_pos_bets += 1
+        else:
+            self.current_same_block_height_run_length = 0
 
         self.last_block_height = block_height
         self.last_block_pos = block_pos
@@ -177,6 +205,7 @@ class StreakResults:
     # Bot detection metrics
     block_height_distances: Counter = field(default_factory=Counter)
     block_pos_distances: Counter = field(default_factory=Counter)  # distance between consecutive block positions
+    same_block_height_run_lengths: Counter = field(default_factory=Counter)
     consecutive_block_pos_bets: int = 0  # bets with distance == 1
     same_block_bets: int = 0    # bets in same block (distance == 0)
     total_streak_seconds: float = 0.0
@@ -253,7 +282,7 @@ class StreakResults:
         streak_durations = []
 
         for streak in streak_list:
-
+            current_same_block_height_run_length = 0
             timestamps = [entry[0] for entry in streak]
             block_heights = [entry[4] if len(entry) > 4 else None for entry in streak]
             block_positions = [entry[5] if len(entry) > 5 else None for entry in streak]
@@ -274,15 +303,24 @@ class StreakResults:
                     block_height_distance = abs(bh_curr - bh_prev)
                     self.block_height_distances[block_height_distance] += 1
 
-                    if bh_prev == bh_curr:
+                    if block_height_distance == 0:
                         self.same_block_bets += 1
+                        current_same_block_height_run_length = _extend_run_length_counter(
+                            self.same_block_height_run_lengths,
+                            current_same_block_height_run_length,
+                        )
+                    else:
+                        current_same_block_height_run_length = 0
 
+                    if bh_prev == bh_curr:
                         if bp_prev is not None and bp_curr is not None:
                             distance = abs(bp_curr - bp_prev)
                             self.block_pos_distances[distance] += 1
 
                             if distance == 1:
                                 self.consecutive_block_pos_bets += 1
+                else:
+                    current_same_block_height_run_length = 0
 
         if streak_durations:
             total_duration = self.total_streak_seconds + sum(streak_durations)

@@ -691,7 +691,7 @@ def plot_net_btc_binned_summary_from_series(total_bets, net_btc, strategy_name, 
                 ),
                 customdata=customdata,
                 hovertemplate=(
-                    "Bet Bin: %{x}<br>"
+                    "Bet Count: %{x}<br>"
                     "Median Net BTC: %{y:.8f}<br>"
                     "Q1: %{customdata[0]:.8f}<br>"
                     "Q3: %{customdata[1]:.8f}<br>"
@@ -711,11 +711,11 @@ def plot_net_btc_binned_summary_from_series(total_bets, net_btc, strategy_name, 
     fig.update_layout(
         font=dict(size=18, color="black"),
         title=dict(
-            text=f"<b>Net BTC by Bet-Count Bin - {display_name}</b>",
+            text=f"<b>Net BTC by Bet Count - {display_name}</b>",
             font=dict(size=style["title_font_size"], color="black"),
         ),
         xaxis=dict(
-            title="<b>Strategy Total Bets Bin</b>",
+            title="<b>Strategy Total Bets</b>",
             title_font=dict(size=style["axis_title_font_size"], color="black"),
             tickfont=dict(size=style["tick_font_size"], color="black"),
         ),

@@ -71,6 +71,7 @@ LOW_LEVEL_PLOT_BASENAMES = (
     '{strategy_name}_bot_human_heatmap',
     '{strategy_name}_block_pos_distances',
     '{strategy_name}_block_height_distances',
+    '{strategy_name}_block_height_zero_run_lengths',
 )
 
 OBSOLETE_PROFITABILITY_PLOT_BASENAMES = (
@@ -177,6 +178,8 @@ class GlobalRunAccumulator:
         self.streak_block_pos_distances = Counter()
         self.bet_block_height_distances = Counter()
         self.streak_block_height_distances = Counter()
+        self.bet_same_block_height_run_lengths = Counter()
+        self.streak_same_block_height_run_lengths = Counter()
         self.streak_profit_samples = []
         self.streak_loss_samples = []
         self.has_streak_data = False
@@ -253,6 +256,7 @@ class GlobalRunAccumulator:
                 self.global_general_bets += stats.total_win_loss
                 self.bet_block_pos_distances.update(stats.block_pos_distances)
                 self.bet_block_height_distances.update(stats.block_height_distances)
+                self.bet_same_block_height_run_lengths.update(stats.same_block_height_run_lengths)
 
         wallet_total_strategy_bets = 0
         wallet_total_streaks = 0
@@ -347,6 +351,7 @@ class GlobalRunAccumulator:
                 self.address_outcomes[dice_address]['loss'] += stats.streaks_with_loss
                 self.streak_block_pos_distances.update(stats.block_pos_distances)
                 self.streak_block_height_distances.update(stats.block_height_distances)
+                self.streak_same_block_height_run_lengths.update(stats.same_block_height_run_lengths)
                 for streak in stats.streak_history:
                     streak_profit = stats.calculate_streak_profit(streak)
                     if streak_profit > 0:
@@ -582,6 +587,12 @@ class GlobalRunAccumulator:
             "streak_block_pos_distances": {str(distance): count for distance, count in self.streak_block_pos_distances.items()},
             "bet_block_height_distances": {str(distance): count for distance, count in self.bet_block_height_distances.items()},
             "streak_block_height_distances": {str(distance): count for distance, count in self.streak_block_height_distances.items()},
+            "bet_same_block_height_run_lengths": {
+                str(length): count for length, count in self.bet_same_block_height_run_lengths.items()
+            },
+            "streak_same_block_height_run_lengths": {
+                str(length): count for length, count in self.streak_same_block_height_run_lengths.items()
+            },
             "streak_profit_samples": list(self.streak_profit_samples),
             "streak_loss_samples": list(self.streak_loss_samples),
         }
@@ -607,6 +618,7 @@ class GlobalRunAccumulator:
                 plot_address_change_bot_heatmap_from_counts,
                 plot_consecutive_block_pos_histogram_from_counts,
                 plot_block_height_distance_histogram_from_counts,
+                plot_same_block_height_run_length_histogram_from_counts,
                 plot_winrate_vs_strategy_from_records,
                 plot_wallet_winrates_from_records,
                 plot_wallet_profit_leaderboard_from_rows,
@@ -718,6 +730,13 @@ class GlobalRunAccumulator:
             plot_block_height_distance_histogram_from_counts(
                 self.bet_block_height_distances,
                 self.streak_block_height_distances,
+                self.strategy_name,
+                self.output_dir,
+                style=style,
+            )
+            plot_same_block_height_run_length_histogram_from_counts(
+                self.bet_same_block_height_run_lengths,
+                self.streak_same_block_height_run_lengths,
                 self.strategy_name,
                 self.output_dir,
                 style=style,
