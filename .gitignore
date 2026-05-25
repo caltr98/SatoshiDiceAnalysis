@@ -1,1 +1,14 @@
 my_wallet_data.db*
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+
+# Per-k sensitivity sweep intermediate outputs (reproducible from run_sensitivity_analysis.py)
+Analysis_Results/Sensitivity/k*/
+
+# Local IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

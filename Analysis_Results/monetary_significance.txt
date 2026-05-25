@@ -1,0 +1,28 @@
+========================================================================
+MONETARY SIGNIFICANCE TABLE  (k = 6, SatoshiDice)
+========================================================================
+  Dataset period : 2012-04-21 to 2014-06-19
+  BTC price range: $4.85 – $1237.55
+  Volume-weighted average BTC price: $43.58
+  (weighted by BTC wagered per day; source: CryptoCompare)
+
+Part A — BTC summary and ROI
+  Strategy                 Bets   Wagered (BTC)    Net (BTC)      ROI   Streak P/R
+  ----------------------------------------------------------------------
+  Martingale            659,521       109,216.6 +    7,845.3   +7.18%      66.78%
+  Flat Betting        1,096,010       195,385.7      -350.4   -0.18%      50.75%
+
+Part B — USD equivalents using volume-weighted average price
+  Strategy              Wagered (USD)    Net (USD, VW avg)   Net (USD, min p)   Net (USD, max p)
+  ----------------------------------------------------------------------
+  Martingale                  +$4.76M             +$341.9K            +$38.0K            +$9.71M
+  Flat Betting                +$8.52M              -$15.3K             -$1.7K           -$433.6K
+
+Notes
+  ROI = net BTC / total BTC wagered. Price-independent.
+  Flat Betting ROI is consistent with the SatoshiDice house edge,
+  confirming it as a valid random baseline.
+  USD values use the volume-weighted average daily closing price
+  over the actual period of activity in the dataset (CryptoCompare).
+  Min/max USD show the range implied by the price extremes.
+========================================================================
