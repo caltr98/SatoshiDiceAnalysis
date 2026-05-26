@@ -249,6 +249,13 @@ def plot_base_bet_histogram_augmented(counts: list[int], mean_usd: list[float],
 
 def plot_net_btc_binned_summary_augmented(wallets: list[dict], strategy: str,
                                             out_dir: Path) -> None:
+    """Line+IQR for median Net BTC (left axis) and median Net USD (right axis).
+
+    Style mirrors the original paper figure (line + markers + IQR error bars +
+    n= labels + dashed zero line + IQR caption box). Overwrites the canonical
+    {Strategy}_net_btc_binned_summary.pdf so the LaTeX paper picks up the
+    USD-augmented version automatically.
+    """
     bin_btc: dict[str, list[float]] = {lbl: [] for _, _, lbl in BET_COUNT_BINS}
     bin_usd: dict[str, list[float]] = {lbl: [] for _, _, lbl in BET_COUNT_BINS}
 
@@ -260,46 +267,89 @@ def plot_net_btc_binned_summary_augmented(wallets: list[dict], strategy: str,
                 bin_usd[lbl].append(w["net_usd"])
                 break
 
-    labels  = [lbl for _, _, lbl in BET_COUNT_BINS if bin_btc[lbl]]
-    med_btc = [float(np.median(bin_btc[lbl])) for lbl in labels]
-    med_usd = [float(np.median(bin_usd[lbl])) for lbl in labels]
-    counts  = [len(bin_btc[lbl]) for lbl in labels]
+    labels   = [lbl for _, _, lbl in BET_COUNT_BINS if bin_btc[lbl]]
+    med_btc  = [float(np.median(bin_btc[lbl])) for lbl in labels]
+    q1_btc   = [float(np.percentile(bin_btc[lbl], 25)) for lbl in labels]
+    q3_btc   = [float(np.percentile(bin_btc[lbl], 75)) for lbl in labels]
+    med_usd  = [float(np.median(bin_usd[lbl])) for lbl in labels]
+    q1_usd   = [float(np.percentile(bin_usd[lbl], 25)) for lbl in labels]
+    q3_usd   = [float(np.percentile(bin_usd[lbl], 75)) for lbl in labels]
+    counts   = [len(bin_btc[lbl]) for lbl in labels]
+
+    # Clip to >= 0 (defensive: percentile/median tie-breaking can produce
+    # a tiny negative due to float rounding, which matplotlib rejects).
+    err_lo_btc = [max(0.0, m - q) for m, q in zip(med_btc, q1_btc)]
+    err_hi_btc = [max(0.0, q - m) for m, q in zip(q3_btc, med_btc)]
+    err_lo_usd = [max(0.0, m - q) for m, q in zip(med_usd, q1_usd)]
+    err_hi_usd = [max(0.0, q - m) for m, q in zip(q3_usd, med_usd)]
 
     x = np.arange(len(labels))
-    colors = ["steelblue" if m >= 0 else "tomato" for m in med_btc]
 
-    fig, ax_btc = plt.subplots(figsize=(11, 5))
-    ax_btc.bar(x, med_btc, color=colors, alpha=0.75, width=0.6,
-                label="Median net BTC (bars)")
-    ax_btc.axhline(0, color="black", linewidth=0.8, linestyle="--")
-    for xi, cnt in zip(x, counts):
-        ax_btc.text(xi, ax_btc.get_ylim()[0], f"n={cnt}",
-                     ha="center", va="bottom", fontsize=6, color="gray")
+    fig, ax_btc = plt.subplots(figsize=(10, 5.6))
+
+    # --- BTC line + IQR (left axis) ----------------------------------------
+    ax_btc.errorbar(x, med_btc, yerr=[err_lo_btc, err_hi_btc],
+                    fmt="-o", color="steelblue", markersize=9, linewidth=2.5,
+                    ecolor="black", elinewidth=1.5, capsize=5,
+                    label="Median Net BTC (line + IQR)", zorder=3)
+    ax_btc.axhline(0, color="salmon", linestyle="--", linewidth=1.0, zorder=1)
+    for xi, m, cnt in zip(x, med_btc, counts):
+        ax_btc.text(xi, m, f"n={cnt:,}", ha="center", va="bottom",
+                    fontsize=9, color="black", fontweight="bold",
+                    bbox=dict(facecolor="white", edgecolor="none",
+                              alpha=0.75, pad=1.5),
+                    zorder=4)
+
     ax_btc.set_xticks(x)
-    ax_btc.set_xticklabels(labels, rotation=35, ha="right", fontsize=8)
-    ax_btc.set_xlabel("Strategy total bets (binned)")
-    ax_btc.set_ylabel("Median net BTC", color="#1a2332")
-    ax_btc.grid(True, axis="y", alpha=0.3)
+    ax_btc.set_xticklabels([f"$\\bf{{{lbl}}}$" for lbl in labels], fontsize=10)
+    ax_btc.set_xlabel("Strategy Total Bets", fontweight="bold", fontsize=11)
+    ax_btc.set_ylabel("Median Net BTC", color="steelblue", fontweight="bold", fontsize=11)
+    ax_btc.tick_params(axis="y", labelcolor="steelblue")
+    ax_btc.grid(True, axis="y", color="lightgrey", alpha=0.6)
 
+    # --- USD line + IQR (right axis) ---------------------------------------
     ax_usd = ax_btc.twinx()
-    ax_usd.plot(x, med_usd, color="darkorange", marker="o",
-                 linewidth=2.0, markersize=6, label="Median net USD (line)")
-    ax_usd.set_ylabel("Median net USD (wager-date)", color="darkorange")
+    ax_usd.errorbar(x, med_usd, yerr=[err_lo_usd, err_hi_usd],
+                    fmt="-s", color="darkorange", markersize=7, linewidth=2.0,
+                    ecolor="darkorange", elinewidth=1.0, capsize=4,
+                    alpha=0.85, zorder=2,
+                    label="Median Net USD, wager-date (line + IQR)")
+    ax_usd.set_ylabel("Median Net USD (wager-date)", color="darkorange",
+                      fontweight="bold", fontsize=11)
     ax_usd.tick_params(axis="y", labelcolor="darkorange")
     ax_usd.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"${v:,.0f}"))
 
+    # Title (left-aligned, bold, same style as original paper figure)
+    ax_btc.set_title(f"Net BTC by Bet Count — {strategy}",
+                     fontweight="bold", loc="left", fontsize=12)
+
+    # IQR caption box (top-right, outside plot area, matching original)
+    ax_btc.text(1.0, 1.03, "Error bars show the interquartile range (Q1–Q3)",
+                transform=ax_btc.transAxes, ha="right", va="bottom",
+                fontsize=9, fontweight="bold",
+                bbox=dict(facecolor="white", edgecolor="black",
+                          linewidth=1.2, pad=4))
+
+    # --- Legend OUTSIDE the plot area (below) to avoid line overlap ---------
     lines_btc, labels_btc = ax_btc.get_legend_handles_labels()
     lines_usd, labels_usd = ax_usd.get_legend_handles_labels()
-    ax_btc.legend(lines_btc + lines_usd, labels_btc + labels_usd,
-                   loc="upper left", fontsize=8)
-    ax_btc.set_title(f"{STRATEGY_DISPLAY[strategy]} — Median Net BTC by Bet-Count Bin\n"
-                      f"with Median Net USD overlay (wager-date pricing)")
+    leg = ax_usd.legend(lines_btc + lines_usd, labels_btc + labels_usd,
+                        loc="lower center", bbox_to_anchor=(0.5, -0.28),
+                        ncol=2, fontsize=10, frameon=True,
+                        fancybox=True, edgecolor="black")
+    leg.set_zorder(50)
 
-    out = out_dir / f"{strategy}_net_btc_binned_summary_augmented.pdf"
+    out = out_dir / f"{strategy}_net_btc_binned_summary.pdf"
     plt.tight_layout()
     plt.savefig(str(out), bbox_inches="tight")
     plt.close()
-    print(f"  Saved {out.name}")
+
+    # Remove the now-stale "_augmented" companion if present.
+    stale = out_dir / f"{strategy}_net_btc_binned_summary_augmented.pdf"
+    if stale.exists():
+        stale.unlink()
+
+    print(f"  Saved {out.name} (overwrites BTC-only original; _augmented removed if present)")
 
 
 # --------------------------------------------------------------------------- #
