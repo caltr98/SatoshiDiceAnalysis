@@ -202,42 +202,57 @@ def aggregate_bets_into_btc_bins(con, wallet_ids: list[str],
 def plot_base_bet_histogram_augmented(counts: list[int], mean_usd: list[float],
                                        strategy: str, out_dir: Path) -> None:
     x = np.arange(8)
-
-    fig, ax_btc = plt.subplots(figsize=(10, 5))
-    bars = ax_btc.bar(x, counts, color="steelblue", alpha=0.75, width=0.65,
-                       label="Bet count (BTC bin)")
     total = sum(counts)
+
+    fig, ax_btc = plt.subplots(figsize=(11.0, 5.6))
+    ax_btc.bar(x, counts, color="steelblue", alpha=0.75, width=0.65,
+                label="Bet count (BTC bin)")
     for xi, cnt in zip(x, counts):
         if cnt > 0 and total > 0:
-            ax_btc.text(xi, cnt * 1.02, f"{cnt/total*100:.1f}%",
-                         ha="center", va="bottom", fontsize=7, color="#1a2332")
+            ax_btc.text(xi, cnt * 1.05, f"{cnt/total*100:.1f}%",
+                         ha="center", va="bottom", fontsize=8, color="#1a2332",
+                         fontweight="bold")
 
     ax_btc.set_xticks(x)
-    ax_btc.set_xticklabels(BTC_BIN_LABELS, rotation=30, ha="right", fontsize=8)
-    ax_btc.set_xlabel("Bet amount (BTC)")
-    ax_btc.set_ylabel("Number of bets", color="steelblue")
+    ax_btc.set_xticklabels(BTC_BIN_LABELS, rotation=30, ha="right", fontsize=9)
+    ax_btc.set_xlabel("Bet amount (BTC)", fontweight="bold")
+    ax_btc.set_ylabel("Number of bets (log scale)", color="steelblue", fontweight="bold")
     ax_btc.tick_params(axis="y", labelcolor="steelblue")
     ax_btc.set_yscale("log")
     ax_btc.grid(True, axis="y", alpha=0.3)
 
     ax_usd = ax_btc.twinx()
     ax_usd.plot(x, mean_usd, color="darkorange", marker="o",
-                 linewidth=1.8, markersize=6, label="Mean USD value of bets in bin")
-    ax_usd.set_ylabel("Mean wager-date USD value of bets in BTC bin", color="darkorange")
+                 linewidth=2.0, markersize=7,
+                 label="Mean wager-date USD value of bets in bin")
+    ax_usd.set_ylabel("Mean wager-date USD value of bets in BTC bin",
+                      color="darkorange", fontweight="bold")
     ax_usd.tick_params(axis="y", labelcolor="darkorange")
     ax_usd.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"${v:,.0f}"))
 
+    # Title on its own row above the axes, leaving room for the n=% labels
+    fig.suptitle(
+        f"{STRATEGY_DISPLAY[strategy]} — Bet Amount Distribution (BTC bins) "
+        f"with Mean Wager-Date USD Overlay",
+        fontweight="bold", fontsize=12, y=0.985,
+    )
+    fig.text(0.5, 0.935,
+             f"{total:,} bets; each bet priced at its day's BTC/USD close (CryptoCompare)",
+             ha="center", va="top", fontsize=9, style="italic", color="#555")
+
+    # Legend BELOW the plot — eliminates collision with the USD-line spike
+    # in the top-right of the axes. Push far enough down to clear both the
+    # rotated x-tick labels and the x-axis title.
     lines_btc, labels_btc = ax_btc.get_legend_handles_labels()
     lines_usd, labels_usd = ax_usd.get_legend_handles_labels()
-    ax_btc.legend(lines_btc + lines_usd, labels_btc + labels_usd,
-                   loc="upper right", fontsize=8)
-
-    ax_btc.set_title(f"{STRATEGY_DISPLAY[strategy]} — Bet Amount Distribution (BTC bins) "
-                      f"with Mean Wager-Date USD Overlay\n"
-                      f"({total:,} bets; each bet priced at its day's BTC/USD close, CryptoCompare)")
+    leg = ax_usd.legend(lines_btc + lines_usd, labels_btc + labels_usd,
+                        loc="upper center", bbox_to_anchor=(0.5, -0.22),
+                        ncol=2, fontsize=10, frameon=True,
+                        fancybox=True, edgecolor="black")
+    leg.set_zorder(50)
 
     out = out_dir / f"{strategy}_aggregated_base_bet_histogram_augmented.pdf"
-    plt.tight_layout()
+    plt.tight_layout(rect=(0, 0, 1, 0.92))
     plt.savefig(str(out), bbox_inches="tight")
     plt.close()
     print(f"  Saved {out.name}")
@@ -285,23 +300,20 @@ def plot_net_btc_binned_summary_augmented(wallets: list[dict], strategy: str,
 
     x = np.arange(len(labels))
 
-    fig, ax_btc = plt.subplots(figsize=(10, 5.6))
+    # Wider figure + extra top margin so n= labels and the caption don't crowd.
+    fig, ax_btc = plt.subplots(figsize=(11.5, 6.2))
 
     # --- BTC line + IQR (left axis) ----------------------------------------
     ax_btc.errorbar(x, med_btc, yerr=[err_lo_btc, err_hi_btc],
-                    fmt="-o", color="steelblue", markersize=9, linewidth=2.5,
-                    ecolor="black", elinewidth=1.5, capsize=5,
+                    fmt="-o", color="steelblue", markersize=8, linewidth=2.3,
+                    ecolor="black", elinewidth=1.3, capsize=4,
                     label="Median Net BTC (line + IQR)", zorder=3)
     ax_btc.axhline(0, color="salmon", linestyle="--", linewidth=1.0, zorder=1)
-    for xi, m, cnt in zip(x, med_btc, counts):
-        ax_btc.text(xi, m, f"n={cnt:,}", ha="center", va="bottom",
-                    fontsize=9, color="black", fontweight="bold",
-                    bbox=dict(facecolor="white", edgecolor="none",
-                              alpha=0.75, pad=1.5),
-                    zorder=4)
 
     ax_btc.set_xticks(x)
-    ax_btc.set_xticklabels([f"$\\bf{{{lbl}}}$" for lbl in labels], fontsize=10)
+    # Rotate so 5-character bin labels never collide on dense x-axes.
+    ax_btc.set_xticklabels([f"$\\bf{{{lbl}}}$" for lbl in labels],
+                            fontsize=9, rotation=30, ha="right")
     ax_btc.set_xlabel("Strategy Total Bets", fontweight="bold", fontsize=11)
     ax_btc.set_ylabel("Median Net BTC", color="steelblue", fontweight="bold", fontsize=11)
     ax_btc.tick_params(axis="y", labelcolor="steelblue")
@@ -310,8 +322,8 @@ def plot_net_btc_binned_summary_augmented(wallets: list[dict], strategy: str,
     # --- USD line + IQR (right axis) ---------------------------------------
     ax_usd = ax_btc.twinx()
     ax_usd.errorbar(x, med_usd, yerr=[err_lo_usd, err_hi_usd],
-                    fmt="-s", color="darkorange", markersize=7, linewidth=2.0,
-                    ecolor="darkorange", elinewidth=1.0, capsize=4,
+                    fmt="-s", color="darkorange", markersize=6, linewidth=1.8,
+                    ecolor="darkorange", elinewidth=0.9, capsize=3,
                     alpha=0.85, zorder=2,
                     label="Median Net USD, wager-date (line + IQR)")
     ax_usd.set_ylabel("Median Net USD (wager-date)", color="darkorange",
@@ -319,22 +331,39 @@ def plot_net_btc_binned_summary_augmented(wallets: list[dict], strategy: str,
     ax_usd.tick_params(axis="y", labelcolor="darkorange")
     ax_usd.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"${v:,.0f}"))
 
-    # Title (left-aligned, bold, same style as original paper figure)
-    ax_btc.set_title(f"Net BTC by Bet Count — {strategy}",
-                     fontweight="bold", loc="left", fontsize=12)
+    # --- n= labels: place above the higher of BTC/USD per bin, in BTC-axis
+    # data coords, with vertical offset proportional to the axis range so
+    # labels do not pile on top of markers/error bars.
+    btc_top    = ax_btc.get_ylim()[1]
+    btc_bottom = ax_btc.get_ylim()[0]
+    btc_range  = btc_top - btc_bottom
+    pad = btc_range * 0.03
+    # Add room at the top for the n= labels.
+    ax_btc.set_ylim(btc_bottom, btc_top + btc_range * 0.18)
+    for xi, m_btc, q3b, cnt in zip(x, med_btc, q3_btc, counts):
+        anchor_y = max(m_btc, q3b) + pad
+        ax_btc.annotate(f"n={cnt:,}", xy=(xi, anchor_y),
+                        ha="center", va="bottom", fontsize=8,
+                        color="black", fontweight="bold",
+                        bbox=dict(facecolor="white", edgecolor="none",
+                                  alpha=0.78, pad=1.5),
+                        zorder=4)
 
-    # IQR caption box (top-right, outside plot area, matching original)
-    ax_btc.text(1.0, 1.03, "Error bars show the interquartile range (Q1–Q3)",
-                transform=ax_btc.transAxes, ha="right", va="bottom",
-                fontsize=9, fontweight="bold",
-                bbox=dict(facecolor="white", edgecolor="black",
-                          linewidth=1.2, pad=4))
+    # --- Title on its own row, IQR caption on a SEPARATE row below it.
+    # Both anchored to the figure (not the axes), keeping them clear of the
+    # axes content and out of each other's way.
+    fig.suptitle(f"Net BTC by Bet Count — {strategy}",
+                 fontweight="bold", fontsize=13, x=0.04, ha="left", y=0.985)
+    fig.text(0.99, 0.985, "Error bars show the interquartile range (Q1–Q3)",
+             ha="right", va="top", fontsize=9, fontweight="bold",
+             bbox=dict(facecolor="white", edgecolor="black",
+                       linewidth=1.0, pad=3))
 
     # --- Legend OUTSIDE the plot area (below) to avoid line overlap ---------
     lines_btc, labels_btc = ax_btc.get_legend_handles_labels()
     lines_usd, labels_usd = ax_usd.get_legend_handles_labels()
     leg = ax_usd.legend(lines_btc + lines_usd, labels_btc + labels_usd,
-                        loc="lower center", bbox_to_anchor=(0.5, -0.28),
+                        loc="lower center", bbox_to_anchor=(0.5, -0.32),
                         ncol=2, fontsize=10, frameon=True,
                         fancybox=True, edgecolor="black")
     leg.set_zorder(50)
@@ -361,31 +390,49 @@ def plot_net_btc_scatter_augmented(wallets: list[dict], strategy: str, out_dir: 
     net_btc = [w["net_btc"]    for w in wallets]
     net_usd = [w["net_usd"]    for w in wallets]
 
-    fig, ax_btc = plt.subplots(figsize=(9, 5))
-    ax_btc.scatter(n_bets, net_btc, c="steelblue", s=8, alpha=0.5, label="Net BTC (left axis)")
-    ax_btc.axhline(0, color="black", linewidth=0.6, linestyle="--")
+    fig, ax_btc = plt.subplots(figsize=(10.5, 5.6))
+    ax_btc.scatter(n_bets, net_btc, c="steelblue", s=10, alpha=0.5,
+                    label="Net BTC (left axis)")
+    ax_btc.axhline(0, color="black", linewidth=0.7, linestyle="--", zorder=1)
     ax_btc.set_xscale("log")
-    ax_btc.set_xlabel("Strategy total bets (log scale)")
-    ax_btc.set_ylabel("Net BTC", color="steelblue")
+    ax_btc.set_xlabel("Strategy total bets (log scale)", fontweight="bold")
+    ax_btc.set_ylabel("Net BTC", color="steelblue", fontweight="bold")
     ax_btc.tick_params(axis="y", labelcolor="steelblue")
     ax_btc.grid(True, alpha=0.3)
 
     ax_usd = ax_btc.twinx()
-    ax_usd.scatter(n_bets, net_usd, c="darkorange", s=8, alpha=0.4,
+    ax_usd.scatter(n_bets, net_usd, c="darkorange", s=10, alpha=0.4,
                     marker="x", label="Net USD (right axis, wager-date)")
-    ax_usd.set_ylabel("Net USD (wager-date)", color="darkorange")
+    ax_usd.set_ylabel("Net USD (wager-date)", color="darkorange", fontweight="bold")
     ax_usd.tick_params(axis="y", labelcolor="darkorange")
     ax_usd.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"${v:,.0f}"))
 
+    # --- Align BTC=0 and USD=$0 horizontally ---
+    # Make both axes symmetric around 0 with limits proportional to their own
+    # extremes, so the dashed BTC zero line is also the USD zero line.
+    btc_max = max(abs(min(net_btc)), abs(max(net_btc))) * 1.10 or 1.0
+    usd_max = max(abs(min(net_usd)), abs(max(net_usd))) * 1.10 or 1.0
+    ax_btc.set_ylim(-btc_max, btc_max)
+    ax_usd.set_ylim(-usd_max, usd_max)
+
+    # Legend below the plot for consistency. Anchor as `upper center` of the
+    # legend at a point below the axes — bbox_inches="tight" then crops to it,
+    # putting the legend clearly below the x-axis title.
     lines_btc, labels_btc = ax_btc.get_legend_handles_labels()
     lines_usd, labels_usd = ax_usd.get_legend_handles_labels()
-    ax_btc.legend(lines_btc + lines_usd, labels_btc + labels_usd,
-                   loc="upper left", fontsize=8, markerscale=2)
-    ax_btc.set_title(f"{STRATEGY_DISPLAY[strategy]} — Net BTC and Net USD per Wallet "
-                      f"(twin-axis; {len(wallets):,} wallets)")
+    leg = ax_usd.legend(lines_btc + lines_usd, labels_btc + labels_usd,
+                        loc="upper center", bbox_to_anchor=(0.5, -0.16),
+                        ncol=2, fontsize=10, frameon=True,
+                        fancybox=True, edgecolor="black",
+                        markerscale=2)
+    leg.set_zorder(50)
+
+    fig.suptitle(f"{STRATEGY_DISPLAY[strategy]} — Net BTC and Net USD per Wallet "
+                  f"({len(wallets):,} wallets; zeros aligned across both axes)",
+                  fontweight="bold", fontsize=12, y=0.98)
 
     out = out_dir / f"{strategy}_net_btc_scatter_augmented.pdf"
-    plt.tight_layout()
+    plt.tight_layout(rect=(0, 0, 1, 0.94))
     plt.savefig(str(out), bbox_inches="tight")
     plt.close()
     print(f"  Saved {out.name}")
