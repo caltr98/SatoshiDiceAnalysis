@@ -1,0 +1,4 @@
+from_regime,to_regime,last_old_game_id,first_new_game_id,last_old_timestamp_unix_ms,first_new_timestamp_unix_ms,last_old_block_height,first_new_block_height,accepted_events_strictly_between,status,note
+original,intermediate_low_edge,,,,,568537,568542,0,bracketed_no_target_bets,Repeated standard payout ratios change between the two observed blocks.
+intermediate_low_edge,one_percent,549130,549131,1555383632000,1555383647000,578470,578470,,adjacent_first_party_games_mixed_chain_block,Chain position cannot order server receipt; use exact event overrides at the transition.
+one_percent,three_percent,5655540,5655656,1626775311000,1626775448000,697086,697088,0,bracketed_no_target_bets,No API game exists for intervening IDs; no accepted target wager occurs in block 697087.
