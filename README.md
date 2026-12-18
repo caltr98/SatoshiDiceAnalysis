@@ -4,6 +4,10 @@
 
 Run all commands from the repository root unless noted otherwise.
 
+## Journal evidence
+
+[Table 1 and service history](evidence/service-history/) document the sources and historical rules. [Table 2 and payment classification](evidence/payment-classification/) provide the aggregate counts and DuckDB queries. The journal reconstruction differs from the original notebook analysis below.
+
 ## Prerequisites
 
 - Python `3.10+`

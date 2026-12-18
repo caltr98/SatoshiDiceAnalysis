@@ -1,0 +1,5 @@
+multi,recorded,reason,records,wins,losses,excess,refunded,reimbursed,unreturned
+false,false,conflict,6,5,0,,,0,
+false,false,possible_reimbursement,1,0,1,,,,
+false,true,operator_cap,7,2,5,4306576028,1607776260,2698000000,799768
+true,true,operator_cap,1617,2,1615,25562860000,25562860000,0,0
