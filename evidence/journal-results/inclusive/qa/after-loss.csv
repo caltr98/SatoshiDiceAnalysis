@@ -1,0 +1,3 @@
+chain_id,within_progression,earlier,same_payment,later,unknown_payment,same_wager,both_timings,lost_ending,bet_again,last_observed,unknown_action,earlier_return,same_return,later_return,unknown_return
+BTC,456026,178582,215802,61642,0,365493,175690,376261,351899,16518,7844,73319,216994,61586,0
+BCH,90372,88667,1327,378,0,87758,86593,94075,30766,63143,166,28814,466,1481,5
