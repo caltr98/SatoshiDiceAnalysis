@@ -1,0 +1,4 @@
+multi,money_status,changed,added_bets,added_wins,added_losses,added_stakes,added_net,added_cash,added_refund_wins,added_refund_sats,net_delta_sats
+false,below_posted_multiplier,291,0,0,0,291,291,0,0,0,321861951
+false,capped_stake_refund,74,0,0,0,74,74,0,74,9120600734,19770950000
+true,no_player_payment,13144,13144,0,13144,13144,13144,13144,0,0,-5207389662

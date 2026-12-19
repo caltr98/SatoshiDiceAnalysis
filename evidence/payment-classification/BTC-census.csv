@@ -19,10 +19,10 @@ false,false,true,unavailable,1,0
 false,false,true,zero_value,1,0
 false,true,false,payment_and_roll,91315,91315
 false,true,false,payment_only,2306,2306
-false,true,false,roll_disagreement,479,0
+false,true,false,roll_disagreement,479,479
 false,true,true,payment_and_roll,1437897,1437897
 false,true,true,payment_only,22477,22477
-false,true,true,roll_disagreement,5987,0
+false,true,true,roll_disagreement,5987,5987
 true,false,false,ambiguous,4,0
 true,false,false,below_minimum,1746,0
 true,false,false,below_minimum_floor_collision,1,0
@@ -33,4 +33,4 @@ true,false,false,refund_like,53,0
 true,false,false,unavailable,98,0
 true,true,false,payment_and_roll,4640336,4640336
 true,true,false,payment_only,146783,146783
-true,true,false,roll_disagreement,8823,0
+true,true,false,roll_disagreement,8823,8823

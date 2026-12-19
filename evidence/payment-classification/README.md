@@ -1,4 +1,4 @@
-# Reproducing Table 2
+# Reproducing the wager reconstruction table
 
 Run the following command in this directory using DuckDB 1.5.5 or a compatible version.
 
@@ -7,6 +7,14 @@ duckdb :memory: < table2.sql
 ~~~
 
 The query reads only the aggregate CSV files here, checks the counts and payment totals, and writes [table2.csv](table2.csv). Each row corresponds to a column in the paper. Within each chain, false means one betting output in the transaction and true means several. Change outputs and other non-betting outputs do not affect this distinction.
+
+## Corrections to the original census
+
+BTC outcomes follow the observed payment whenever the historical payment rules and applicable multipliers imply a unique outcome. The diagnostic flag `roll_disagreement` is retained. The corrected census includes 7,493 additional wins and 7,796 additional losses among existing wagers. No BTC payments or stakes changed. Run [BTC-decisions.sql](BTC-decisions.sql) from the private reconstruction root to check every outcome against its payment label and reproduce [BTC-decisions.csv](BTC-decisions.csv).
+
+The BCH input summaries below describe the original ledger. After checking those summaries, the query applies [BCH-changes.csv](BCH-changes.csv). Reproducing the draw identified 13,144 further losses in multi-output transactions. Of 367 single-output wins with a payment below the posted prize, 291 matched a lower multiplier and 74 implied a capped stake and refund. Two stakes remain unknown. The 365 payment corrections add no wagers and no wins. The resulting 76 single-output wins with refunds include two documented cases and 74 inferred cases.
+
+Maintainers can regenerate the corrections with [BCH-changes.sql](BCH-changes.sql) using the original ledger under baseline/ledger and the revised ledger under ledger. The two versions have the same betting output keys. The net change column sums differences in observed net amounts, treating missing entries as absent from the sum.
 
 ## Counting rules
 
@@ -30,6 +38,6 @@ The inputs are column extracts of the historical reconstruction used for the Dec
 | BCH-excess.csv | BCH-excess separates verified caps from conflicts and possible reimbursements. All monetary columns in the component, excess and reconciliation files are in satoshis. |
 | BCH-refunds.csv | Counts by outcome with positive immediate refunds from recorded single-output games and the complete multi-output claims audit. |
 
-For the seven capped single-output games, six had an immediate refund. One loss instead received a later reimbursement of 2,698,000,000 satoshis, leaving 799,768 satoshis unreimbursed. All 1,617 capped bets in multiple-output transactions had an immediate refund. The split between wins and losses was checked against the operator records. An operator record alone does not establish an independent on-chain payment match.
+For the seven originally documented capped single-output games, six had an immediate refund. One loss instead received a later reimbursement of 2,698,000,000 satoshis, leaving 799,768 satoshis unreimbursed. All 1,617 capped bets in multiple-output transactions had an immediate refund. The split between wins and losses was checked against the operator records. An operator record alone does not establish an independent on-chain payment match.
 
 The public query reproduces the table from aggregates. It cannot reconstruct private wagers. Maintainers with the complete historical ledgers can run [ledger-check.sql](ledger-check.sql) from the reconstruction root and compare table2-ledger.csv with table2.csv. The optional private query requires the original ledger files. The [service history](../service-history/) documents changes to the rules.

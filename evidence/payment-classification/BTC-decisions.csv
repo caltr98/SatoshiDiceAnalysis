@@ -1,0 +1,7 @@
+status,won,wagers
+payment_and_roll,false,3660736
+payment_and_roll,true,2508812
+payment_only,false,90522
+payment_only,true,81044
+roll_disagreement,false,7796
+roll_disagreement,true,7493

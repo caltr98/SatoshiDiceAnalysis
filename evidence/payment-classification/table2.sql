@@ -57,4 +57,27 @@ JOIN (SELECT multi,sum(outputs) outputs,sum(executions) executions,sum(wins) win
       FROM 'BCH-reconciliation.csv' GROUP BY multi) o USING(multi)
 WHERE t.chain='BCH';
 
+
+-- Reconcile the original BCH aggregates before applying the two ledger revisions.
+CREATE TEMP VIEW adjustments AS
+SELECT multi, sum(added_bets) AS n, sum(added_losses) AS losses,
+       sum(added_stakes) AS stakes, sum(added_net) AS net, sum(added_cash) AS cash,
+       sum(added_refund_wins) AS refunds
+FROM 'BCH-changes.csv' GROUP BY multi;
+
+SELECT CASE WHEN sum(added_wins)=0 AND sum(added_bets)=sum(added_losses)
+ AND sum(added_bets)=13144 AND sum(added_bets) FILTER (NOT multi)=0
+ AND sum(changed) FILTER (NOT multi)=365 AND sum(added_refund_wins)=74
+ THEN true ELSE error('Unexpected BCH changes') END FROM 'BCH-changes.csv';
+
+UPDATE result AS t SET played=t.played+c.n, losses=t.losses+c.losses,
+ not_established=t.not_established-c.n, refund_wins=t.refund_wins+c.refunds,
+ known_stake=t.known_stake+c.stakes, known_outcome=t.known_outcome+c.losses,
+ known_bet_net=t.known_bet_net+c.net, known_transfer_net=t.known_transfer_net+c.cash
+FROM adjustments c WHERE t.chain='BCH' AND c.multi=t.multi;
+
+SELECT CASE WHEN bool_and(played+not_established=outputs AND wins+losses=known_outcome
+ AND known_outcome+unresolved=played AND known_bet_net<=known_stake AND known_stake<=played
+ AND known_transfer_net<=played) THEN true ELSE error('Final totals differ') END FROM result;
+
 COPY (FROM result ORDER BY chain DESC,multi) TO 'table2.csv' (HEADER);
