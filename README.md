@@ -6,7 +6,7 @@ Run all commands from the repository root unless noted otherwise.
 
 ## Journal evidence
 
-[Sources of stakes and destinations of payouts](evidence/wager-flows/) documents the transaction records and address labels used in Figures 1 and 4. The [journal results](evidence/journal-results/) cover the expanded wager ledgers.
+[Sources of stakes and destinations of payouts](evidence/wager-flows/) documents the transaction records and address labels used in Figures 1 and 4. Figure 4 covers the same 10,727,870 bets as the [journal results](evidence/journal-results/).
 
 [Table 1 and service history](evidence/service-history/) document the sources and historical rules. [Table 2 and payment classification](evidence/payment-classification/) provide the aggregate counts and DuckDB queries. The journal reconstruction differs from the original notebook analysis below.
 

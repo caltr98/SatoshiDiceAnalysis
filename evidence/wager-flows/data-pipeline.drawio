@@ -1,121 +1,85 @@
 <mxfile host="drawio">
-  <diagram id="pipeline" name="data-pipeline">
-    <mxGraphModel grid="0" page="0">
+  <diagram id="pipeline" name="SatoshiDice analysis pipeline">
+    <mxGraphModel grid="0" page="0" pageWidth="232" pageHeight="233">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="s1" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="BTC full node">
-          <mxGeometry as="geometry" x="1" y="31" width="124" height="36" />
+        <mxCell id="sources" parent="1" value="" style="rounded=0;strokeColor=none;fillColor=#E8F1FA;container=1;collapsible=0;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="232" height="67" />
         </mxCell>
-        <mxCell id="s2" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="BCH via BigQuery&lt;br&gt;and Alchemy">
-          <mxGeometry as="geometry" x="135" y="31" width="124" height="36" />
+        <mxCell id="sourcesTitle" parent="sources" value="Data sources" style="text;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#194C77;spacing=0;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="232" height="16" />
         </mxCell>
-        <mxCell id="p1" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Multi-input heuristic">
-          <mxGeometry as="geometry" x="1" y="80" width="258" height="36" />
+        <mxCell id="btc" parent="sources" value="BTC&#10;full node" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="4" y="16" width="54" height="28" />
         </mxCell>
-        <mxCell id="s3" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Operator rules&lt;br&gt;and game records">
-          <mxGeometry as="geometry" x="269" y="80" width="162" height="36" />
+        <mxCell id="bch" parent="sources" value="BCH via BigQuery&#10;and Alchemy" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="61" y="16" width="108" height="28" />
         </mxCell>
-        <mxCell id="p2" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Reconstruction of each betting output">
-          <mxGeometry as="geometry" x="1" y="129" width="430" height="26" />
+        <mxCell id="price" parent="sources" value="Coin&#10;Metrics" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="172" y="16" width="56" height="28" />
         </mxCell>
-        <mxCell id="o" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Draw outcome">
-          <mxGeometry as="geometry" x="1" y="168" width="124" height="36" />
+        <mxCell id="rules" parent="sources" value="Rules and game records" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="4" y="47" width="135" height="16" />
         </mxCell>
-        <mxCell id="b" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Accepted stake&lt;br&gt;and payment">
-          <mxGeometry as="geometry" x="135" y="168" width="124" height="36" />
+        <mxCell id="labels" parent="sources" value="Address labels" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="142" y="47" width="86" height="16" />
         </mxCell>
-        <mxCell id="r" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Refunds, reimbursements&lt;br&gt;and promotional awards">
-          <mxGeometry as="geometry" x="269" y="168" width="162" height="36" />
+        <mxCell id="reconstruction" parent="1" value="" style="rounded=0;strokeColor=none;fillColor=#E8F5EC;container=1;collapsible=0;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="77" width="232" height="91" />
         </mxCell>
-        <mxCell id="p3" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Value stakes and returns">
-          <mxGeometry as="geometry" x="1" y="217" width="430" height="36" />
+        <mxCell id="reconstructionTitle" parent="reconstruction" value="Wager reconstruction" style="text;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#1B5B42;spacing=0;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="232" height="16" />
         </mxCell>
-        <mxCell id="l" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Wager ledgers&lt;br&gt;(BTC, BCH)">
-          <mxGeometry as="geometry" x="1" y="266" width="288" height="36" />
+        <mxCell id="cluster" parent="reconstruction" value="Multi-input heuristic" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="4" y="16" width="112" height="16" />
         </mxCell>
-        <mxCell id="s4" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Coin Metrics&lt;br&gt;USD prices">
-          <mxGeometry as="geometry" x="311" y="266" width="120" height="36" />
+        <mxCell id="attribution" parent="reconstruction" value="Address attribution" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="119" y="16" width="109" height="16" />
         </mxCell>
-        <mxCell id="a1" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Strategy streaks">
-          <mxGeometry as="geometry" x="1" y="315" width="120" height="26" />
+        <mxCell id="draw" parent="reconstruction" value="Draw&#10;outcome" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="4" y="35" width="60" height="28" />
         </mxCell>
-        <mxCell id="a2" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Win rate vs. chosen odds">
-          <mxGeometry as="geometry" x="131" y="315" width="158" height="26" />
+        <mxCell id="stake" parent="reconstruction" value="Accepted&#10;stake" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="67" y="35" width="69" height="28" />
         </mxCell>
-        <mxCell id="s1p1" parent="1" edge="1" source="s1" target="p1" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.24031007751937986;exitY=1;entryY=0;">
+        <mxCell id="payment" parent="reconstruction" value="Payments&#10;and refunds" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="139" y="35" width="89" height="28" />
+        </mxCell>
+        <mxCell id="ledger" parent="reconstruction" value="BTC and BCH wager ledgers" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="4" y="71" width="224" height="16" />
+        </mxCell>
+        <mxCell id="analysis" parent="1" value="" style="rounded=0;strokeColor=none;fillColor=#FFF0DE;container=1;collapsible=0;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="178" width="232" height="55" />
+        </mxCell>
+        <mxCell id="analysisTitle" parent="analysis" value="Analysis" style="text;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#834509;spacing=0;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="232" height="16" />
+        </mxCell>
+        <mxCell id="strategy" parent="analysis" value="Betting strategies" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="4" y="16" width="108" height="16" />
+        </mxCell>
+        <mxCell id="rates" parent="analysis" value="Win rates and odds" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="115" y="16" width="113" height="16" />
+        </mxCell>
+        <mxCell id="funds" parent="analysis" value="Sources of stakes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="4" y="35" width="108" height="16" />
+        </mxCell>
+        <mxCell id="payout" parent="analysis" value="Payout destinations" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=12;fillColor=#FFFFFF;strokeColor=#39434C;strokeWidth=0.6;fontColor=#212932;" vertex="1">
+          <mxGeometry as="geometry" x="115" y="35" width="113" height="16" />
+        </mxCell>
+        <mxCell id="sourcesToreconstruction" parent="1" edge="1" source="sources" target="reconstruction" style="endArrow=block;endFill=1;endSize=4;strokeColor=#111111;strokeWidth=0.9;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="s2p1" parent="1" edge="1" source="s2" target="p1" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.7596899224806202;exitY=1;entryY=0;">
+        <mxCell id="drawToledger" parent="1" edge="1" source="draw" target="ledger" style="endArrow=block;endFill=1;endSize=4;strokeColor=#111111;strokeWidth=0.9;exitX=0.5;exitY=1;entryX=0.13392857142857142;entryY=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="p1p2" parent="1" edge="1" source="p1" target="p2" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.3;exitY=1;entryY=0;">
+        <mxCell id="stakeToledger" parent="1" edge="1" source="stake" target="ledger" style="endArrow=block;endFill=1;endSize=4;strokeColor=#111111;strokeWidth=0.9;exitX=0.5;exitY=1;entryX=0.43526785714285715;entryY=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="s3p2" parent="1" edge="1" source="s3" target="p2" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.8116279069767441;exitY=1;entryY=0;">
+        <mxCell id="paymentToledger" parent="1" edge="1" source="payment" target="ledger" style="endArrow=block;endFill=1;endSize=4;strokeColor=#111111;strokeWidth=0.9;exitX=0.5;exitY=1;entryX=0.8013392857142857;entryY=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="s4p3" parent="1" edge="1" source="s4" target="p3" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.8604651162790697;exitY=0;entryY=1;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="p3l" parent="1" edge="1" source="p3" target="l" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.33488372093023255;entryX=0.5;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="la1" parent="1" edge="1" source="l" target="a1" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.23958333333333334;entryX=0.575;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="la2" parent="1" edge="1" source="l" target="a2" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.7604166666666666;entryX=0.5632911392405063;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="p2o" parent="1" edge="1" source="p2" target="o" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.14418604651162792;entryX=0.5;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="op3" parent="1" edge="1" source="o" target="p3" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.14418604651162792;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="p2b" parent="1" edge="1" source="p2" target="b" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.4558139534883721;entryX=0.5;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="bp3" parent="1" edge="1" source="b" target="p3" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.4558139534883721;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="p2r" parent="1" edge="1" source="p2" target="r" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.8116279069767441;entryX=0.5;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="rp3" parent="1" edge="1" source="r" target="p3" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.8116279069767441;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="main" parent="1" vertex="1" style="rounded=0;fillColor=#E9EDF0;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontStyle=1;align=left;spacingLeft=6;" value="Wager reconstruction and betting strategies">
-          <mxGeometry as="geometry" x="1" y="1" width="430" height="23" />
-        </mxCell>
-        <mxCell id="flow" parent="1" vertex="1" style="rounded=0;fillColor=#E9EDF0;strokeColor=none;fontSize=12;fontFamily=Helvetica;fontStyle=1;align=left;spacingLeft=6;" value="Tracing stakes and payouts">
-          <mxGeometry as="geometry" x="1" y="353" width="430" height="23" />
-        </mxCell>
-        <mxCell id="labels" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="WalletExplorer, GraphSense&lt;br&gt;and Blockchain.com labels">
-          <mxGeometry as="geometry" x="1" y="383" width="171" height="39" />
-        </mxCell>
-        <mxCell id="lists" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Exchange disclosures, public lists&lt;br&gt;and project addresses">
-          <mxGeometry as="geometry" x="182" y="383" width="249" height="39" />
-        </mxCell>
-        <mxCell id="attribution" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Address attribution">
-          <mxGeometry as="geometry" x="1" y="437" width="430" height="27" />
-        </mxCell>
-        <mxCell id="traces" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Inputs to bets and first&lt;br&gt;spends of payouts">
-          <mxGeometry as="geometry" x="1" y="479" width="174" height="40" />
-        </mxCell>
-        <mxCell id="dest" parent="1" vertex="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=12;fontFamily=Helvetica;" value="Sources of stakes and&lt;br&gt;destinations of payouts">
-          <mxGeometry as="geometry" x="194" y="479" width="237" height="40" />
-        </mxCell>
-        <mxCell id="labelsattribution" parent="1" edge="1" source="labels" target="attribution" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.19883720930232557;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="listsattribution" parent="1" edge="1" source="lists" target="attribution" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.5;entryX=0.7104651162790697;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="attributiondest" parent="1" edge="1" source="attribution" target="dest" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=0.7244186046511628;entryX=0.5;exitY=1;entryY=0;">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="tracesdest" parent="1" edge="1" source="traces" target="dest" style="endArrow=block;endFill=1;strokeColor=#000000;exitX=1;entryX=0;exitY=0.5;entryY=0.5;">
+        <mxCell id="reconstructionToanalysis" parent="1" edge="1" source="reconstruction" target="analysis" style="endArrow=block;endFill=1;endSize=4;strokeColor=#111111;strokeWidth=0.9;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>
