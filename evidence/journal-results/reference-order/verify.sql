@@ -47,3 +47,30 @@ SELECT CASE WHEN count(*)=4 AND bool_and(min_pct<=pct AND pct<=max_pct)
 FROM 'results/flows/revised/bounds.csv'
 WHERE (side='funding' AND category='Earlier SatoshiDice payouts')
    OR (side='destinations' AND category='SatoshiDice');
+
+-- Compare the two disjoint sets of bets with each full progression.
+CREATE TEMP VIEW flat_parts AS
+SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-flat-overlap.csv'
+UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-flat-overlap.csv';
+
+SELECT CASE WHEN count(*)=8 AND count(DISTINCT (chain,rule,shared_flat))=8
+ AND countif(shared_flat IS NULL OR rule NOT IN (2,3) OR bets IS NULL OR bets<=0
+ OR turnover_usd IS NULL OR turnover_usd<=0 OR net_usd IS NULL OR return_pct IS NULL
+ OR round(100*net_usd/turnover_usd,2)<>round(return_pct,2))=0
+ THEN true ELSE error('Invalid Flat Betting comparison') END FROM flat_parts;
+
+WITH totals AS (
+ SELECT chain,rule,sum(bets) n,sum(turnover_usd) wagered_usd,sum(net_usd) gain
+ FROM flat_parts GROUP BY chain,rule
+)
+SELECT CASE WHEN count(*)=4 AND bool_and(n=bets AND round(wagered_usd,2)=round(wagered,2)
+ AND round(gain,2)=round(result,2)) THEN true ELSE error('Overlap totals disagree') END
+FROM totals JOIN strategies USING(chain,rule);
+
+WITH prior AS (
+ SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-overlap.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-overlap.csv'
+)
+SELECT CASE WHEN count(*)=2 AND bool_and(p.bets=f.bets AND round(p.shared,2)=round(f.net_usd,2))
+ THEN true ELSE error('Martingale overlap differs from the original calculation') END
+FROM prior p JOIN flat_parts f USING(chain) WHERE f.rule=2 AND f.shared_flat;

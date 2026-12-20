@@ -1,6 +1,6 @@
 # SatoshiDice journal review, 20 December 2026
 
-This report accompanies the draft based on Overleaf revision fa91a30. The observation window ends at BTC block 478,558 and BCH block 980,113. The estimates describe the bets we could identify. The data do not establish the order of the player's decisions within a block or whether the player already knew an outcome when betting again.
+The observation window ends at BTC block 478,558 and BCH block 980,113. The estimates describe the bets we could identify. The data do not establish the order of the player's decisions within a block or whether the player already knew an outcome when betting again.
 
 ## Two treatments of the ten deposits
 
@@ -32,16 +32,33 @@ The observed BCH win rate exceeds the expected rate by 0.107 percentage points (
 
 Within each player's history we order by height and repeatedly take the eligible transaction with the lowest block position, respecting direct and indirect spending paths. Outputs in a single transaction are simultaneous. The stake per bet determines the progression. The entire amount committed enters the bankroll. Flat Betting follows an address, while Martingale and D'Alembert follow the player across addresses.
 
-| Chain | Strategy | Reference streaks | Gain in USD | Same membership and minimum capital across orders | Gain in USD on that subset |
-|---|---|---:|---:|---:|---:|
-| BTC | Flat Betting | 768,360 | −2,711,827 | 245,642 | −9,970,239 |
-| BTC | Martingale | 605,362 | 1,259,026 | 129,309 | −140,007 |
-| BTC | D'Alembert | 601,819 | 2,740,422 | 133,131 | 484,849 |
-| BCH | Flat Betting | 172,504 | 9,595,165 | 145,662 | 9,040,531 |
-| BCH | Martingale | 151,456 | 9,801,763 | 124,499 | 8,783,044 |
-| BCH | D'Alembert | 144,954 | 9,759,927 | 121,071 | 8,722,350 |
+| Chain | Strategy | Reference streaks | Gain in USD |
+|---|---|---:|---:|
+| BTC | Flat Betting | 768,360 | −2,711,827 |
+| BTC | Martingale | 605,362 | 1,259,026 |
+| BTC | D'Alembert | 601,819 | 2,740,422 |
+| BCH | Flat Betting | 172,504 | 9,595,165 |
+| BCH | Martingale | 151,456 | 9,801,763 |
+| BCH | D'Alembert | 144,954 | 9,759,927 |
 
-The BTC Martingale sign changes with the set of included streaks. Reordering the same bets cannot change their summed gain. On each chain, bets also classified as Flat Betting account for more than the entire Martingale gain. After opening steps, all three rules lose on BTC and gain on BCH in the reference sample. On the restricted sample later steps lose under all six chain and strategy combinations. These totals count each strategy separately and overlap.
+The reference order determines the main streaks. After the opening step, players lost money under all three rules on BTC and gained money under all three on BCH. The earlier order sensitivity files remain available for auditing.
+
+## Excluding bets shared with Flat Betting
+
+For each progression we split individual bets according to whether the same betting output belonged to a Flat Betting streak. We keep the original streak boundaries. A bet that fits both progressions and falls outside Flat Betting remains in both rows for its chain. Adding the rows would double count these bets.
+
+| Chain | Progression | Bets shared with Flat Betting | Net on shared bets (USD) | Remaining bets | Staked on remaining bets (USD) | Net on remaining bets (USD) | Return on remaining bets |
+|---|---|---:|---:|---:|---:|---:|---:|
+| BTC | Martingale | 1,641,760 | 3,311,924 | 308,000 | 8,053,486 | −2,052,898 | −25.49% |
+| BTC | D'Alembert | 1,354,967 | 5,018,810 | 309,866 | 7,267,163 | −2,278,388 | −31.35% |
+| BCH | Martingale | 468,221 | 10,014,734 | 22,682 | 1,245,523 | −212,972 | −17.10% |
+| BCH | D'Alembert | 383,577 | 10,120,127 | 21,699 | 1,203,713 | −360,201 | −29.92% |
+
+In strategy/BTC-flat-overlap.csv and strategy/BCH-flat-overlap.csv, rule 2 denotes Martingale and rule 3 denotes D'Alembert. Rows with shared_flat=false give the remaining bets. Return is 100 times the net result divided by the amount wagered on those bets. The analysis uses unrounded USD amounts at bet-date prices. Rounding each reported amount separately can produce a one-dollar difference in the sum.
+
+## Whole Martingale streaks with a raise after a loss
+
+The following comparison includes every bet in the streak, even when some of those bets also belong to a Flat Betting streak.
 
 For the raise indicator, 144,282 BTC streaks include an increase after a loss, 460,598 do not and 482 remain unresolved. The BCH counts are 8,911, 142,475 and 70. Returns for definite increases are −25.46% and −15.25%, respectively. The search tests the same member set and may admit internal orders that fail an external boundary condition. We therefore use Unresolved for any failure to certify agreement. In the certainty tables, tests 1 to 3 certify the answer, 4 admits a conflicting internal order and 5 reaches a search limit (21 BTC and five BCH).
 

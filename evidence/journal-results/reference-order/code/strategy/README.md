@@ -6,10 +6,12 @@ Run from this directory on Satoshi after the corrected ledgers are available. Th
 
 ```bash
 bash build.sh
-bash run.sh BTC order nodes scan members profit compare payments check
-bash run.sh BCH order nodes scan members profit variant_members payments check
+bash run.sh BTC order nodes scan members profit compare payments flat_overlap check
+bash run.sh BCH order nodes scan members profit variant_members payments flat_overlap check
 bash figures/build.sh
 ```
+
+If the existing payment and membership files are available, run `bash run.sh BTC flat_overlap` and `bash run.sh BCH flat_overlap` on their own. The [query](flat_overlap.sql) splits each progression by membership in a complete Flat Betting streak on the same chain. It checks the unrounded totals against whole streaks, then independently recovers the remaining outputs from player and address step identifiers. The original `*-overlap.csv` files retain the Martingale comparison. The `*-flat-overlap.csv` files cover both progressions.
 
 The optional launch helper complete.sh records the exact sequence used to finish this run after the BTC replay audit. It waits for the two BCH ledger exit markers. It is not needed for a clean reproduction. The compare step only applies to BTC because its prior invariant solver used the same ledger. A separate BCH solver handles the corrected ledger.
 
