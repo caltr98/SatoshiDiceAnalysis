@@ -42,6 +42,24 @@ SELECT CASE WHEN count(*)=2 AND bool_and(groups_n=3 AND n=streaks AND a=ahead
  THEN true ELSE error('Martingale labels disagree') END
 FROM sums JOIN strategies USING(chain) WHERE rule=2;
 
+-- Table 10 partitions whole D'Alembert streaks, including bets shared with Flat Betting.
+WITH labels AS (
+ SELECT 'BTC' AS chain,* FROM 'results/qa/BTC-dalembert-raises.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/qa/BCH-dalembert-raises.csv'
+), sums AS (
+ SELECT chain,count(*) groups_n,countif(label='Yes') yes_n,countif(label='No') no_n,
+        sum(streaks) n,sum(ahead) a,sum(player_net) gain,sum(wagered) amount,
+        countif(streaks IS NULL OR streaks<=0 OR ahead IS NULL OR ahead NOT BETWEEN 0 AND streaks
+          OR wagered IS NULL OR wagered<=0 OR player_net IS NULL OR roi IS NULL
+          OR round(100*player_net/wagered,2)<>round(roi,2)) invalid_n
+ FROM labels GROUP BY chain
+)
+SELECT CASE WHEN count(*)=2 AND count(DISTINCT chain)=2
+ AND bool_and(groups_n=2 AND yes_n=1 AND no_n=1 AND invalid_n=0 AND n=streaks AND a=ahead
+ AND round(gain,2)=round(result,2) AND round(amount,2)=round(wagered,2))
+ THEN true ELSE error('D''Alembert labels disagree') END
+FROM sums JOIN strategies USING(chain) WHERE rule=3;
+
 SELECT CASE WHEN count(*)=4 AND bool_and(min_pct<=pct AND pct<=max_pct)
  THEN true ELSE error('Allocation bounds disagree') END
 FROM 'results/flows/revised/bounds.csv'

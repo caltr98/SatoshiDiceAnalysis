@@ -6,7 +6,8 @@ The [results report](results/README.md) compares the two BCH payment treatments 
 | --- | --- | --- |
 | Which payments can be attributed to each bet? | [Reconstruction](../../payment-classification/table2.csv), [changes](results/flows/revised/BCH_ledger_bridge.csv) | [Payment evidence](code/src/attribution.sql), [ledger](code/src/ledger.sql) |
 | How did players respond to a loss? | [BTC](results/behaviour/BTC/), [BCH](results/behaviour/BCH/), [BCH alternative](results/behaviour/BCH-unresolved/) | [Next transaction and estimation](code/behaviour/) |
-| Which streaks satisfy each strategy? | [Main and parallel results](results/strategy/), [checks](results/qa/) | [Ordering and strategy detection](code/strategy/), [raise indicator](code/raises/check.cpp) |
+| Which streaks satisfy each strategy? | [Main and parallel results](results/strategy/), [checks](results/qa/) | [Ordering and strategy detection](code/strategy/), [Martingale raise indicator](code/raises/check.cpp) |
+| How did D'Alembert streaks fare when the player raised the stake after a loss? | [BTC](results/qa/BTC-dalembert-raises.csv), [BCH](results/qa/BCH-dalembert-raises.csv) | [Whole streaks in Table 10](code/strategy/dalembert_raises.sql) |
 | What remains after excluding bets shared with Flat Betting? | [BTC](results/strategy/BTC-flat-overlap.csv), [BCH](results/strategy/BCH-flat-overlap.csv) | [Bet-level exclusion and cross-check](code/strategy/flat_overlap.sql) |
 | Earlier ordering sensitivity checks | [BTC](results/qa/BTC-invariant-gain.csv), [BCH](results/qa/BCH-invariant-gain.csv) | [Membership and bankroll](code/src/bounds.sh), [comparison](code/src/sensitivity.sql) |
 | Where did stakes and payouts go? | [Figure 4](../../wager-flows/), [bounds](results/flows/revised/bounds.csv) | [Allocation queries and checks](code/flows/) |

@@ -56,11 +56,22 @@ For each progression we split individual bets according to whether the same bett
 
 In strategy/BTC-flat-overlap.csv and strategy/BCH-flat-overlap.csv, rule 2 denotes Martingale and rule 3 denotes D'Alembert. Rows with shared_flat=false give the remaining bets. Return is 100 times the net result divided by the amount wagered on those bets. The analysis uses unrounded USD amounts at bet-date prices. Rounding each reported amount separately can produce a one-dollar difference in the sum.
 
-## Whole Martingale streaks with a raise after a loss
+## Whole streaks with a raise after a loss
 
-The following comparison includes every bet in the streak, even when some of those bets also belong to a Flat Betting streak.
+Table 10 includes every bet in the streak, including bets shared with Flat Betting. The player must have staked more per bet immediately after a loss at least once within the streak. The profitable share counts streaks with strictly positive net in the chain currency. Return equals 100 times the total bet-date USD net divided by the total bet-date USD stake. Classification depends on earlier losses, so this comparison alone does not measure the causal effect of raising the stake.
 
-For the raise indicator, 144,282 BTC streaks include an increase after a loss, 460,598 do not and 482 remain unresolved. The BCH counts are 8,911, 142,475 and 70. Returns for definite increases are −25.46% and −15.25%, respectively. The search tests the same member set and may admit internal orders that fail an external boundary condition. We therefore use Unresolved for any failure to certify agreement. In the certainty tables, tests 1 to 3 certify the answer, 4 admits a conflicting internal order and 5 reaches a search limit (21 BTC and five BCH).
+| Chain | Strategy | Streaks with a raise | Profitable | Share profitable | Wagered (USD) | Net (USD) | Return |
+|---|---|---:|---:|---:|---:|---:|---:|
+| BTC | Martingale | 144,282 | 73,316 | 50.81% | 9,593,928 | −2,442,568 | −25.46% |
+| BTC | D'Alembert | 180,176 | 75,460 | 41.88% | 8,936,673 | −2,721,595 | −30.45% |
+| BCH | Martingale | 8,911 | 4,494 | 50.43% | 1,417,146 | −216,057 | −15.25% |
+| BCH | D'Alembert | 11,366 | 3,868 | 34.03% | 1,424,530 | −362,691 | −25.46% |
+
+The files qa/BTC-dalembert-raises.csv and qa/BCH-dalembert-raises.csv give both D'Alembert groups. We checked all 601,819 BTC and 144,954 BCH streaks against individual bets and the stored raise indicator. Under the 5% tolerance, a first nonterminal loss takes the next stake to at least 1.90 times the opening stake. In a streak with no such loss, the largest stake can be at most 1.05/0.95 times the smallest. Consequently, any admissible ordering of the same D'Alembert streak gives the same answer.
+
+For Martingale, qa/BTC-raises.csv and qa/BCH-raises.csv distinguish Yes, No and Unresolved. The unresolved counts are 482 BTC and 70 BCH streaks. The search tests the same member set and may admit internal orders that fail an external boundary condition. We therefore use Unresolved for any failure to certify agreement. In the certainty tables, tests 1 to 3 certify the answer, 4 admits a conflicting internal order and 5 reaches a search limit (21 BTC and five BCH).
+
+## Parallel address progressions
 
 The separate address analysis requires simultaneous bets at different addresses in at least one step. After removing exact duplicates, it finds 185,274 BTC and 3,656 BCH Martingale streaks and 164,883 BTC and 2,627 BCH D'Alembert streaks. These can share bets with the primary analysis. Among complete multi-output transactions, 378,365 on BTC and 7,190 on BCH involved different multipliers, including transactions that also mixed stake sizes.
 
