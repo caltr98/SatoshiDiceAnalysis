@@ -69,6 +69,25 @@ static void run(const string& chain) {
     for(bool address:{false,true}) scope(db,chain,address);
     db.run("copy runs to '"+chain+"-raw.parquet' (compression zstd)");
 }
+// All three rules use the same history. A nonzero game identifies an address series.
+static void scan_history(Engine& db,const string& chain,bool address) {
+    auto rows=read_rows(db,chain+"-input");
+    auto cuts=boundaries(rows,address);
+    Writer sink("runs");
+    for(Rule rule:{Flat,M,D}) detect(sink,rows,cuts,rule,false);
+    sink.finish();
+}
+static void single(const string& chain,const string& mode) {
+    check((chain=="BTC" || chain=="BCH") && (mode=="player" || mode=="address"),"bad scope");
+    Engine db;
+    db.run("create table runs(side boolean,rule int,whole_key int,token int,idx int,length int)");
+    scan_history(db,chain,mode=="address");
+    db.run("copy runs to '"+chain+"-raw.parquet' (compression zstd)");
+}
 int main(int argc,char** argv){
-    return guarded([&]{check(argc==2,"chain missing");run(argv[1]);});
+    return guarded([&]{
+        check(argc==2 || argc==3,"chain missing");
+        if(argc==3) single(argv[1],argv[2]);
+        else run(argv[1]);
+    });
 }

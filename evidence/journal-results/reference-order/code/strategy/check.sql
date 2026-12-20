@@ -8,7 +8,7 @@ ordered as (
  lag(s.b) over w prior_b,lag(s.y) over w prior_y,first_value(s.b) over w opening_b,
  first_value(z.n) over w num, first_value(z.d) over w den,
  coalesce(sum(if(s.y=0,1,-1)) over (partition by s.side,s.rule,s.whole_key order by s.position rows between unbounded preceding and 1 preceding),0) as delta
- from all_steps s join '@C@-nodes.parquet' z on s.token=z.token and (s.side or s.rule=1)=(z.game<>0)
+ from all_steps s join '@C@-nodes.parquet' z on s.token=z.token and s.game=z.game
  window w as(partition by s.side,s.rule,s.whole_key order by s.position)
 ), rules as (
  select *,1+delta-min(delta) over (partition by side,rule,whole_key order by position) as level

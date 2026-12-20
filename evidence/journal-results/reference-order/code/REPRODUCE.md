@@ -2,7 +2,27 @@
 
 This is an incremental analysis against the frozen private inputs. The source archive includes the changed stages, launchers, plotters and checks. It requires the existing Python environment, prior sources, binaries and chain extracts. Keep individual records and logs private. The review ZIP contains aggregate tables only.
 
-## Dependencies and execution
+## Current release
+
+The paper uses one sequence per player and blockchain for all three strategies. The source of the transaction histories is the private candidate build described below. Keep that directory unchanged. If it already exists, start here from a fresh sibling directory named `player-wide-flat` under `validation` and extract the contents of this code directory into it. These paths assume the existing Satoshi environment.
+
+```bash
+set -euo pipefail
+umask 077
+sha256sum --quiet -c code.sha256
+ln -s ../sd-history-rebuild-980113-game-records candidate
+for name in ledger baseline previous; do ln -s "candidate/$name" "$name"; done
+bash player-wide/run.sh
+bash player-wide/export.sh
+```
+
+The runner compiles the existing C++ scanner and raise classifier and uses DuckDB to build histories, check membership and price individual bets. The reference and address comparisons reuse the candidate transaction ranks. The other two runs use the same transitive spending paths, including intermediate transactions. At each choice, the latest eligible block position or the smallest SHA-256 digest of the displayed lowercase transaction ID (ASCII) determines which transaction comes next. Block position breaks equal digest ties. Each scenario redetects streaks and certifies raises independently. The scenarios are separate populations. Never add their totals together.
+
+For the two ordering checks, `alter.py` verifies every dependency and the choice among eligible transactions. `verify.sql` compares the main progression memberships and Martingale labels against the original candidates. `address.sql` reconciles the complete address-level Flat histories. `replay.sql` independently recomputes counts, amounts, profitable endings and the opening-stake target from the ledger for all 24 rows. `ambiguity.sql` compares two counts of player-blocks with multiple admissible orders on BTC. The main figures use 34 targets per strategy and chain. The sensitivity table reports the one-opening-stake target with sufficient capital.
+
+The aggregate overlay in `overlay.tar.gz` contains 29 CSV and PDF files and their checksum list. Its results replace the corresponding files in this release. The other tables, including the input eligibility categories, are unchanged upstream audits. The category for mixed or unknown outcomes can enter Flat Betting when stakes, multipliers and payments meet its requirements. The published `results/historical` directory identifies earlier diagnostics that concern different populations. Use the two PDFs produced in `strategy/figures` for Figures 5 and 6. Run the public `verify.sql` from the directory above `code` against the complete aggregate release.
+
+## Rebuilding the private candidate inputs
 
 Start in a fresh sibling of the existing runs under work/identity-980113/validation. Extract the source archive there. Use the existing ../../py environment. Retain the source directories in the archive and set up these links and empty output directories.
 
@@ -33,9 +53,9 @@ bash src/execute.sh verify_release
 bash strategy/raised.sh
 ```
 
-The last command needs a fresh sibling directory named `raised-streaks`. It selects the complete streaks used for Tables 7 to 11 and Figures 5 and 6. It reuses the C++ raise classifications and recomputes trajectories and payments with DuckDB. The original run directory retains the candidate streaks for the selection audit. Use both figure PDFs under `../raised-streaks/strategy/figures/` for the paper. The packaging script stages the selected aggregates in `../raised-streaks/review/` alongside the candidate audits, then builds the review ZIP.
+The final command reproduces the earlier `raised-streaks` review, which used separate address histories for Flat Betting. The current player-wide run relies on the candidate files before this selection step. The earlier review is unnecessary when those inputs already exist.
 
-Run the commands in behaviour/README.md and behaviour/population/README.md to compute both scenarios, followed by bash src/execute.sh multi from the run root. Follow flows/README.md for the payment checks, first spends, allocation bounds and Figure 4. Use bash src/package.sh to verify the run and regenerate the manifests. The alternative uses identical main detector inputs and identical known flow inputs. The variant checks test this explicitly. Do not run unused diagnostic src/secondary.sql or strategy/variants.sql in place of unresolved and variant_members.
+Run the commands in behaviour/README.md and behaviour/population/README.md to compute both scenarios, followed by bash src/execute.sh multi from the run root. Follow flows/README.md for the payment checks, first spends, allocation bounds and Figure 4. The earlier src/package.sh covers the historical review only. The alternative uses identical main detector inputs and identical known flow inputs. The variant checks test this explicitly. Do not run unused diagnostic src/secondary.sql or strategy/variants.sql in place of unresolved and variant_members.
 
 ## Implementation and checks
 

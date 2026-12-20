@@ -25,7 +25,7 @@ CREATE TEMP VIEW strategies AS
 SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-streaks.csv'
 UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-streaks.csv';
 
-SELECT CASE WHEN sum(streaks)=1285599 AND count(DISTINCT (chain,rule))=6
+SELECT CASE WHEN sum(streaks)=1115733 AND count(DISTINCT (chain,rule))=6
  AND bool_and(ahead+even_n+behind=streaks AND no_gain+stops+positive+ties+negative=streaks
  AND round(first_usd+later_usd,2)=round(result,2))
  THEN true ELSE error('Strategy totals disagree') END FROM strategies;
@@ -35,7 +35,7 @@ CREATE TEMP VIEW candidates AS
 SELECT 'BTC' AS chain,* FROM 'results/qa/BTC-candidates.csv'
 UNION ALL SELECT 'BCH',* FROM 'results/qa/BCH-candidates.csv';
 
-SELECT CASE WHEN sum(streaks)=2444455 AND count(DISTINCT (chain,rule))=6
+SELECT CASE WHEN sum(streaks)=2274589 AND count(DISTINCT (chain,rule))=6
  AND bool_and(ahead+even_n+behind=streaks AND no_gain+stops+positive+ties+negative=streaks
  AND round(first_usd+later_usd,2)=round(result,2))
  THEN true ELSE error('Candidate totals disagree') END FROM candidates;
@@ -65,7 +65,7 @@ FROM selections t JOIN candidates c USING(chain,rule) JOIN strategies s USING(ch
 JOIN counts USING(chain,rule) JOIN decisions d USING(chain,rule) WHERE label='Yes';
 
 SELECT CASE WHEN count(*)=2 AND count(DISTINCT chain)=2 THEN true
- ELSE error('Flat Betting changed') END FROM strategies JOIN candidates USING
+ ELSE error('Flat Betting differs before and after the raise filter') END FROM strategies JOIN candidates USING
  (chain,rule,streaks,missing_payments,steps,bets,players,ahead,even_n,behind,wagered,result,
  median_sats,no_gain,stops,positive,ties,negative,first_usd,later_usd) WHERE rule=1;
 
@@ -157,5 +157,85 @@ WITH prior AS (
  UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-overlap.csv'
 )
 SELECT CASE WHEN count(*)=2 AND bool_and(p.bets=f.bets AND round(p.shared,2)=round(f.net_usd,2))
- THEN true ELSE error('Martingale overlap differs from the original calculation') END
+ THEN true ELSE error('Martingale overlap differs between the two calculations') END
 FROM prior p JOIN flat_parts f USING(chain) WHERE f.rule=2 AND f.shared_flat;
+
+-- Count the four complete analyses independently. A membership may occur in multiple scenarios.
+CREATE TEMP VIEW scenarios AS
+SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-sensitivity.csv'
+UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-sensitivity.csv';
+
+SELECT CASE WHEN count(*)=24 AND count(DISTINCT (chain,scenario,rule))=24
+ AND countif(coalesce(scenario IN ('reference','latest','shuffled','address')
+ AND rule IN (1,2,3) AND missing_payments>=0 AND no_raise>=0 AND unresolved>=0
+ AND candidates=streaks+missing_payments+no_raise+unresolved
+ AND missing_steps>=2*missing_payments AND (missing_payments>0 OR missing_steps=0)
+ AND (rule<>1 OR (no_raise=0 AND unresolved=0)) AND (rule<>3 OR unresolved=0)
+ AND streaks>0 AND players BETWEEN 1 AND streaks AND bets>=2*streaks
+ AND ahead BETWEEN 0 AND streaks AND reached BETWEEN 0 AND streaks
+ AND wagered>0 AND isfinite(wagered) AND isfinite(result) AND result>=-wagered,false))=24
+ THEN true ELSE error('Incomplete or inconsistent sensitivity results') END FROM scenarios;
+
+CREATE TEMP VIEW opening_targets AS
+WITH grid AS (
+ SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-grid.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-grid.csv'
+), hits AS (
+ SELECT 'BTC' AS chain,* FROM 'results/strategy/figures/BTC-endpoints.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/strategy/figures/BCH-endpoints.csv'
+)
+SELECT chain,rule,reached FROM hits JOIN grid USING(chain,k) WHERE target=1;
+
+SELECT CASE WHEN count(*)=6 AND count(DISTINCT (chain,rule))=6
+ AND countif(s.streaks=m.streaks AND s.ahead=m.ahead AND s.bets=m.bets AND s.players=m.players
+ AND s.missing_payments=m.missing_payments AND s.candidates=c.streaks+c.missing_payments
+ AND s.reached=o.reached AND s.wagered=m.wagered AND s.result=m.result
+ AND (rule=1 OR (s.no_raise=t.no_raise AND s.unresolved=t.unresolved)))=6
+ THEN true ELSE error('Reference sensitivity rows differ from main tables') END
+FROM scenarios s JOIN strategies m USING(chain,rule) JOIN candidates c USING(chain,rule)
+JOIN opening_targets o USING(chain,rule) LEFT JOIN selections t USING(chain,rule)
+WHERE scenario='reference';
+
+-- The address comparison reproduces the former Flat Betting population in commit e2ab74e.
+SELECT CASE WHEN count(*)=2 AND countif(
+ (chain='BTC' AND streaks=768360 AND bets=3633870 AND ahead=350272 AND reached=271715)
+ OR (chain='BCH' AND streaks=172504 AND bets=1149292 AND ahead=99383 AND reached=93327))=2
+ THEN true ELSE error('Address-level Flat Betting differs from prior release') END
+FROM scenarios WHERE scenario='address' AND rule=1;
+
+-- The tolerance audit includes steps in incomplete Flat Betting streaks.
+-- Each missing streak has at least two steps and is excluded from financial totals.
+WITH qa AS (
+ SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-qa.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-qa.csv'
+), bands AS (
+ SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-bands.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-bands.csv'
+)
+SELECT CASE WHEN count(*)=6 AND count(DISTINCT (chain,rule))=6 AND countif(
+ NOT q.side AND NOT b.side AND q.bad_steps=0 AND q.mismatches=0 AND b.changed_odds=0
+ AND b.outside_band=0 AND q.streaks=s.streaks
+ AND b.steps=s.steps+x.missing_steps)=6
+ THEN true ELSE error('Step audits differ from the main strategy sample') END
+FROM qa q JOIN bands b USING(chain,rule) JOIN strategies s USING(chain,rule)
+JOIN scenarios x USING(chain,rule) WHERE x.scenario='reference';
+
+-- The sorter includes interruptions. Eligibility covers the same player histories.
+WITH audits AS (
+ SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-order-audit.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-order-audit.csv'
+), coverage AS (
+ SELECT 'BTC' AS chain, sum(steps) n FROM 'results/strategy/BTC-eligibility.csv' WHERE player
+ UNION ALL SELECT 'BCH', sum(steps) FROM 'results/strategy/BCH-eligibility.csv' WHERE player
+)
+SELECT CASE WHEN count(*)=4 AND count(DISTINCT (chain,scenario))=4
+ AND count(DISTINCT (chain,paths_verified))=2 AND countif(
+ scenario IN ('latest','shuffled') AND transactions=n AND changed BETWEEN 1 AND transactions
+ AND blocks_sorted BETWEEN 0 AND transactions AND paths_verified>0)=4
+ THEN true ELSE error('Ordering coverage differs between tie-breakers') END
+FROM audits JOIN coverage USING(chain);
+
+SELECT CASE WHEN count(*)=1 AND countif(total=c.bets AND ambiguous=4517927
+ AND affected_player_blocks=485847 AND round(100.0*ambiguous/total,2)=71.08)=1
+ THEN true ELSE error('BTC ambiguity estimate differs from reported population') END
+FROM 'results/strategy/BTC-ambiguity.csv' CROSS JOIN cohorts c WHERE chain='BTC';

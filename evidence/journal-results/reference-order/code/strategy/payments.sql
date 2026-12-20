@@ -4,7 +4,7 @@ create view steps as select false side,* from '@C@-members.parquet' where gaps=0
  union all select true side,* from '@C@-parallel-members.parquet' where gaps=0;
 create view kept as select false side,* from '@C@-kept.parquet'
  union all select true side,* from '@C@-parallel-kept.parquet';
-create temp table lookup as select side,rule,whole_key,position,token,(rule=1 or side) by_address from steps;
+create temp table lookup as select side,rule,whole_key,position,token,(game<>0) by_address from steps;
 create temp table identifiers as
 select l.*,t.id from lookup l join '@C@-tokens.parquet' t on l.token=t.akey where not l.by_address
 union all select l.*,t.id from lookup l join '@C@-tokens.parquet' t on l.token=t.fkey where l.by_address;
