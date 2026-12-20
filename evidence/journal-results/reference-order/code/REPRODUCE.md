@@ -19,7 +19,7 @@ sha256sum --quiet -c code.sha256
 for job in screen rivals attribution ledger events unresolved; do bash src/execute.sh "$job"; done
 ```
 
-Follow strategy/README.md to build the native scanner, reconstruct both reference histories, check the alternate ledger and generate Figures 5 and 6. Run the two raise checks and the all-order analysis from the run root.
+Follow strategy/README.md to build the native scanner, reconstruct both reference histories, check the alternate ledger and compute the candidate streaks. Run the two raise checks and the all-order analysis from the run root.
 
 ```bash
 for chain in BTC BCH; do
@@ -30,7 +30,10 @@ done
 bash src/bounds.sh
 bash src/execute.sh sensitivity
 bash src/execute.sh verify_release
+bash strategy/raised.sh
 ```
+
+The last command needs a fresh sibling directory named `raised-streaks`. It selects the complete streaks used for Tables 7 to 11 and Figures 5 and 6. It reuses the C++ raise classifications and recomputes trajectories and payments with DuckDB. The original run directory retains the candidate streaks for the selection audit. Use both figure PDFs under `../raised-streaks/strategy/figures/` for the paper. The packaging script stages the selected aggregates in `../raised-streaks/review/` alongside the candidate audits, then builds the review ZIP.
 
 Run the commands in behaviour/README.md and behaviour/population/README.md to compute both scenarios, followed by bash src/execute.sh multi from the run root. Follow flows/README.md for the payment checks, first spends, allocation bounds and Figure 4. Use bash src/package.sh to verify the run and regenerate the manifests. The alternative uses identical main detector inputs and identical known flow inputs. The variant checks test this explicitly. Do not run unused diagnostic src/secondary.sql or strategy/variants.sql in place of unresolved and variant_members.
 

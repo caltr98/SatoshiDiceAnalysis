@@ -6,7 +6,7 @@ Run all commands from the repository root unless noted otherwise.
 
 ## Journal evidence
 
-The [revised journal analysis](evidence/journal-results/reference-order/) covers 6,356,403 BTC and 4,372,840 BCH bets. It includes the [analysis code](evidence/journal-results/reference-order/code/), [aggregate results](evidence/journal-results/reference-order/results/), and the alternative treatment of ten BCH deposits. The study counts 2,444,455 streaks across three overlapping strategies.
+The [revised journal analysis](evidence/journal-results/reference-order/) covers 6,356,403 BTC and 4,372,840 BCH bets. It includes the [analysis code](evidence/journal-results/reference-order/code/), [aggregate results](evidence/journal-results/reference-order/results/), and the alternative treatment of ten BCH deposits. The study counts 1,285,599 streaks across three overlapping strategies. Martingale and D'Alembert require an increase in the stake per bet immediately after at least one loss.
 
 The [service history](evidence/service-history/) documents the sources and historical rules. The [payment reconstruction](evidence/payment-classification/) reproduces Table 3 from aggregate counts. [Funding and payout destinations](evidence/wager-flows/) gives the sources for Figures 1 and 4, the proportional allocations and their feasible ranges.
 

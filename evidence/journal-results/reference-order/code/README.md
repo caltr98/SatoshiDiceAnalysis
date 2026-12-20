@@ -32,40 +32,57 @@ The observed BCH win rate exceeds the expected rate by 0.107 percentage points (
 
 Within each player's history we order by height and repeatedly take the eligible transaction with the lowest block position, respecting direct and indirect spending paths. Outputs in a single transaction are simultaneous. The stake per bet determines the progression. The entire amount committed enters the bankroll. Flat Betting follows an address, while Martingale and D'Alembert follow the player across addresses.
 
-| Chain | Strategy | Reference streaks | Gain in USD |
-|---|---|---:|---:|
-| BTC | Flat Betting | 768,360 | −2,711,827 |
-| BTC | Martingale | 605,362 | 1,259,026 |
-| BTC | D'Alembert | 601,819 | 2,740,422 |
-| BCH | Flat Betting | 172,504 | 9,595,165 |
-| BCH | Martingale | 151,456 | 9,801,763 |
-| BCH | D'Alembert | 144,954 | 9,759,927 |
+The main analysis includes the 1,285,599 streaks in Table 7. We require complete payments for all three strategies. This excludes 509 additional BCH Flat Betting streaks. For Martingale and D'Alembert we also require at least one increase in the stake per bet immediately after a loss. Table 10 shows the selection.
 
-The reference order determines the main streaks. After the opening step, players lost money under all three rules on BTC and gained money under all three on BCH. The earlier order sensitivity files remain available for auditing.
+| Chain | Strategy | Candidates | No raise | Unresolved | Retained |
+| --- | --- | ---: | ---: | ---: | ---: |
+| BTC | Martingale | 605,362 | 460,598 | 482 | 144,282 |
+| BTC | D'Alembert | 601,819 | 421,643 | 0 | 180,176 |
+| BCH | Martingale | 151,456 | 142,475 | 70 | 8,911 |
+| BCH | D'Alembert | 144,954 | 133,588 | 0 | 11,366 |
 
-## Excluding bets shared with Flat Betting
+The following results include every step of each retained streak. The profitable share uses gains in satoshis. Return equals 100 times the total net result divided by the total stake, both converted to USD at bet-date prices. Overlapping strategies count a shared bet once each.
 
-For each progression we split individual bets according to whether the same betting output belonged to a Flat Betting streak. We keep the original streak boundaries. A bet that fits both progressions and falls outside Flat Betting remains in both rows for its chain. Adding the rows would double count these bets.
+| Chain | Strategy | Streaks | Finished ahead | Wagered (USD) | Player net (USD) | Return |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| BTC | Flat Betting | 768,360 | 45.59% | 100,015,218 | −2,711,827 | −2.71% |
+| BTC | Martingale | 144,282 | 50.81% | 9,593,928 | −2,442,568 | −25.46% |
+| BTC | D'Alembert | 180,176 | 41.88% | 8,936,673 | −2,721,595 | −30.45% |
+| BCH | Flat Betting | 172,504 | 57.61% | 35,753,457 | 9,595,165 | 26.84% |
+| BCH | Martingale | 8,911 | 50.43% | 1,417,146 | −216,057 | −15.25% |
+| BCH | D'Alembert | 11,366 | 34.03% | 1,424,530 | −362,691 | −25.46% |
 
-| Chain | Progression | Bets shared with Flat Betting | Net on shared bets (USD) | Remaining bets | Staked on remaining bets (USD) | Net on remaining bets (USD) | Return on remaining bets |
-|---|---|---:|---:|---:|---:|---:|---:|
-| BTC | Martingale | 1,641,760 | 3,311,924 | 308,000 | 8,053,486 | −2,052,898 | −25.49% |
-| BTC | D'Alembert | 1,354,967 | 5,018,810 | 309,866 | 7,267,163 | −2,278,388 | −31.35% |
-| BCH | Martingale | 468,221 | 10,014,734 | 22,682 | 1,245,523 | −212,972 | −17.10% |
-| BCH | D'Alembert | 383,577 | 10,120,127 | 21,699 | 1,203,713 | −360,201 | −29.92% |
+Players lost money both at the opening step and over the remaining steps under each progression on both chains. The payment tables give the breakdown in Table 9.
+
+## Bankroll and profit targets
+
+We start at the opening step, even when a profit precedes the first raise. The first two numeric columns count streaks that ever went ahead and the subset ending at that first profit. The last three count streaks reaching a profit equal to the opening stake with the indicated starting bankroll. Divide each count by the corresponding total in the preceding table to reproduce the shares of all retained streaks. Figure 6 uses the first crossing of each of the 34 targets, with immediately reusable payments.
+
+| Chain | Strategy | Ever ahead | Ended at first profit | Target with 1× | Target with 10× | Target with sufficient funds |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| BTC | Flat Betting | 476,956 | 42,577 | 211,073 | 269,882 | 271,715 |
+| BTC | Martingale | 88,472 | 42,645 | 12,530 | 56,411 | 58,284 |
+| BTC | D'Alembert | 96,582 | 43,985 | 17,648 | 65,878 | 65,903 |
+| BCH | Flat Betting | 141,007 | 3,649 | 87,624 | 93,199 | 93,327 |
+| BCH | Martingale | 5,001 | 2,636 | 795 | 3,881 | 4,345 |
+| BCH | D'Alembert | 4,872 | 2,579 | 1,235 | 4,086 | 4,164 |
+
+A larger share of D'Alembert streaks reached this target with only the opening stake available. With sufficient funds a larger share of Martingale streaks reached it. This comparison describes the selected histories. Classification depends on subsequent play and cannot establish the effect of a raise.
+
+## Supplementary comparison excluding bets shared with Flat Betting
+
+For each retained progression we split individual bets by membership in a complete Flat Betting streak. We preserve the original streak boundaries. A bet that satisfies both progressions and falls outside Flat Betting remains in both rows for its chain.
+
+| Chain | Strategy | Shared bets | Shared net (USD) | Remaining bets | Remaining stake (USD) | Remaining net (USD) | Remaining return |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BTC | Martingale | 173,883 | −389,983 | 307,835 | 8,051,815 | −2,052,585 | −25.49% |
+| BTC | D'Alembert | 179,395 | −443,556 | 309,703 | 7,265,496 | −2,278,039 | −31.35% |
+| BCH | Martingale | 12,702 | −11,434 | 20,799 | 1,184,673 | −204,623 | −17.27% |
+| BCH | D'Alembert | 10,501 | −10,141 | 19,916 | 1,143,560 | −352,550 | −30.83% |
 
 In strategy/BTC-flat-overlap.csv and strategy/BCH-flat-overlap.csv, rule 2 denotes Martingale and rule 3 denotes D'Alembert. Rows with shared_flat=false give the remaining bets. Return is 100 times the net result divided by the amount wagered on those bets. The analysis uses unrounded USD amounts at bet-date prices. Rounding each reported amount separately can produce a one-dollar difference in the sum.
 
-## Whole streaks with a raise after a loss
-
-Table 10 includes every bet in the streak, including bets shared with Flat Betting. The player must have staked more per bet immediately after a loss at least once within the streak. The profitable share counts streaks with strictly positive net in the chain currency. Return equals 100 times the total bet-date USD net divided by the total bet-date USD stake. Classification depends on earlier losses, so this comparison alone does not measure the causal effect of raising the stake.
-
-| Chain | Strategy | Streaks with a raise | Profitable | Share profitable | Wagered (USD) | Net (USD) | Return |
-|---|---|---:|---:|---:|---:|---:|---:|
-| BTC | Martingale | 144,282 | 73,316 | 50.81% | 9,593,928 | −2,442,568 | −25.46% |
-| BTC | D'Alembert | 180,176 | 75,460 | 41.88% | 8,936,673 | −2,721,595 | −30.45% |
-| BCH | Martingale | 8,911 | 4,494 | 50.43% | 1,417,146 | −216,057 | −15.25% |
-| BCH | D'Alembert | 11,366 | 3,868 | 34.03% | 1,424,530 | −362,691 | −25.46% |
+## Candidate checks
 
 The files qa/BTC-dalembert-raises.csv and qa/BCH-dalembert-raises.csv give both D'Alembert groups. We checked all 601,819 BTC and 144,954 BCH streaks against individual bets and the stored raise indicator. Under the 5% tolerance, a first nonterminal loss takes the next stake to at least 1.90 times the opening stake. In a streak with no such loss, the largest stake can be at most 1.05/0.95 times the smallest. Consequently, any admissible ordering of the same D'Alembert streak gives the same answer.
 
@@ -73,7 +90,7 @@ For Martingale, qa/BTC-raises.csv and qa/BCH-raises.csv distinguish Yes, No and 
 
 ## Parallel address progressions
 
-The separate address analysis requires simultaneous bets at different addresses in at least one step. After removing exact duplicates, it finds 185,274 BTC and 3,656 BCH Martingale streaks and 164,883 BTC and 2,627 BCH D'Alembert streaks. These can share bets with the primary analysis. Among complete multi-output transactions, 378,365 on BTC and 7,190 on BCH involved different multipliers, including transactions that also mixed stake sizes.
+This supplementary analysis applies the original candidate rules before the raise filter. It requires simultaneous bets at different addresses in at least one step. After removing exact duplicates, it finds 185,274 BTC and 3,656 BCH Martingale streaks and 164,883 BTC and 2,627 BCH D'Alembert streaks. These can share bets with the primary analysis. Among complete multi-output transactions, 378,365 on BTC and 7,190 on BCH involved different multipliers, including transactions that also mixed stake sizes.
 
 ## Next stakes and flows
 
@@ -88,8 +105,8 @@ Figure 4 uses proportional allocation on both sides. The ranges below allow feas
 
 ## Reading and checking the files
 
-* qa contains the payment audit, aggregate raise classifications and ordering checks. The multi-pairs tables use the prior bet's historical period. In those tables complete requires known acceptance and stake on every candidate in the next transaction. Mixed odds and mixed stakes can overlap.
-* strategy uses rule 1 for Flat Betting, 2 for Martingale and 3 for D'Alembert. The parallel files are the separate address analysis. See the payments tables for USD, the targets tables for counts and the grid for the opening-stake multiples. The endpoints tables include four bankroll checks per target.
+* `qa/*-candidates.csv` gives the counts and amounts before the raise filter. The earlier order sensitivity checks also refer to the candidates. The qa directory contains the payment audit, aggregate raise classifications and ordering checks. The multi-pairs tables use the prior bet's historical period. In those tables complete requires known acceptance and stake on every candidate in the next transaction. Mixed odds and mixed stakes can overlap.
+* strategy uses rule 1 for Flat Betting, 2 for Martingale and 3 for D'Alembert. The parallel files and rows marked side=true describe the separate address analysis. Files ending in -selection.csv give the four counts in Table 10. See the payments tables for USD, the targets tables for counts and the grid for the opening-stake multiples. The endpoints tables include four bankroll checks per target.
 * behaviour contains the original and revised comparison counts, the adjusted estimates in contrasts (L1-W1), and the game ID checks. The population tables distinguish active players from players with a known stake. BCH-unresolved is the second computation.
 * flows/revised contains the two denominator checks, allocation bounds and Figure 4 values. One coin equals 100,000,000 satoshis. The calibration tables identify the game's public betting addresses.
-* The checks covered the two ledgers, all primary and secondary progression rules, both raise classifications, the 394,147 complete BCH streaks certified to have stable membership, and 1,020 figure endpoint and budget comparisons. No player histories are included. Run sha256sum -c results.sha256 from the extracted directory to verify the files.
+* The checks covered the two ledgers, all primary and secondary progression rules, both raise classifications, the 394,147 complete BCH candidates certified to have stable membership, and 1,020 figure endpoint and budget comparisons. No player histories are included. Run sha256sum -c results.sha256 from the extracted directory to verify the files.

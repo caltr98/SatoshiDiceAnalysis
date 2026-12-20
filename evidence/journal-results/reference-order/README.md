@@ -1,13 +1,14 @@
 # SatoshiDice journal analysis
 
-The [results report](results/README.md) compares the two BCH payment treatments and reports how excluding bets shared with Flat Betting changes the results for Martingale and D'Alembert. We identify 2,444,455 streaks among 10,729,243 bets when we count the ten off-schedule receipts as wins. Leaving those deposits unresolved gives 10,729,233 bets and the same main strategy results.
+The [results report](results/README.md) covers 1,285,599 streaks among 10,729,243 bets. We retain 940,864 Flat Betting streaks and require at least one raise immediately after a loss for the 153,193 Martingale and 191,542 D'Alembert streaks. Returns, bankroll and profit targets include every step from the opening bet. Leaving the ten off-schedule BCH receipts unresolved gives 10,729,233 bets and the same main strategy results.
 
 | Question | Results | Code |
 | --- | --- | --- |
 | Which payments can be attributed to each bet? | [Reconstruction](../../payment-classification/table2.csv), [changes](results/flows/revised/BCH_ledger_bridge.csv) | [Payment evidence](code/src/attribution.sql), [ledger](code/src/ledger.sql) |
 | How did players respond to a loss? | [BTC](results/behaviour/BTC/), [BCH](results/behaviour/BCH/), [BCH alternative](results/behaviour/BCH-unresolved/) | [Next transaction and estimation](code/behaviour/) |
 | Which streaks satisfy each strategy? | [Main and parallel results](results/strategy/), [checks](results/qa/) | [Ordering and strategy detection](code/strategy/), [Martingale raise indicator](code/raises/check.cpp) |
-| How did D'Alembert streaks fare when the player raised the stake after a loss? | [BTC](results/qa/BTC-dalembert-raises.csv), [BCH](results/qa/BCH-dalembert-raises.csv) | [Whole streaks in Table 10](code/strategy/dalembert_raises.sql) |
+| Which candidates included a raise after a loss? | [BTC](results/strategy/BTC-selection.csv), [BCH](results/strategy/BCH-selection.csv) | [Selection](code/strategy/select_raised.sql), [D'Alembert check](code/strategy/dalembert_raises.sql) |
+| How often did players reach their profit targets? | [BTC](results/strategy/figures/BTC-endpoints.csv), [BCH](results/strategy/figures/BCH-endpoints.csv) | [First passage](code/strategy/profit.sql), [audit](code/strategy/audit_raised.sql) |
 | What remains after excluding bets shared with Flat Betting? | [BTC](results/strategy/BTC-flat-overlap.csv), [BCH](results/strategy/BCH-flat-overlap.csv) | [Bet-level exclusion and cross-check](code/strategy/flat_overlap.sql) |
 | Earlier ordering sensitivity checks | [BTC](results/qa/BTC-invariant-gain.csv), [BCH](results/qa/BCH-invariant-gain.csv) | [Membership and bankroll](code/src/bounds.sh), [comparison](code/src/sensitivity.sql) |
 | Where did stakes and payouts go? | [Figure 4](../../wager-flows/), [bounds](results/flows/revised/bounds.csv) | [Allocation queries and checks](code/flows/) |

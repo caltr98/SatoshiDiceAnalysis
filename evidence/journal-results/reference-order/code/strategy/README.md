@@ -8,10 +8,11 @@ Run from this directory on Satoshi after the corrected ledgers are available. Th
 bash build.sh
 bash run.sh BTC order nodes scan members profit compare payments flat_overlap dalembert_raises check
 bash run.sh BCH order nodes scan members profit variant_members payments flat_overlap dalembert_raises check
-bash figures/build.sh
 ```
 
-To reproduce the D'Alembert rows of Table 10 from existing streaks and their bet records, run `bash run.sh BTC dalembert_raises` and `bash run.sh BCH dalembert_raises`. The [query](dalembert_raises.sql) assigns a streak to Yes if the stake per bet rose in the step immediately after at least one loss. It counts every bet in the streak, including bets shared with Flat Betting. A streak ends ahead when its net gain in satoshis is positive. We convert each bet at its price on the betting date and divide the group's total dollar gain by its total dollar stake to compute the return.
+The commands above produce candidates. Follow [the reproduction instructions](../REPRODUCE.md) for the native Martingale check. Then run `bash strategy/raised.sh` from the run root. [Selection](select_raised.sql) retains every step of a Martingale streak labelled Yes and every D'Alembert streak with a verified raise. It leaves Flat Betting and the supplementary address analysis unchanged. [The audit](audit_raised.sql) compares each retained streak and its first passage times with the original records. The sibling directory `raised-streaks/strategy/` contains the results used in the paper. Candidate counts appear in Table 10.
+
+To reproduce the D'Alembert candidate classifications from existing streaks and their bet records, run `bash run.sh BTC dalembert_raises` and `bash run.sh BCH dalembert_raises`. The [query](dalembert_raises.sql) assigns a streak to Yes if the stake per bet rose in the step immediately after at least one loss. It counts every bet in the streak, including bets shared with Flat Betting. A streak ends ahead when its net gain in satoshis is positive. We convert each bet at its price on the betting date and divide the group's total dollar gain by its total dollar stake to compute the return.
 
 The query checks the classification against the range of stakes in each streak. Until the first loss followed by another step, stakes stay within 5% of the opening stake. After that loss the target doubles, so the two ranges cannot overlap. This check resolved every D'Alembert streak on both chains.
 
