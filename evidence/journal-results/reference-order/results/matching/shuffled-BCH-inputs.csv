@@ -1,0 +1,7 @@
+chain,scenario,reason,flat_inputs,progression_inputs,missing_net
+BCH,shuffled,eligible,2064267,2064267,3
+BCH,shuffled,missing_stake_or_odds,5,5,0
+BCH,shuffled,mixed_multipliers,191325,191325,0
+BCH,shuffled,mixed_or_unknown_outcome,1599441,1594278,5164
+BCH,shuffled,mixed_stakes,496180,496180,0
+BCH,shuffled,unresolved_execution,21604,21604,0

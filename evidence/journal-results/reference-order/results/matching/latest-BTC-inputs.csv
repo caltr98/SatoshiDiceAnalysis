@@ -1,0 +1,6 @@
+chain,scenario,reason,flat_inputs,progression_inputs,missing_net
+BTC,latest,eligible,4935143,4935143,0
+BTC,latest,mixed_multipliers,494137,494137,0
+BTC,latest,mixed_or_unknown_outcome,14873,14873,0
+BTC,latest,mixed_stakes,903398,903398,0
+BTC,latest,unresolved_execution,8232,8232,0

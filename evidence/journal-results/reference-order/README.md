@@ -1,20 +1,22 @@
 # SatoshiDice journal analysis
 
-The [results report](results/README.md) covers 1,175,458 streaks among 10,729,243 bets. All three strategies follow the player across betting addresses. Stakes and multipliers must agree within each step, but multipliers can change between steps. We retain 821,228 Flat Betting streaks, 158,754 Martingale streaks and 195,476 D'Alembert streaks. Both progressions require a verified increase in the stake per bet immediately after a loss. Returns, bankroll and profit targets include every step from the opening bet. Leaving the ten off-schedule BCH receipts unresolved gives 10,729,233 bets and the same main strategy results.
+The [results report](results/README.md) covers 10,729,243 bets. One transaction can place several simultaneous bets. We match individual bets across consecutive transactions of each player, following all the player's betting addresses. Each streak starts with one bet. Its multiplier may change between bets. For Martingale and D'Alembert we require a verified increase in the stake immediately after at least one loss. Returns and profit targets include the opening bet.
+
+We retain 1,182,861 Flat Betting streaks, 183,908 Martingale streaks and 245,116 D'Alembert streaks. Each bet can count once per strategy. We compare four matching rules under three transaction orders and provide the earlier transaction and address analyses as benchmarks.
 
 | Question | Results | Code |
 | --- | --- | --- |
 | Which payments can be attributed to each bet? | [Reconstruction](../../payment-classification/table2.csv), [changes](results/flows/revised/BCH_ledger_bridge.csv) | [Payment evidence](code/src/attribution.sql), [ledger](code/src/ledger.sql) |
 | How did players respond to a loss? | [BTC](results/behaviour/BTC/), [BCH](results/behaviour/BCH/), [BCH alternative](results/behaviour/BCH-unresolved/) | [Next transaction and estimation](code/behaviour/) |
-| Which streaks satisfy each strategy? | [Main results](results/strategy/), [checks](results/qa/) | [Player-wide analysis](code/player-wide/), [Raise checks](code/player-wide/check.cpp) |
-| How often did the multiplier change within a streak? | [BTC](results/qa/BTC-switches.csv), [BCH](results/qa/BCH-switches.csv) | [Rules](code/player-wide/variable.hpp), [detection](code/player-wide/variable.cpp) |
-| Which candidates included a raise after a loss? | [BTC](results/strategy/BTC-selection.csv), [BCH](results/strategy/BCH-selection.csv) | [Selection](code/player-wide/summarize.sql), [Outpoint replay](code/player-wide/replay.sql) |
-| How often did players reach their profit targets? | [BTC](results/strategy/figures/BTC-endpoints.csv), [BCH](results/strategy/figures/BCH-endpoints.csv) | [First passage](code/strategy/profit.sql), [audit](code/player-wide/reconcile.sql) |
-| What remains after excluding bets shared with Flat Betting? | [BTC](results/strategy/BTC-flat-overlap.csv), [BCH](results/strategy/BCH-flat-overlap.csv) | [Bet-level exclusion and cross-check](code/player-wide/flat_overlap.sql) |
-| How do other orders and separate address histories affect the results? | [BTC](results/strategy/BTC-sensitivity.csv), [BCH](results/strategy/BCH-sensitivity.csv) | [Scenario analysis](code/player-wide/run.sh) |
+| Which streaks satisfy each strategy? | [Main results](results/individual/), [BTC candidates](results/matching/reference-BTC-summary.csv), [BCH candidates](results/matching/reference-BCH-summary.csv) | [Matching](code/matching/), [journal calculations](code/journal-matching/) |
+| How often did the multiplier change within a streak? | [BTC](results/individual/BTC-switches.csv), [BCH](results/individual/BCH-switches.csv) | [Selection](code/journal-matching/select.sql) |
+| How often did players reach their profit targets? | [BTC](results/individual/figures/BTC-endpoints.csv), [BCH](results/individual/figures/BCH-endpoints.csv) | [First passage](code/journal-matching/profit.sql) |
+| What remains after excluding bets shared with Flat Betting? | [BTC](results/individual/BTC-flat-overlap.csv), [BCH](results/individual/BCH-flat-overlap.csv) | [Bet-level exclusion](code/journal-matching/flat_overlap.sql) |
+| How do ordering and matching affect the findings? | [Comparisons](results/matching-variants/comparison.csv), [membership](results/matching-variants/membership.csv), [targets](results/matching-variants/targets.csv) | [Matching variants](code/matching-variants/) |
+| What did the earlier transaction and address benchmarks show? | [BTC](results/strategy/BTC-sensitivity.csv), [BCH](results/strategy/BCH-sensitivity.csv), [earlier checks](results/qa/) | [Benchmark](code/player-wide/) |
 | Where did stakes and payouts go? | [Figure 4](../../wager-flows/), [bounds](results/flows/revised/bounds.csv) | [Allocation queries and checks](code/flows/) |
 
-The [other revised figures](figures/) cover win rates, strategy comparisons and bankroll requirements. The figures and tables count the same bet in each strategy it satisfies. We compare the reference order with two other admissible orders and with separate betting histories by address. The [historical diagnostics](results/historical/) describe the earlier candidate-based analysis.
+The [other figures](figures/) cover win rates, strategy comparisons and bankroll requirements. The [historical diagnostics](results/historical/) describe earlier calculations.
 
 ## Checks using only public data
 

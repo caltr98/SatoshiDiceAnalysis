@@ -4,7 +4,47 @@ This is an incremental analysis against the frozen private inputs. The source ar
 
 ## Current release
 
-The paper uses one sequence per player and blockchain for all three strategies. The source of the transaction histories is the private candidate build described below. Keep that directory unchanged. If it already exists, start here from a fresh sibling directory named `variable-multiplier` under `validation` and extract the contents of this code directory into it. These paths assume the existing Satoshi environment.
+The main specification matches individual betting outputs in each player's reference transaction order. The original matcher prefers the same address, then the smallest sum of relative stake errors, then output position. The transaction-level detector and its address comparison remain benchmarks. A player can have several individual progressions at the same time. The capital required by one matched progression concerns that progression alone.
+
+For a public check, run the top-level `verify.sql` from the directory above `code` in DuckDB. To rebuild the individual aggregate comparisons from the supplied CSVs alone, work on a copy of the release and run the following from the directory above `code`. Each command writes the combined tables into its own results directory.
+
+```bash
+for method in matching matching-variants; do
+    mkdir "check-$method"
+    cp -R "code/$method" "check-$method/code"
+    cp -R "results/$method" "check-$method/results"
+    (cd "check-$method" && python code/compare.py)
+done
+```
+
+For the private rebuild use fresh sibling directories under the existing Satoshi validation directory. Set `src` to the absolute path of this extracted code directory. The transaction-level build named `variable-multiplier` must exist first. Follow the benchmark instructions below to regenerate it. Keep the existing ledger, order graphs, grid, native headers and the required Python environment available.
+
+```bash
+set -euo pipefail
+umask 077
+(cd "$src" && sha256sum --quiet -c code.sha256)
+mkdir bet-matching bet-matching-variants journal-matching
+cp -R "$src/matching" bet-matching/code
+cp -R "$src/matching-variants" bet-matching-variants/code
+cp -R "$src/journal-matching" journal-matching/code
+(cd bet-matching && bash code/run.sh)
+(cd bet-matching-variants && bash code/run.sh)
+(
+    cd journal-matching
+    ln -s ../bet-matching matching
+    ln -s matching/ledger ledger
+    ln -s matching/baseline baseline
+    bash code/journal.sh
+)
+```
+
+The first job computes the reference and both alternative orders. The second keeps those orders and varies the matching rule. The third reads the original reference memberships and checks the published payments at individual outpoints. It computes the gain on opening and later bets, finishes, profit targets, overlap with Flat Betting at the output level, and within-streak multiplier changes. Figures 5 and 6 are generated from the same matched histories. Compare the outputs in the first two jobs' `results` directories with `results/matching` and `results/matching-variants`, respectively. Compare the third job's summary CSVs under `code` and `code/figures` with `results/individual`. Intermediate outpoint records stay on Satoshi.
+
+The scripts retain two DuckDB threads, a 4 GB DuckDB memory limit and eight OpenMP workers. GNU C++17 and Boost.Multiprecision are required. The stand-alone exhaustive tests are `matching/test.cpp` and `matching-variants/test.cpp`. SHA-256 priorities for the hash variant use the lowercase transaction ID and the two side labels as specified in `matching-variants/priorities.sql`. The two sides of a single match represent different transactions. The implementation never infers an execution order for simultaneous bets.
+
+## Transaction and address benchmarks
+
+This earlier analysis uses one sequence of transaction steps per player and blockchain for all three strategies. The source of the transaction histories is the private candidate build described below. Keep that directory unchanged. If it already exists, start here from a fresh sibling directory named `variable-multiplier` under `validation` and extract the contents of this code directory into it. These paths assume the existing Satoshi environment.
 
 ```bash
 set -euo pipefail
@@ -22,7 +62,7 @@ The scanner allows changes in multiplier between transactions under all three ru
 
 For the two ordering checks, `alter.py` verifies every dependency and the choice among eligible transactions. `player-wide/verify.sql` tests every potential join between adjacent steps, including steps outside a streak. `address.sql` compares Flat Betting with the earlier results for address histories where the multiplier never changed. `check.sql` counts steps whose multiplier differs from the opening multiplier and checks the exact stake bands. `reconcile.sql` checks the timing and required capital for each first passage independently. `replay.sql` independently recomputes counts, amounts, profitable endings and the opening-stake target from the ledger for all 24 rows. `ambiguity.sql` compares two counts of player-blocks with multiple admissible orders on BTC. The main figures use 34 targets per strategy and chain. The sensitivity table reports the one-opening-stake target with sufficient capital.
 
-The aggregate overlay in `overlay.tar.gz` contains 37 CSV and PDF files and their checksum list. Its results replace the corresponding files in this release. The other tables, including the input eligibility categories, are unchanged upstream audits. The category for mixed or unknown outcomes can enter Flat Betting when stakes, multipliers and payments meet its requirements. The published `results/historical` directory identifies earlier diagnostics that concern different populations. Use the two PDFs produced in `strategy/figures` for Figures 5 and 6. Run the public `verify.sql` from the directory above `code` against the complete aggregate release.
+The aggregate overlay in `overlay.tar.gz` contains 37 CSV and PDF files and their checksum list. Its results replace the corresponding files in this release. The other tables, including the input eligibility categories, are unchanged upstream audits. The category for mixed or unknown outcomes can enter Flat Betting when stakes, multipliers and payments meet its requirements. The published `results/historical` directory identifies earlier diagnostics that concern different populations. The earlier benchmark plots are superseded by the individual matching plots. Run the public `verify.sql` from the directory above `code` against the complete aggregate release.
 
 ## Rebuilding the private candidate inputs
 

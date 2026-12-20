@@ -1,6 +1,6 @@
 # Journal results
 
-The [current analysis](reference-order/) uses 10,729,243 bets. All bets in a step have the same multiplier, which may change between steps. Its [results and checks](reference-order/results/) cover both treatments of ten off-schedule receipts, the reference order across all of a player's addresses, two other admissible orders and a separate analysis by betting address. See the [reconstruction table](../payment-classification/table2.csv) for the corresponding payment counts.
+The [current analysis](reference-order/) matches individual bets across consecutive transactions by the same player. Its [results and checks](reference-order/results/) cover 10,729,243 bets, both treatments of ten off-schedule receipts, four matching rules under three admissible transaction orders and earlier transaction and address benchmarks. See the [reconstruction table](../payment-classification/table2.csv) for the corresponding payment counts.
 
 ## Earlier combined history
 

@@ -1,6 +1,10 @@
-# Betting strategies and sensitivity analyses
+# Earlier transaction and address benchmarks
 
-For the current analysis, follow the [reproduction instructions](../REPRODUCE.md) through the [player-wide run](../player-wide/run.sh). We order each player's betting transactions on each chain by block height. Within a block we respect direct and indirect spending paths and repeatedly choose the eligible transaction listed first. A rejected bet is skipped. An uncertain acceptance interrupts the relevant history.
+The [main report](../README.md) describes the individual betting sequences derived with the [matching code](../matching/). See the [alternative rules](../matching-variants/) and [journal calculations](../journal-matching/) for the new comparisons and tables.
+
+The following procedure documents the earlier benchmark in commit `2014a4c`.
+
+For that benchmark, follow the [reproduction instructions](../REPRODUCE.md) through the [player-wide run](../player-wide/run.sh). We order each player's betting transactions on each chain by block height. Within a block we respect direct and indirect spending paths and repeatedly choose the eligible transaction listed first. A rejected bet is skipped. An uncertain acceptance interrupts the relevant history.
 
 Each accepted output is a bet. All bets in a single transaction form one step. All bets within a step must have the same stake and multiplier. The multiplier can change between steps. Martingale and D'Alembert also require a common known outcome within the step. Flat Betting ignores the outcome. A step that fails a condition interrupts the affected strategy.
 
@@ -18,7 +22,7 @@ In the two ordering checks we change only which eligible transaction comes next.
 
 ## Earlier runs with a constant multiplier
 
-The following commands document the earlier candidate and selection stages. Use the corresponding sources at commit `42af6af` for that comparison. The old `strategy/raised.sh` used address-specific Flat Betting, and `src/package.sh` bundled the previous release. Run the current player-wide analysis after preparing the input histories. The historical diagnostics in `results/historical/` do not enter the current sensitivity table.
+The following commands document the earlier candidate and selection stages. Use the corresponding sources at commit `42af6af` for that comparison. The old `strategy/raised.sh` used address-specific Flat Betting, and `src/package.sh` bundled the previous release. Run the player-wide benchmark after preparing the input histories. The historical diagnostics in `results/historical/` do not enter the benchmark sensitivity table.
 
 Run from this directory on Satoshi after the corrected ledgers are available. The following commands assume a fresh output directory with source files, the existing previous and baseline links, and the same ledger and Python environment layout. Each stage acquires the shared lock. Builds use the journal-either scanner and independent audit directly. DuckDB runs two threads with a 4 GB limit. OpenMP uses eight workers for independent histories.
 
@@ -46,7 +50,7 @@ The sequence file joins the ledger by actor, h and pos for barrier events. Sort 
 
 Use kept.parquet and the summary CSVs prefixed by chain for financial results. Stakes and gains are integer satoshis. The capital required to place step i equals its total stake less all gains up to i minus one. The maximum over the prefix is the starting bankroll needed for that prefix. Net gain strictly above zero defines the first profit. Positive targets use the prior 12-decimal grid applied to the entire opening stake. The hits file reports the first qualifying step and the required starting capital through that step. The curves file repeats the same reference count in both endpoints for compatibility with the earlier plotter. Its counts do not represent bounds. The raised flag in kept is a reference-order diagnostic. Only the separate all-order raise check can classify the manuscript's Yes, No and Unresolved groups.
 
-The raw node and member USD products are preliminary floating point fields from Parquet. For exact attribution the profit stage computes fresh 38-digit decimal products of the step amounts by the transaction-day price. Divide priced_net and priced_stake by 10^20 for USD. The payments stage verifies these amounts by summing the outpoints independently. It also checks the step count, amount staked, net gain, first positive step, raise and capital. For each strategy the current [check](../player-wide/check.sql) independently verifies the progression inequalities and counts the steps whose multiplier differs from the opening multiplier. Diagnostic logs preserve earlier failed checks. See the final QA and bands CSVs for the corrected results.
+The raw node and member USD products are preliminary floating point fields from Parquet. For exact attribution the profit stage computes fresh 38-digit decimal products of the step amounts by the transaction-day price. Divide priced_net and priced_stake by 10^20 for USD. The payments stage verifies these amounts by summing the outpoints independently. It also checks the step count, amount staked, net gain, first positive step, raise and capital. For each strategy the benchmark [check](../player-wide/check.sql) independently verifies the progression inequalities and counts the steps whose multiplier differs from the opening multiplier. Diagnostic logs preserve earlier failed checks. See the final QA and bands CSVs for the corrected results.
 
 ## Earlier variant checks and audit history
 
