@@ -60,4 +60,4 @@ The first BTC outpoint check used the minimum outcome across simultaneous bets i
 
 ## Figure inputs
 
-Figures 5 and 6 use the baseline journal-either plotters with reference-order inputs. Figure 5 reads per-value counts without player IDs. Figure 6 uses the first qualifying step's required capital for each target. For each of the 204 chain, strategy and target combinations we compare the plot’s endpoint and the four labelled budgets against direct hit counts. Keep individual histories and sensitive artefacts on Satoshi.
+The earlier benchmark figures use the baseline journal-either plotters with reference-order inputs. The distribution plot reads per-value counts without player IDs. The target plot uses the first qualifying step's required capital for each target. For each of the 204 chain, strategy and target combinations we compare the plot’s endpoint and the four labelled budgets against direct hit counts. Keep individual histories and sensitive artefacts on Satoshi.

@@ -1,8 +1,8 @@
 # Sources of stakes and destinations of payouts
 
-[Figure 1](data-pipeline.pdf) distinguishes the two uses of transaction data. The main analysis groups addresses by common inputs to reconstruct a player's sequence of bets. For [Figure 4](wager-flows.pdf), we also used public address labels to identify services that supplied funds or received payouts. The [editable diagram](data-pipeline.drawio) and [bibliography](sources.bib) accompany these figures.
+The [supplementary pipeline diagram](data-pipeline.pdf) distinguishes the two uses of transaction data. The main analysis groups addresses by common inputs to reconstruct a player's sequence of bets. For [Figure 1](wager-flows.pdf), we also used public address labels to identify services that supplied funds or received payouts. The [editable diagram](data-pipeline.drawio) and [bibliography](sources.bib) accompany these figures.
 
-## Transactions covered by Figure 4
+## Transactions covered by Figure 1
 
 We traced 7,083,086 transactions containing 10,729,243 bets through BTC block 478,558 and BCH block 980,113. The [controls](controls.csv) give the input counts and satoshi totals.
 

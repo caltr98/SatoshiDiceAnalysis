@@ -38,7 +38,7 @@ cp -R "$src/journal-matching" journal-matching/code
 )
 ```
 
-The first job computes the reference and both alternative orders. The second keeps those orders and varies the matching rule. The third reads the original reference memberships and checks the published payments at individual outpoints. It computes the gain on opening and later bets, finishes, profit targets, overlap with Flat Betting at the output level, and within-streak multiplier changes. Figures 5 and 6 are generated from the same matched histories. Compare the outputs in the first two jobs' `results` directories with `results/matching` and `results/matching-variants`, respectively. Compare the third job's summary CSVs under `code` and `code/figures` with `results/individual`. Intermediate outpoint records stay on Satoshi.
+The first job computes the reference and both alternative orders. The second keeps those orders and varies the matching rule. The third reads the original reference memberships and checks the published payments at individual outpoints. It computes the gain on opening and later bets, finishes, profit targets, overlap with Flat Betting at the output level, and within-streak multiplier changes. Figure 3 and the supplementary distribution plots use the same matched histories. Compare the outputs in the first two jobs' `results` directories with `results/matching` and `results/matching-variants`, respectively. Compare the third job's summary CSVs under `code` and `code/figures` with `results/individual`. Intermediate outpoint records stay on Satoshi.
 
 The scripts retain two DuckDB threads, a 4 GB DuckDB memory limit and eight OpenMP workers. GNU C++17 and Boost.Multiprecision are required. The stand-alone exhaustive tests are `matching/test.cpp` and `matching-variants/test.cpp`. SHA-256 priorities for the hash variant use the lowercase transaction ID and the two side labels as specified in `matching-variants/priorities.sql`. The two sides of a single match represent different transactions. The implementation never infers an execution order for simultaneous bets.
 
@@ -97,7 +97,7 @@ bash strategy/raised.sh
 
 The final command reproduces the earlier `raised-streaks` review, which used separate address histories for Flat Betting. The current player-wide run relies on the candidate files before this selection step. The earlier review is unnecessary when those inputs already exist.
 
-Run the commands in behaviour/README.md and behaviour/population/README.md to compute both scenarios, followed by bash src/execute.sh multi from the run root. Follow flows/README.md for the payment checks, first spends, allocation bounds and Figure 4. The earlier src/package.sh covers the historical review only. The alternative uses identical main detector inputs and identical known flow inputs. The variant checks test this explicitly. Do not run unused diagnostic src/secondary.sql or strategy/variants.sql in place of unresolved and variant_members.
+Run the commands in behaviour/README.md and behaviour/population/README.md to compute both scenarios, followed by bash src/execute.sh multi from the run root. Follow flows/README.md for the payment checks, first spends, allocation bounds and Figure 1. The earlier src/package.sh covers the historical review only. The alternative uses identical main detector inputs and identical known flow inputs. The variant checks test this explicitly. Do not run unused diagnostic src/secondary.sql or strategy/variants.sql in place of unresolved and variant_members.
 
 ## Implementation and checks
 

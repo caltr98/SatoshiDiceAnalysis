@@ -1,6 +1,6 @@
-# Figure 4 and net allocation bounds
+# Figure 1 and net allocation bounds
 
-The aggregate results accompany Figure 4. Transaction extracts stay private.
+The aggregate results accompany Figure 1. Transaction extracts stay private.
 
 ## Scope and evidence
 
@@ -32,4 +32,4 @@ The revised BCH calculation took 62.40 s including lock waits, peak process RSS 
 
 ## Ledger verification
 
-The outpoint bridge in revised/BCH_ledger_bridge.csv compares the previous and as-wins ledgers. All 4,504,944 keys reconciled. The 4,477,242 rows outside the correction groups kept the same execution, outcome, stake, prize and net fields. The 13,144 unsupported losses were removed. The 14,507 newly recovered regular wins and 40 documented wins with recovered payments added 476.27622891 BCH in ordinary prizes. Of the 41 documented wins, one still has no verified payment. The 26 additional transfers totaled 1.38625 BCH and remain outside the ordinary-prize total. The ten off-schedule cases contributed 0.020595 BCH to net transfers in the as-wins ledger and nothing to either Figure 4 denominator in either ledger.
+The outpoint bridge in revised/BCH_ledger_bridge.csv compares the previous and as-wins ledgers. All 4,504,944 keys reconciled. The 4,477,242 rows outside the correction groups kept the same execution, outcome, stake, prize and net fields. The 13,144 unsupported losses were removed. The 14,507 newly recovered regular wins and 40 documented wins with recovered payments added 476.27622891 BCH in ordinary prizes. Of the 41 documented wins, one still has no verified payment. The 26 additional transfers totaled 1.38625 BCH and remain outside the ordinary-prize total. The ten off-schedule cases contributed 0.020595 BCH to net transfers in the as-wins ledger and nothing to either Figure 1 denominator in either ledger.

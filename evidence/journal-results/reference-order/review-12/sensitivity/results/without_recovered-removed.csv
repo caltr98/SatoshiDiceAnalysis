@@ -1,0 +1,2 @@
+variant,tip,delay_blocks,removed_outputs,affected_players,affected_transactions,first_block,last_block,retained_siblings,tx_with_eligible_siblings,removed_inputs
+without_recovered,980113,124313,14507,315,4325,488778,695275,9,8,14507

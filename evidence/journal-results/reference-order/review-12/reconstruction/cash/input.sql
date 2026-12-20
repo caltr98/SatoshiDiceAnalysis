@@ -1,0 +1,10 @@
+create view l as from 'audit/history/bch/linked-outpoints.parquet';
+create view p as from 'audit/history/chain/bch-payment-proof.parquet';
+create view c as from 'audit/history/chain/bch-output-claims.parquet';
+create view b as from 'input/bch-bet-actor-assignments.parquet';
+create view lc as from 'input/bch-legacy-wager-candidates.parquet';
+create view sp as from 'input/verified-separate-payouts.parquet';
+create view w as from 'evidence/satoshidice/bch-fairness-wagers/bch-fairness-wager-events.parquet';
+create view r0 as from 'R0/output/BCH-events.parquet';
+create view po as from 'audit/history/chain/bch-physical-inputs.parquet';
+create view bet_input as select bet_txid, bet_vout, raw_node from 'input/bch_inputs/*.parquet' where input_index=0;

@@ -2,6 +2,10 @@
 
 The observation window ends at BTC block 478,558 and BCH block 980,113. The estimates describe the bets we could identify. The data do not establish the order of the player's decisions within a block or whether the player already knew an outcome when betting again.
 
+## Checks on the journal results
+
+The companion [sensitivity analyses](https://github.com/caltr98/SatoshiDiceAnalysis/tree/main/evidence/journal-results/reference-order/review-12) separate returns before and from the first raise, assess losses on BCH, compare matching with permuted outcomes and check the effects of timing, player concentration and overlapping histories. The whole-streak results below use the original reference order. From the first raise onward the return ordering reverses on both chains. On BTC, Martingale and D'Alembert returns are −3.85% and −1.39%. On BCH they are −1.39% and −1.05%. At a bankroll and profit target of one opening stake, all Martingale successes and all but 18 BTC and seven BCH D'Alembert successes preceded that raise.
+
 ## Two treatments of the ten deposits
 
 The ten deposits totalled 0.0075 BCH. The players received 0.028095 BCH, or 0.020595 BCH above the amount sent. Each transfer exceeded its deposit but differed from the scheduled prize. The paper counts these as wins. The second computation leaves execution unresolved. Neither computation assigns an accepted stake or an ordinary prize to these ten deposits.
@@ -26,7 +30,7 @@ Across 4,504,944 BCH outpoints, 4,477,242 were outside the correction groups and
 
 For the 26 games paid twice, the prize is the first payment at settlement. The second transfers total 1.38625 BCH and remain separate. The bridge in flows/revised/BCH_ledger_bridge.csv distinguishes ordinary net (delta_gain), net settlement (delta_settlement) and traced transfers including the later payments (delta_observed), all in satoshis. Supplementary population cash fields reflect settlement accounting. Do not use them as a total of all traced receipts.
 
-The observed BCH win rate exceeds the expected rate by 0.107 percentage points (95% interval 0.037 to 0.178). When a record is missing, a payment can establish a win. Absence of a payment alone cannot establish a loss. This asymmetry can raise the measured win rate.
+The observed BCH win rate exceeds the expected rate by 0.107 percentage points (95% interval 0.037 to 0.178). When a record is missing, a payment can establish a win. For multi-output deposits there is no corresponding way to recover a loss. This asymmetry can raise the measured win rate. For single-output deposits we check the spender, settlement coverage, wallet return and evidence of separate transfers. The full audit distinguishes inferred losses from those supported by operator records.
 
 ## Main analysis of individual betting sequences
 
@@ -66,7 +70,7 @@ The payments tables separate the result on the opening bet from the sum over lat
 
 ## Bankroll and profit targets
 
-Each bankroll funds one individual matched streak. Funding every simultaneous bet in a wallet would be a different calculation. We start at the opening bet, even when a profit precedes the first raise. The first two numeric columns count streaks that ever went ahead and the subset ending at that first profit. The last three count streaks reaching a profit equal to the opening stake with the indicated starting bankroll. Divide each count by the corresponding total in the preceding table to reproduce the shares of all retained streaks. Figure 6 uses the first crossing of each of the 34 targets, with immediately reusable payments.
+Each bankroll funds the accepted stakes of one individual matched streak with immediate reuse of payments. It excludes transaction fees, temporary advances for excess stakes and other simultaneous commitments. We start at the opening bet, even when a profit precedes the first raise. The first two numeric columns count streaks that ever went ahead and the subset ending at that first profit. The last three count streaks reaching a profit equal to the opening stake with the indicated starting bankroll. Divide each count by the corresponding total in the preceding table to reproduce the shares of all retained streaks. Figure 3 uses the first crossing of each of the 34 targets, with immediately reusable payments.
 
 | Chain | Strategy | Ever ahead | Ended at first profit | Target with 1× | Target with 10× | Target with sufficient funds |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -138,7 +142,7 @@ The earlier analysis at commit `2014a4c` treated a transaction as one step, requ
 
 For the next transaction we take the stake with the lowest betting output index. Where the numeric BCH game ID could be checked, the selected stakes agreed in all 47,715 complete transactions and all 4,527 eligible next-stake comparisons. Five transactions had a different first output but the same stake. The adjusted loss versus win difference changed from 11.79 to 11.78 percentage points on BTC and from 13.84 to 13.72 on BCH relative to the prior single-bet analysis. The BCH comparison also incorporates the ledger changes.
 
-Figure 4 uses proportional allocation on both sides. The ranges below allow feasible allocations within each transaction, with variable fee attribution on the destination side. They measure dependence on the allocation method and have no sampling interpretation.
+Figure 1 uses proportional allocation on both sides. The ranges below allow feasible allocations within each transaction, with variable fee attribution on the destination side. They measure dependence on the allocation method and have no sampling interpretation.
 
 | Chain | Prior payouts as a share of stakes | Feasible range | Spent prizes returning to SatoshiDice after fees | Feasible range |
 |---|---:|---:|---:|---:|
@@ -152,5 +156,5 @@ Figure 4 uses proportional allocation on both sides. The ranges below allow feas
 * `matching-variants/` includes the original matcher and all three alternatives. Use `comparison.csv` for the 72 summary rows, `targets.csv` for all 2,448 target rows, `membership.csv` for changes in links, bets and complete ordered streaks and `ambiguity.csv` for exposure to ties. A streak with a link in a tied pair need not change when the tie is broken differently.
 * `strategy/` holds the earlier transaction and address benchmarks. The ordering audit includes interruptions. The BTC ambiguity table counts executed bets, grouped by player and block. The `historical/` directory contains still earlier diagnostics, including a partial address analysis restricted to simultaneous bets at different addresses.
 * `qa/` holds ledger checks, multi-output tables and earlier transaction-level strategy diagnostics. `behaviour/` contains the next-stake comparison and population estimates. The BCH-unresolved files describe the second treatment of ten deposits.
-* `flows/revised/` contains the denominator checks, allocation bounds and Figure 4 values. One coin equals 100,000,000 satoshis.
+* `flows/revised/` contains the denominator checks, allocation bounds and Figure 1 values. One coin equals 100,000,000 satoshis.
 * Run `sha256sum -c results.sha256` from the extracted directory to verify the report and aggregate tables. The release excludes individual betting histories.

@@ -1,0 +1,7 @@
+prediction,bundled,disposition,ledger_win,separate_status,money_status,zero_return,outputs,bad_spend
+ambiguous_return,true,accepted,false,none,no_player_payment,false,19245,0
+loss,false,accepted,false,none,no_player_payment,true,865782,0
+loss,false,accepted,false,none,possible_unassigned_reimbursement,true,1,0
+loss,true,accepted,false,none,no_player_payment,true,199368,0
+possible_separate,false,accepted,false,none,no_player_payment,true,184,0
+possible_separate,true,accepted,false,none,no_player_payment,true,90,0

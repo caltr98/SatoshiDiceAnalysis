@@ -20,7 +20,7 @@ This folder holds the evidence behind the dated changes to SatoshiDice in Table 
 
 Dates in the first column of `chronology.csv` refer to a post, a capture, a game or a transaction, and these clocks can disagree. Times are UTC for blocks and games. Forum times are those shown to a reader who is not logged in.
 
-The `source` column of the rule tables gives paths relative to `register/`. A few sources are not included here: the payment-reconstruction code (`../payouts/*.hpp`, `*.cpp`), the block table `btc-blocks.parquet` and the wager ledgers. Entries that rest on the ledgers say so. The ledgers are not publicly available.
+The `source` column of the rule tables gives paths relative to `register/`. The [payment reconstruction sources](../journal-results/reference-order/review-12/reconstruction/) include the payout and rule register code. The underlying block table `btc-blocks.parquet` and wager ledgers remain private. Entries that rest on the ledgers say so. The ledgers are not publicly available.
 
 ## Ownership and sources for the paper
 

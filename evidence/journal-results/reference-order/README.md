@@ -14,7 +14,7 @@ We retain 1,182,861 Flat Betting streaks, 183,908 Martingale streaks and 245,116
 | What remains after excluding bets shared with Flat Betting? | [BTC](results/individual/BTC-flat-overlap.csv), [BCH](results/individual/BCH-flat-overlap.csv) | [Bet-level exclusion](code/journal-matching/flat_overlap.sql) |
 | How do ordering and matching affect the findings? | [Comparisons](results/matching-variants/comparison.csv), [membership](results/matching-variants/membership.csv), [targets](results/matching-variants/targets.csv) | [Matching variants](code/matching-variants/) |
 | What did the earlier transaction and address benchmarks show? | [BTC](results/strategy/BTC-sensitivity.csv), [BCH](results/strategy/BCH-sensitivity.csv), [earlier checks](results/qa/) | [Benchmark](code/player-wide/) |
-| Where did stakes and payouts go? | [Figure 4](../../wager-flows/), [bounds](results/flows/revised/bounds.csv) | [Allocation queries and checks](code/flows/) |
+| Where did stakes and payouts go? | [Figure 1](../../wager-flows/), [bounds](results/flows/revised/bounds.csv) | [Allocation queries and checks](code/flows/) |
 
 The [other figures](figures/) cover win rates, strategy comparisons and bankroll requirements. The [historical diagnostics](results/historical/) describe earlier calculations.
 
@@ -33,6 +33,10 @@ python code/flows/test_bounds.py
 ```
 
 The [public verification query](verify.sql) compares the reconstruction, population, strategy, raise, sensitivity and flow totals across the published CSV files. The [full procedure](code/REPRODUCE.md) also uses the private ledgers, transaction extracts, earlier order graph and address clusters. Those files contain individual histories and are excluded from this release.
+
+## Additional evidence
+
+[Journal robustness checks](review-12/) contains the payment evidence audit, permutation results, player and timing sensitivities, and checks that reproduce the revised findings from aggregate data. The [public matching example](review-12/example/) compiles the original matcher. The [earlier payment stages](review-12/reconstruction/) document how the private ledger was classified.
 
 ## Source layout
 

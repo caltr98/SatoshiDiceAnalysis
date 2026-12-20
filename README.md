@@ -8,7 +8,9 @@ Run all commands from the repository root unless noted otherwise.
 
 The [revised journal analysis](evidence/journal-results/reference-order/) covers 6,356,403 BTC and 4,372,840 BCH bets. It includes the [analysis code](evidence/journal-results/reference-order/code/), [aggregate results](evidence/journal-results/reference-order/results/) and an alternative treatment of ten BCH deposits. We match individual bets across consecutive transactions of each player. The main analysis counts 1,611,885 streaks across three overlapping strategies. Martingale and D'Alembert require an increase in the stake immediately after at least one loss. We compare four matching rules under three transaction orders and retain earlier transaction and address analyses as benchmarks.
 
-The [service history](evidence/service-history/) documents the sources and historical rules. The [payment reconstruction](evidence/payment-classification/) reproduces Table 3 from aggregate counts. [Funding and payout destinations](evidence/wager-flows/) gives the sources for Figures 1 and 4, the proportional allocations and their feasible ranges.
+The [journal robustness checks](evidence/journal-results/reference-order/review-12/) include outcome permutations, validation of BCH settlements, two payment rematches, the timing of gains relative to the first raise, concentration and overlap. The [synthetic example](evidence/journal-results/reference-order/review-12/example/) runs without the private histories.
+
+The [service history](evidence/service-history/) documents the sources and historical rules. The [payment reconstruction](evidence/payment-classification/) reproduces Table 3 from aggregate counts. [Funding and payout destinations](evidence/wager-flows/) gives the sources for Figure 1, the proportional allocations and their feasible ranges.
 
 The SQLite notebook workflow below describes the earlier analysis.
 

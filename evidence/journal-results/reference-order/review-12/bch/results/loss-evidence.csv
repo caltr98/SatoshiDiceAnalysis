@@ -1,0 +1,7 @@
+shared_spend,zero_wallet_return,zero_remaining,reserved_multi,group_balances,money_status,outputs,known_stakes
+false,true,true,false,true,no_player_payment,865966,865966
+false,true,true,false,true,possible_unassigned_reimbursement,1,0
+true,false,false,false,true,no_player_payment,19244,19244
+true,false,true,true,false,no_player_payment,1,1
+true,true,true,false,false,no_player_payment,2674,2674
+true,true,true,false,true,no_player_payment,196784,196784

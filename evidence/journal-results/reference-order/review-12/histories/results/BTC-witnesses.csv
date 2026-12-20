@@ -1,0 +1,9 @@
+rule,earlier,direct,payout_spent,missing_height,covered,raises,streaks
+2,false,false,false,false,true,180851,137479
+2,false,true,true,false,true,9769,6453
+2,true,false,false,false,true,54497,32161
+2,true,true,true,false,true,3386,3047
+3,false,false,false,false,true,180797,168105
+3,false,true,true,false,true,8665,7809
+3,true,false,false,false,true,50649,44179
+3,true,true,true,false,true,3516,3419

@@ -1,0 +1,12 @@
+create macro checked(ok,msg) as if(coalesce(ok,false),true,error(msg));
+create view kept as from '../../journal-matching/code/@C@-kept.parquet';
+create view members as from '../../journal-matching/code/@C@-members.parquet' where gaps=0;
+create view hits as from '../../journal-matching/code/@C@-hits.parquet' where not side;
+create view ticks as from '../../journal-matching/code/figures/@C@-endpoints.csv';
+create view grid as from '../../journal-matching/code/@C@-grid.csv';
+create view events as from '../../bet-matching/ledger/@C@-events.parquet';
+create view ledger as from '../../bet-matching/ledger/@C@.parquet';
+create view bets as from '../../bet-matching/reference/@C@.parquet';
+create view published as from '../../journal-matching/code/@C@-streaks.csv';
+create view ins as from '../../sd-history-rebuild-980113-payment-combined/figure4/@C@_inputs.parquet';
+create view paid as from '../../sd-history-rebuild-980113-payment-combined/figure4/@C@_paid.parquet';
