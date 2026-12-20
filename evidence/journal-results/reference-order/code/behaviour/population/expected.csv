@@ -1,0 +1,3 @@
+chain_id,first_day,last_day,wagers,actors,stakes,median_usd,outcomes,wins,observed_pct,expected_pct,gap_pp,gap_lo,gap_hi,financial_n,turnover,usd_stake,net_usd,return_native,return_usd,return_lo,return_hi,odds_native,odds_usd,rule_native,rule_usd,observed_rule_usd,bettors,median_bets,top_pct
+BTC,2012-04-21,2016-06-04,6356403,330375,6356403,1.36,6356403,2597349,40.86,40.83,0.036,-0.003,0.075,6356403,4396771.55,188196729,-3659479,-1.94,-1.94,-3.23,-0.66,-2.18,-2.22,-1.92,-1.91,-1.96,330375,1,94.14
+BCH,2017-09-07,2026-12-03,4371467,860811,4371459,0.58,4366304,1061852,24.32,24.35,-0.035,-0.079,0.009,4366252,257522.14,118564033,-2585782,-1.83,-2.18,-3.25,-1.11,-1.66,-1.69,-1.66,-1.69,-2.28,860808,1,60.49

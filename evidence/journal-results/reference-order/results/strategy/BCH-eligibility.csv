@@ -1,0 +1,11 @@
+player,reason,steps,bets,missing,simultaneous
+false,eligible,1810810,3917610,5167,28335
+false,missing_stake_or_odds,18,18,18,9
+false,mixed_stakes,3776,438506,0,1080
+false,unresolved_execution,11992,16706,0,4204
+true,eligible,1756267,2064267,3,0
+true,missing_stake_or_odds,11,17,12,3
+true,mixed_multipliers,4478,191325,0,4478
+true,mixed_or_unknown_outcome,25972,1599441,5164,0
+true,mixed_stakes,5278,496180,0,2712
+true,unresolved_execution,8078,21610,6,2188

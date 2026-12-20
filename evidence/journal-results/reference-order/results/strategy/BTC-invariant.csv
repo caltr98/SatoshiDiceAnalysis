@@ -1,0 +1,4 @@
+rule,invariant,old_retained,changes_cost,inconclusive,former_uncertain_start,former_uncertain_ending,old_must_profit,reference_profit_on_retained,reference_stop_on_retained
+1,282815,245642,37069,104,36799,2566,148038,148436,8268
+2,129986,129309,647,30,14060,307,107576,107576,8458
+3,133447,133131,315,1,11131,282,112841,112841,9635

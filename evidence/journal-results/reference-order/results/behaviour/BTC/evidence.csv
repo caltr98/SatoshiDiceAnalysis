@@ -1,0 +1,11 @@
+y,payment,settlement,spends_payment,pairs,raises,adjusted_pairs,next_multiple
+0,positive,earlier_block,false,376863,183586,376863,9856
+0,positive,earlier_block,true,41254,16265,41254,1096
+0,positive,later_block,false,555247,120457,555247,7979
+0,positive,same_block,false,1394664,519225,1394664,16465
+0,positive,same_block,true,37321,23079,37321,621
+1,positive,earlier_block,false,377053,114677,377053,6923
+1,positive,earlier_block,true,192892,68057,192892,3625
+1,positive,later_block,false,217726,40668,217726,3076
+1,positive,same_block,false,1268611,311123,1268611,11680
+1,positive,same_block,true,108488,22806,108488,2152

@@ -1,40 +1,40 @@
 chain,side,category,sats
 BTC,funding,Earlier SatoshiDice payouts,214408060482014.66
-BTC,funding,Coinbase reward,71252325522.3277
+BTC,funding,Coinbase reward,71252325522.32771
 BTC,funding,Exchange,231932636992.0697
-BTC,funding,Exchange + Miner / mining pool,41827450503.56334
+BTC,funding,Exchange + Miner / mining pool,41827450503.56333
 BTC,funding,Gambling,1857882960099.955
 BTC,funding,Market,1059509929539.8531
-BTC,funding,Miner / mining pool,351025213014.22156
-BTC,funding,Miner / mining pool + Service,1013240595585.3003
+BTC,funding,Miner / mining pool,351025213014.2217
+BTC,funding,Miner / mining pool + Service,1013240595585.3004
 BTC,funding,Mixing service,1000000.0
 BTC,funding,Service,747357848002.4635
 BTC,funding,Service + Wallet service,3975344772.290304
 BTC,funding,Unidentified or unresolved,219891089487798.28
-BCH,funding,Earlier SatoshiDice payouts,9351861195587.654
+BCH,funding,Earlier SatoshiDice payouts,9369087372146.154
 BCH,funding,Coinbase reward,3700000.0
-BCH,funding,Exchange,312317468.85542023
-BCH,funding,Exchange + Miner / mining pool,37908136614.819595
-BCH,funding,Gambling,54465199737.45203
-BCH,funding,Miner / mining pool,1359347659.5891902
-BCH,funding,Service,616666.5518771249
-BCH,funding,Unidentified or unresolved,16318233741259.078
-BTC,destinations,Exchange,74333930331
-BTC,destinations,Exchange + Miner / mining pool,16001583566
-BTC,destinations,Gambling,303620260245
-BTC,destinations,Market,72796657424
-BTC,destinations,Miner / mining pool,4635771254
-BTC,destinations,Miner / mining pool + Service,1300066600
-BTC,destinations,Organization,85320715
-BTC,destinations,Same cluster,143238465190932
-BTC,destinations,SatoshiDice,99394330789467
-BTC,destinations,Service,380151215279
-BTC,destinations,Service + Wallet service,538896608
-BTC,destinations,Unidentified payout recipient,19283186271497
-BCH,destinations,Exchange,357696321
-BCH,destinations,Exchange + Miner / mining pool,14188581533
-BCH,destinations,Miner / mining pool,300000
-BCH,destinations,Same cluster,1236626662330
-BCH,destinations,SatoshiDice,5478821386007
-BCH,destinations,Service,1482800
-BCH,destinations,Unidentified payout recipient,7993982789434
+BCH,funding,Exchange,312317468.8554202
+BCH,funding,Exchange + Miner / mining pool,37908136614.81959
+BCH,funding,Gambling,46477273998.005356
+BCH,funding,Miner / mining pool,1359347659.58919
+BCH,funding,Service,616666.5518771248
+BCH,funding,Unidentified or unresolved,16326727856072.025
+BTC,destinations,Exchange,450269440267.8646
+BTC,destinations,Exchange + Miner / mining pool,60149565064.26829
+BTC,destinations,Gambling,472615073516.53937
+BTC,destinations,Market,394782482293.51874
+BTC,destinations,Miner / mining pool,5054003164.054434
+BTC,destinations,Miner / mining pool + Service,15546920813.09762
+BTC,destinations,Organization,227112745.30634815
+BTC,destinations,Same cluster,177825873952596.12
+BTC,destinations,SatoshiDice,215895860743224.34
+BTC,destinations,Service,907493924858.5093
+BTC,destinations,Service + Wallet service,8676853729.639057
+BTC,destinations,Unidentified payout recipient,34858454906926.543
+BCH,destinations,Exchange,6163497110.44976
+BCH,destinations,Exchange + Miner / mining pool,77961371336.50813
+BCH,destinations,Miner / mining pool,3408410163.108656
+BCH,destinations,Same cluster,3216912969360.142
+BCH,destinations,SatoshiDice,9407096936073.635
+BCH,destinations,Service,1801554.9140738456
+BCH,destinations,Unidentified payout recipient,12613477626459.416

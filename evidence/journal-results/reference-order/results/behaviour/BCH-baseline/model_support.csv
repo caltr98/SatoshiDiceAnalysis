@@ -1,0 +1,2 @@
+sample,endpoint,n,identities,strata,singleton,constant_outcome,constant_cell,informative_n,varying_y_identities,varying_cell_identities,df,factor
+BCH-baseline,raise,833435,198489,252314,161407,203225,168475,672028,50186,87348,581114,1.4342077439431647

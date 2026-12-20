@@ -1,0 +1,9 @@
+rule,simultaneous,possible,duplicate,streaks,bets,missing
+2,false,false,false,26418,112700,0
+2,false,false,true,136204,430403,0
+2,false,true,false,11,41,0
+2,true,true,false,3656,22527,0
+3,false,false,false,24733,86245,0
+3,false,false,true,133356,367716,0
+3,false,true,false,11,41,0
+3,true,true,false,2627,11383,0

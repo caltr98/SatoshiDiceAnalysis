@@ -1,0 +1,2 @@
+chain_id,first_day,last_day,wagers,actors,stakes,median_usd,outcomes,wins,observed_pct,expected_pct,gap_pp,gap_lo,gap_hi,financial_n,turnover,usd_stake,net_usd,return_native,return_usd,return_lo,return_hi,odds_native,odds_usd,rule_native,rule_usd,observed_rule_usd,bettors,median_bets,top_pct
+BCH,2017-09-07,2026-12-03,4372840,860182,4372822,0.58,4367677,1076369,24.64,24.54,0.107,0.037,0.178,4367655,257699.54,118703378,-2404036,-1.71,-2.03,-3.1,-0.95,-1.66,-1.69,-1.66,-1.69,-2.13,860179,1.0,60.52

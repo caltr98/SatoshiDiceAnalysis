@@ -20,9 +20,8 @@ COPY (
          countif(executed AND won) AS wins,countif(executed AND NOT won) AS losses,
          countif(executed AND won IS NULL) AS unresolved,
          countif(NOT executed) AS not_established,
-         CASE WHEN chain='BCH' THEN count(*) FILTER (executed AND won AND f>0) END AS refund_wins,
-         CASE WHEN chain='BCH' THEN count(*) FILTER (executed AND NOT won AND f>0) END AS refund_losses,
-         CASE WHEN chain='BCH' THEN count(*) FILTER (executed AND r>0) END AS reimbursements,
+         CASE WHEN chain='BCH' THEN count(*) FILTER (executed AND won AND (f>0 OR r>0)) END AS refund_wins,
+         CASE WHEN chain='BCH' THEN count(*) FILTER (executed AND NOT won AND (f>0 OR r>0)) END AS refund_losses,
          CASE WHEN chain='BCH' THEN count(*) FILTER (executed AND a>0) END AS awards,
          count(b) FILTER (executed) AS known_stake,count(won) FILTER (executed) AS known_outcome,
          count(net) FILTER (executed) AS known_bet_net,count(cash_net) FILTER (executed) AS known_transfer_net

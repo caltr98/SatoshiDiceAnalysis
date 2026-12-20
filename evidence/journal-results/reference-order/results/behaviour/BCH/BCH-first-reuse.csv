@@ -1,0 +1,4 @@
+chain_id,cohort,wager_winners,traced,same_identity,distinct_identity,reused_single,reused_multi
+BCH,repeat,188838,188838,186546,0,185165,1381
+BCH,singleton,8877,8875,,,,
+BCH,unresolved_followup,27,27,,,,

@@ -1,0 +1,4 @@
+chain_id,cohort,wager_winners,traced,same_identity,distinct_identity,reused_single,reused_multi
+BTC,repeat,72036,72036,65003,14,64161,842
+BTC,singleton,20304,20304,0,7901,0,0
+BTC,unresolved_followup,19,19,,,,

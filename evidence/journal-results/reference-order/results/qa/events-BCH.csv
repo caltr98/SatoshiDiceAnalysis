@@ -1,0 +1,13 @@
+status,executed,barrier,multi,n,known_y,played,known_net,known_cash,sequential,missing_actor,missing_price,missing_r,price_diff,actor_diff,amount_diff,missing_rates
+blockchain_loss,true,true,false,1084670,1084670,1084669,1084669,1084669,1084669,0,0,0,0,0,0,0
+blockchain_win,true,true,false,628120,628120,628113,628113,628120,628113,0,0,0,0,0,0,0
+blockchain_win,true,true,true,14517,14517,14507,14507,14517,0,0,0,0,,,,0
+confirmed_separate,true,true,false,1530,1530,1530,1530,1530,1530,0,0,0,0,0,0,0
+old_win_belongs_to_multi,true,true,false,65,0,65,0,0,65,0,0,0,0,0,0,0
+operator_multi,true,true,true,2614389,2614389,2614389,2614388,2614388,0,0,0,0,,,,0
+operator_single,true,true,false,24451,24451,24451,24448,24396,24451,0,0,0,0,0,0,0
+rejected,false,false,false,3177,0,0,0,0,0,0,0,0,,,,0
+unresolved_batch,true,true,false,1,0,1,0,0,1,0,0,0,0,0,0,0
+unresolved_multi,false,true,true,127897,0,0,0,0,0,0,0,0,,,,0
+unresolved_separate,true,true,false,5097,0,5097,0,0,5097,0,0,0,0,0,0,0
+unresolved_single,false,true,false,1030,0,0,0,0,0,0,0,0,,,,0

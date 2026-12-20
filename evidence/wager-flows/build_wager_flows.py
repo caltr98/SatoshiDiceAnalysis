@@ -102,7 +102,7 @@ def center_box(ax, chain, stakes, payouts):
     ax.add_patch(box)
     ax.text(223.5, 95 + offset, CHAINS[chain], ha="center", va="center", fontsize=8.8, fontweight="bold")
     ax.text(223.5, 65 + offset, f"{stakes:,.2f}\n{chain} wagered", ha="center", va="center", fontsize=8.5)
-    ax.text(223.5, 37 + offset, f"{payouts:,.2f}\n{chain} traced", ha="center", va="center", fontsize=8.5)
+    ax.text(223.5, 37 + offset, f"{payouts:,.2f}\n{chain} after fees", ha="center", va="center", fontsize=8.5)
 
 
 def panel(ax, height, chain, stakes, payouts):
@@ -115,18 +115,26 @@ def panel(ax, height, chain, stakes, payouts):
     center_box(ax, chain, sum(v for _, v, _ in stakes) / SATOSHIS, sum(v for _, v, _ in payouts) / SATOSHIS)
 
 
+def print_size(fig):
+    scale = 12 / min(t.get_fontsize() for ax in fig.axes for t in ax.texts)
+    fig.set_size_inches(fig.get_size_inches() * scale)
+    for text in [*fig.texts, *(t for ax in fig.axes for t in ax.texts)]:
+        text.set_fontsize(text.get_fontsize() * scale)
+
+
 def render(figure, flows):
     heights = {chain: max(146, 32 + 14 * (max(map(len, sides)) - 1)) for chain, sides in flows.items()}
     total_height = sum(heights.values()) + 47
     fig = plt.figure(figsize=(454 / 72, total_height / 72))
     for (x, label), subtitle in zip(((4, "Funding sources"), (191, "SatoshiDice"), (297, "Payout destinations")),
-                                    ("Share of wagered value", "", "Share of traced payout value"), strict=True):
+                                    ("Share of known stakes", "", "Share of spent payouts after fees"), strict=True):
         fig.text(x / 454, 1 - 11 / total_height, label, fontsize=11, fontweight="bold", color="#18283c")
         fig.text(x / 454, 1 - 26 / total_height, subtitle, fontsize=9, color="#435a70")
     for chain, (stakes, payouts) in flows.items():
         bottom = 9 if chain == "BCH" else 18 + heights["BCH"]
         ax = fig.add_axes([0, bottom / total_height, 1, heights[chain] / total_height])
         panel(ax, heights[chain], chain, stakes, payouts)
+    print_size(fig)
     fig.savefig(figure, metadata={"CreationDate": None})
     plt.close(fig)
 

@@ -1,0 +1,9 @@
+complete,varied,mixed_odds,transactions,executed_bets
+false,false,false,3933,9108
+false,false,true,303,1462
+false,true,false,927,3763
+false,true,true,1888,7286
+true,false,false,38313,1919782
+true,false,true,4478,191325
+true,true,false,2566,399241
+true,true,true,2712,96939

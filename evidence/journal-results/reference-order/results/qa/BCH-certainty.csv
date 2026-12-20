@@ -1,0 +1,10 @@
+test,raised,streaks,min_steps,max_steps
+1,false,136521,2,220
+1,true,600,2,5
+2,true,5699,2,203
+3,false,5954,2,51
+3,true,2612,2,56
+4,false,39,2,3
+4,true,26,2,59
+5,false,1,70,70
+5,true,4,74,117

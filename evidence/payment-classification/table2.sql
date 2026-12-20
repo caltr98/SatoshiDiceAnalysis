@@ -58,25 +58,44 @@ JOIN (SELECT multi,sum(outputs) outputs,sum(executions) executions,sum(wins) win
 WHERE t.chain='BCH';
 
 
--- Reconcile the original BCH aggregates before applying the two ledger revisions.
-CREATE TEMP VIEW adjustments AS
-SELECT multi, sum(added_bets) AS n, sum(added_losses) AS losses,
-       sum(added_stakes) AS stakes, sum(added_net) AS net, sum(added_cash) AS cash,
-       sum(added_refund_wins) AS refunds
-FROM 'BCH-changes.csv' GROUP BY multi;
+-- Apply the 365 single-output corrections. The historical draw-only losses
+-- in BCH-changes.csv do not supply payment evidence.
+UPDATE result AS t SET refund_wins=t.refund_wins+c.refunds,
+ known_stake=t.known_stake+c.stakes, known_bet_net=t.known_bet_net+c.net,
+ known_transfer_net=t.known_transfer_net+c.cash
+FROM (SELECT sum(added_refund_wins) AS refunds, sum(added_stakes) AS stakes,
+             sum(added_net) AS net, sum(added_cash) AS cash
+      FROM 'BCH-changes.csv' WHERE NOT multi) c
+WHERE t.chain='BCH' AND NOT t.multi;
 
-SELECT CASE WHEN sum(added_wins)=0 AND sum(added_bets)=sum(added_losses)
- AND sum(added_bets)=13144 AND sum(added_bets) FILTER (NOT multi)=0
- AND sum(changed) FILTER (NOT multi)=365 AND sum(added_refund_wins)=74
- THEN true ELSE error('Unexpected BCH changes') END FROM 'BCH-changes.csv';
+-- Recover new wins and known payments separately. The ten off-schedule
+-- transfers identify neither the accepted stake nor the ordinary prize.
+CREATE TEMP VIEW receipts AS
+SELECT sum(games) FILTER (kind='unknown') AS wins,
+       sum(games) FILTER (kind='unknown' AND NOT off_schedule) AS stakes,
+       sum(games) FILTER (NOT off_schedule) AS net,
+       sum(games) AS transfers
+FROM '../journal-results/reference-order/results/qa/attribution.csv';
 
-UPDATE result AS t SET played=t.played+c.n, losses=t.losses+c.losses,
- not_established=t.not_established-c.n, refund_wins=t.refund_wins+c.refunds,
- known_stake=t.known_stake+c.stakes, known_outcome=t.known_outcome+c.losses,
- known_bet_net=t.known_bet_net+c.net, known_transfer_net=t.known_transfer_net+c.cash
-FROM adjustments c WHERE t.chain='BCH' AND c.multi=t.multi;
+UPDATE result AS t SET played=t.played+r.wins, wins=t.wins+r.wins,
+ not_established=t.not_established-r.wins, known_outcome=t.known_outcome+r.wins,
+ known_stake=t.known_stake+r.stakes, known_bet_net=t.known_bet_net+r.net,
+ known_transfer_net=t.known_transfer_net+r.transfers
+FROM receipts r WHERE t.chain='BCH' AND t.multi;
 
-SELECT CASE WHEN bool_and(played+not_established=outputs AND wins+losses=known_outcome
+-- The one later reimbursement was for a loss with no immediate refund.
+UPDATE result SET refund_losses=refund_losses+reimbursements WHERE chain='BCH';
+ALTER TABLE result DROP COLUMN reimbursements;
+
+SELECT CASE WHEN count(*)=2 AND bool_and(t.outputs=q.candidates AND t.played=q.bets
+ AND t.wins=q.wins AND t.losses=q.losses AND t.unresolved=q.uncertain
+ AND t.known_stake=q.stakes AND t.known_bet_net=q.results
+ AND t.known_transfer_net=q.settlements AND q.seed_only=0)
+ THEN true ELSE error('Revised BCH ledger discrepancy') END
+FROM result t JOIN '../journal-results/reference-order/results/qa/ledger.csv' q USING(multi)
+WHERE t.chain='BCH' AND q.filename='ledger/BCH.parquet';
+
+SELECT CASE WHEN sum(played)=10729243 AND bool_and(played+not_established=outputs AND wins+losses=known_outcome
  AND known_outcome+unresolved=played AND known_bet_net<=known_stake AND known_stake<=played
  AND known_transfer_net<=played) THEN true ELSE error('Final totals differ') END FROM result;
 

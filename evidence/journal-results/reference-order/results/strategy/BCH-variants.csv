@@ -1,0 +1,14 @@
+player,reason,other,multi_game,other_multi,nodes,structural,different,changed_side
+false,eligible,eligible,true,false,3,0,0,3
+false,eligible,eligible,true,true,11,0,0,0
+false,missing_stake_or_odds,unresolved_execution,false,,1,0,0,0
+false,missing_stake_or_odds,unresolved_execution,true,false,3,0,0,0
+false,missing_stake_or_odds,unresolved_execution,true,true,6,0,0,0
+false,unresolved_execution,unresolved_execution,false,,4,0,0,0
+false,unresolved_execution,unresolved_execution,true,false,6,0,0,0
+false,unresolved_execution,unresolved_execution,true,true,10,0,0,0
+true,missing_stake_or_odds,unresolved_execution,true,false,1,0,0,0
+true,missing_stake_or_odds,unresolved_execution,true,true,2,0,0,0
+true,unresolved_execution,unresolved_execution,false,,1,0,0,0
+true,unresolved_execution,unresolved_execution,true,false,2,0,0,0
+true,unresolved_execution,unresolved_execution,true,true,3,0,0,0

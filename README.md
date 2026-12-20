@@ -6,9 +6,11 @@ Run all commands from the repository root unless noted otherwise.
 
 ## Journal evidence
 
-[Sources of stakes and destinations of payouts](evidence/wager-flows/) documents the transaction records and address labels used in Figures 1 and 4. Figure 4 covers the same 10,727,870 bets as the [journal results](evidence/journal-results/).
+The [revised journal analysis](evidence/journal-results/reference-order/) covers 6,356,403 BTC and 4,372,840 BCH bets. It includes the [analysis code](evidence/journal-results/reference-order/code/), [aggregate results](evidence/journal-results/reference-order/results/), and the alternative treatment of ten BCH deposits. The study counts 2,444,455 streaks across three overlapping strategies.
 
-[Table 1 and service history](evidence/service-history/) document the sources and historical rules. [Table 2 and payment classification](evidence/payment-classification/) provide the aggregate counts and DuckDB queries. The journal reconstruction differs from the original notebook analysis below.
+The [service history](evidence/service-history/) documents the sources and historical rules. The [payment reconstruction](evidence/payment-classification/) reproduces Table 3 from aggregate counts. [Funding and payout destinations](evidence/wager-flows/) gives the sources for Figures 1 and 4, the proportional allocations and their feasible ranges.
+
+The SQLite notebook workflow below describes the earlier analysis.
 
 ## Prerequisites
 
