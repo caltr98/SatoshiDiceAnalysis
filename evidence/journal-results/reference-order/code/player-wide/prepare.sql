@@ -17,19 +17,35 @@ select checked(countif(position<>seq-lo+1 or length<>g.n or (position=1 and toke
 from members m join groups_seen g using(rule,whole_key,actor,game);
 copy (select m.* exclude(n,d),g.gaps from members m join groups_seen g using(rule,whole_key,actor,game))
  to '@C@-candidates.parquet' (compression zstd);
-create temp table martin as
+create temp table progression2 as
 select m.whole_key,m.position,m.token,m.h,m.pos,m.b,m.y,m.n,m.d
 from members m join groups_seen g using(rule,whole_key,actor,game)
 where m.rule=2 and g.gaps=0;
-select checked(count(*)=count(distinct token) and countif(y not in (0,1) or n<=d or b<=0)=0,'M membership and rates') from martin;
-copy (select whole_key,position,h,b,y,n,d from martin order by whole_key,position)
-to '@C@.steps' (delimiter ' ',header false);
+select checked(count(*)=count(distinct token) and countif(y not in (0,1) or n<=d or b<=0)=0,'rule 2 membership and rates') from progression2;
+copy (select whole_key,position,h,b,y,n,d from progression2 order by whole_key,position)
+to '@C@-2.steps' (delimiter ' ',header false);
 -- Join source and destination by physical position, including paths via non-betting transactions.
-create temp table outgoing as
+create temp table outgoing2 as
 select a.whole_key,a.position,p.h,p.dst from '../candidate/previous/order/@C@-pairs.parquet' p
-join martin a on a.h=p.h and a.pos=p.src;
-create temp table dependencies as
+join progression2 a on a.h=p.h and a.pos=p.src;
+create temp table dependencies2 as
 select a.whole_key,a.position as i,b.position as j
-from outgoing a join martin b on a.whole_key=b.whole_key and a.h=b.h and a.dst=b.pos;
-select checked(countif(i>=j)=0,'precedence failure') from dependencies;
-copy (from dependencies order by all) to '@C@.edges' (delimiter ' ',header false);
+from outgoing2 a join progression2 b on a.whole_key=b.whole_key and a.h=b.h and a.dst=b.pos;
+select checked(countif(i>=j)=0,'precedence failure') from dependencies2;
+copy (from dependencies2 order by all) to '@C@-2.edges' (delimiter ' ',header false);
+create temp table progression3 as
+select m.whole_key,m.position,m.token,m.h,m.pos,m.b,m.y,m.n,m.d
+from members m join groups_seen g using(rule,whole_key,actor,game)
+where m.rule=3 and g.gaps=0;
+select checked(count(*)=count(distinct token) and countif(y not in (0,1) or n<=d or b<=0)=0,'rule 3 membership and rates') from progression3;
+copy (select whole_key,position,h,b,y,n,d from progression3 order by whole_key,position)
+to '@C@-3.steps' (delimiter ' ',header false);
+-- Join source and destination by physical position, including paths via non-betting transactions.
+create temp table outgoing3 as
+select a.whole_key,a.position,p.h,p.dst from '../candidate/previous/order/@C@-pairs.parquet' p
+join progression3 a on a.h=p.h and a.pos=p.src;
+create temp table dependencies3 as
+select a.whole_key,a.position as i,b.position as j
+from outgoing3 a join progression3 b on a.whole_key=b.whole_key and a.h=b.h and a.dst=b.pos;
+select checked(countif(i>=j)=0,'precedence failure') from dependencies3;
+copy (from dependencies3 order by all) to '@C@-3.edges' (delimiter ' ',header false);

@@ -8,6 +8,7 @@ mkdir -p "$out/results/strategy/figures" "$out/results/qa" "$out/figures"
 for chain in BTC BCH; do
     cp strategy/"$chain"-{streaks,selection,bands,grid,targets,qa,overlap,flat-overlap,payments,sensitivity,order-audit}.csv "$out/results/strategy/"
     cp strategy/figures/"$chain"-endpoints.csv "$out/results/strategy/figures/"
+    cp strategy/"$chain"-{certainty,raises,dalembert-raises,switches}.csv "$out/results/qa/"
     cp strategy/"$chain"-candidate-results.csv "$out/results/qa/$chain-candidates.csv"
 done
 cp strategy/BTC-ambiguity.csv "$out/results/strategy/"

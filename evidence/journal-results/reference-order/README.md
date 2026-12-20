@@ -1,12 +1,13 @@
 # SatoshiDice journal analysis
 
-The [results report](results/README.md) covers 1,115,733 streaks among 10,729,243 bets. All three strategies follow the player across betting addresses. We retain 770,998 Flat Betting streaks and require at least one raise immediately after a loss for the 153,193 Martingale and 191,542 D'Alembert streaks. Returns, bankroll and profit targets include every step from the opening bet. Leaving the ten off-schedule BCH receipts unresolved gives 10,729,233 bets and the same main strategy results.
+The [results report](results/README.md) covers 1,175,458 streaks among 10,729,243 bets. All three strategies follow the player across betting addresses. Stakes and multipliers must agree within each step, but multipliers can change between steps. We retain 821,228 Flat Betting streaks, 158,754 Martingale streaks and 195,476 D'Alembert streaks. Both progressions require a verified increase in the stake per bet immediately after a loss. Returns, bankroll and profit targets include every step from the opening bet. Leaving the ten off-schedule BCH receipts unresolved gives 10,729,233 bets and the same main strategy results.
 
 | Question | Results | Code |
 | --- | --- | --- |
 | Which payments can be attributed to each bet? | [Reconstruction](../../payment-classification/table2.csv), [changes](results/flows/revised/BCH_ledger_bridge.csv) | [Payment evidence](code/src/attribution.sql), [ledger](code/src/ledger.sql) |
 | How did players respond to a loss? | [BTC](results/behaviour/BTC/), [BCH](results/behaviour/BCH/), [BCH alternative](results/behaviour/BCH-unresolved/) | [Next transaction and estimation](code/behaviour/) |
-| Which streaks satisfy each strategy? | [Main results](results/strategy/), [checks](results/qa/) | [Player-wide analysis](code/player-wide/), [Martingale raise indicator](code/raises/check.cpp) |
+| Which streaks satisfy each strategy? | [Main results](results/strategy/), [checks](results/qa/) | [Player-wide analysis](code/player-wide/), [Raise checks](code/player-wide/check.cpp) |
+| How often did the multiplier change within a streak? | [BTC](results/qa/BTC-switches.csv), [BCH](results/qa/BCH-switches.csv) | [Rules](code/player-wide/variable.hpp), [detection](code/player-wide/variable.cpp) |
 | Which candidates included a raise after a loss? | [BTC](results/strategy/BTC-selection.csv), [BCH](results/strategy/BCH-selection.csv) | [Selection](code/player-wide/summarize.sql), [Outpoint replay](code/player-wide/replay.sql) |
 | How often did players reach their profit targets? | [BTC](results/strategy/figures/BTC-endpoints.csv), [BCH](results/strategy/figures/BCH-endpoints.csv) | [First passage](code/strategy/profit.sql), [audit](code/player-wide/reconcile.sql) |
 | What remains after excluding bets shared with Flat Betting? | [BTC](results/strategy/BTC-flat-overlap.csv), [BCH](results/strategy/BCH-flat-overlap.csv) | [Bet-level exclusion and cross-check](code/player-wide/flat_overlap.sql) |

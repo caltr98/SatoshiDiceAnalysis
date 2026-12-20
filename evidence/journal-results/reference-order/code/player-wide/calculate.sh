@@ -8,9 +8,9 @@ query() {
     flock ../../heavy.lock /usr/bin/time -v ../../../py/bin/python ../player-wide/sql.py "$chain" "$1"
 }
 query summarize
+query verify
 if [[ $scenario == address ]]; then query address; fi
 if [[ $scenario == reference ]]; then
-    query verify
     bash run.sh "$chain" profit payments flat_overlap check
     query reconcile
 fi

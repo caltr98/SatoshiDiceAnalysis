@@ -7,9 +7,6 @@ copy (select 'reference' scenario,* from '@C@-comparison.csv'
  to '@C@-sensitivity.csv' (header);
 copy (from '../latest/@C@-order-audit.csv' union all from '../shuffled/@C@-order-audit.csv')
  to '@C@-order-audit.csv' (header);
-copy (from '@C@-streaks.csv' where rule=1 union all
- from '../candidate/strategy/@C@-streaks.csv' where rule<>1 order by rule)
- to '@C@-candidate-results.csv' (header);
 select checked(count(*)=12 and count(distinct (scenario,rule))=12 and countif(
  streaks+unresolved+no_raise+missing_payments<>candidates or bets<2*streaks or reached>streaks
  or ahead>streaks or wagered<=0)=0,'sensitivity coverage') from '@C@-sensitivity.csv';

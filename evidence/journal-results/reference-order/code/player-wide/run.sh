@@ -1,5 +1,5 @@
 #!/bin/bash
-# Entry point from the fresh player-wide-flat run root. See REPRODUCE.md.
+# Entry point from the fresh variable-multiplier run root. See REPRODUCE.md.
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."

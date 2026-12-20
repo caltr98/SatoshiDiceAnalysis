@@ -25,7 +25,7 @@ CREATE TEMP VIEW strategies AS
 SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-streaks.csv'
 UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-streaks.csv';
 
-SELECT CASE WHEN sum(streaks)=1115733 AND count(DISTINCT (chain,rule))=6
+SELECT CASE WHEN sum(streaks)=1175458 AND count(DISTINCT (chain,rule))=6
  AND bool_and(ahead+even_n+behind=streaks AND no_gain+stops+positive+ties+negative=streaks
  AND round(first_usd+later_usd,2)=round(result,2))
  THEN true ELSE error('Strategy totals disagree') END FROM strategies;
@@ -35,7 +35,7 @@ CREATE TEMP VIEW candidates AS
 SELECT 'BTC' AS chain,* FROM 'results/qa/BTC-candidates.csv'
 UNION ALL SELECT 'BCH',* FROM 'results/qa/BCH-candidates.csv';
 
-SELECT CASE WHEN sum(streaks)=2274589 AND count(DISTINCT (chain,rule))=6
+SELECT CASE WHEN sum(streaks)=2422404 AND count(DISTINCT (chain,rule))=6
  AND bool_and(ahead+even_n+behind=streaks AND no_gain+stops+positive+ties+negative=streaks
  AND round(first_usd+later_usd,2)=round(result,2))
  THEN true ELSE error('Candidate totals disagree') END FROM candidates;
@@ -97,35 +97,41 @@ SELECT CASE WHEN count(*)=204 AND count(DISTINCT (chain,rule,k))=204
  THEN true ELSE error('First passage totals differ') END
 FROM paths JOIN targets USING(chain,rule,k) JOIN strategies USING(chain,rule) WHERE NOT side;
 
-WITH labels AS (
- SELECT 'BTC' AS chain,* FROM 'results/qa/BTC-raises.csv'
- UNION ALL SELECT 'BCH',* FROM 'results/qa/BCH-raises.csv'
-), sums AS (
- SELECT chain,count(DISTINCT label) groups_n,sum(streaks) n,sum(ahead) a,
-        sum(player_net) gain,sum(wagered) amount FROM labels GROUP BY chain
-)
-SELECT CASE WHEN count(*)=2 AND bool_and(groups_n=3 AND n=streaks AND a=ahead
- AND round(gain,2)=round(result,2) AND round(amount,2)=round(wagered,2))
- THEN true ELSE error('Martingale labels disagree') END
-FROM sums JOIN candidates USING(chain) WHERE rule=2;
-
--- Table 10 partitions whole D'Alembert streaks, including bets shared with Flat Betting.
-WITH labels AS (
- SELECT 'BTC' AS chain,* FROM 'results/qa/BTC-dalembert-raises.csv'
- UNION ALL SELECT 'BCH',* FROM 'results/qa/BCH-dalembert-raises.csv'
-), sums AS (
- SELECT chain,count(*) groups_n,countif(label='Yes') yes_n,countif(label='No') no_n,
+-- Aggregate each candidate once by chain, strategy and raise decision.
+WITH sums AS (
+ SELECT chain,rule,count(*) groups_n,count(DISTINCT label) distinct_n,
+        countif(label='Yes') yes_n,countif(label='No') no_n,
+        countif(label='Unresolved') unresolved_n,
         sum(streaks) n,sum(ahead) a,sum(player_net) gain,sum(wagered) amount,
         countif(streaks IS NULL OR streaks<=0 OR ahead IS NULL OR ahead NOT BETWEEN 0 AND streaks
           OR wagered IS NULL OR wagered<=0 OR player_net IS NULL OR roi IS NULL
           OR round(100*player_net/wagered,2)<>round(roi,2)) invalid_n
- FROM labels GROUP BY chain
+ FROM decisions GROUP BY chain,rule
 )
-SELECT CASE WHEN count(*)=2 AND count(DISTINCT chain)=2
- AND bool_and(groups_n=2 AND yes_n=1 AND no_n=1 AND invalid_n=0 AND n=streaks AND a=ahead
- AND round(gain,2)=round(result,2) AND round(amount,2)=round(wagered,2))
- THEN true ELSE error('D''Alembert labels disagree') END
-FROM sums JOIN candidates USING(chain) WHERE rule=3;
+SELECT CASE WHEN count(*)=4 AND count(DISTINCT (chain,rule))=4
+ AND countif(groups_n=distinct_n AND groups_n=2+unresolved_n AND yes_n=1 AND no_n=1
+ AND unresolved_n BETWEEN 0 AND 1 AND invalid_n=0 AND n=streaks AND a=ahead
+ AND round(gain,2)=round(result,2) AND round(amount,2)=round(wagered,2))=4
+ THEN true ELSE error('Progression labels disagree') END
+FROM sums JOIN candidates USING(chain,rule);
+
+-- An inconclusive search does not supply a yes or no answer.
+WITH checks AS (
+ SELECT 'BTC' AS chain,* FROM 'results/qa/BTC-certainty.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/qa/BCH-certainty.csv'
+), audit AS (
+ SELECT chain,rule,sum(streaks) total,
+ sum(if(test<=3 AND raised,streaks,0)) yes_n,
+ sum(if(test<=3 AND NOT raised,streaks,0)) no_n,
+ sum(if(test IN (4,5),streaks,0)) unresolved_n,
+ countif(coalesce(test BETWEEN 1 AND 5 AND raised IS NOT NULL AND streaks>0
+ AND max_steps>=min_steps AND min_steps>=2,false))=count(*) AS all_valid
+ FROM checks GROUP BY chain,rule
+)
+SELECT CASE WHEN count(*)=4 AND count(DISTINCT (chain,rule))=4
+ AND countif(all_valid AND candidates=total AND retained=yes_n AND no_raise=no_n
+ AND unresolved=unresolved_n)=4 THEN true ELSE error('Certification totals disagree') END
+FROM audit FULL JOIN selections USING(chain,rule);
 
 SELECT CASE WHEN count(*)=4 AND bool_and(min_pct<=pct AND pct<=max_pct)
  THEN true ELSE error('Allocation bounds disagree') END
@@ -170,7 +176,7 @@ SELECT CASE WHEN count(*)=24 AND count(DISTINCT (chain,scenario,rule))=24
  AND rule IN (1,2,3) AND missing_payments>=0 AND no_raise>=0 AND unresolved>=0
  AND candidates=streaks+missing_payments+no_raise+unresolved
  AND missing_steps>=2*missing_payments AND (missing_payments>0 OR missing_steps=0)
- AND (rule<>1 OR (no_raise=0 AND unresolved=0)) AND (rule<>3 OR unresolved=0)
+ AND (rule<>1 OR (no_raise=0 AND unresolved=0))
  AND streaks>0 AND players BETWEEN 1 AND streaks AND bets>=2*streaks
  AND ahead BETWEEN 0 AND streaks AND reached BETWEEN 0 AND streaks
  AND wagered>0 AND isfinite(wagered) AND isfinite(result) AND result>=-wagered,false))=24
@@ -196,11 +202,11 @@ FROM scenarios s JOIN strategies m USING(chain,rule) JOIN candidates c USING(cha
 JOIN opening_targets o USING(chain,rule) LEFT JOIN selections t USING(chain,rule)
 WHERE scenario='reference';
 
--- The address comparison reproduces the former Flat Betting population in commit e2ab74e.
+-- The variable-multiplier address scenario is a separate complete analysis.
 SELECT CASE WHEN count(*)=2 AND countif(
- (chain='BTC' AND streaks=768360 AND bets=3633870 AND ahead=350272 AND reached=271715)
- OR (chain='BCH' AND streaks=172504 AND bets=1149292 AND ahead=99383 AND reached=93327))=2
- THEN true ELSE error('Address-level Flat Betting differs from prior release') END
+ (chain='BTC' AND streaks=768367 AND bets=3634567 AND ahead=350294 AND reached=271739)
+ OR (chain='BCH' AND streaks=172506 AND bets=1149314 AND ahead=99383 AND reached=93327))=2
+ THEN true ELSE error('Address-level Flat Betting differs from the sensitivity report') END
 FROM scenarios WHERE scenario='address' AND rule=1;
 
 -- The tolerance audit includes steps in incomplete Flat Betting streaks.
@@ -213,7 +219,7 @@ WITH qa AS (
  UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-bands.csv'
 )
 SELECT CASE WHEN count(*)=6 AND count(DISTINCT (chain,rule))=6 AND countif(
- NOT q.side AND NOT b.side AND q.bad_steps=0 AND q.mismatches=0 AND b.changed_odds=0
+ NOT q.side AND NOT b.side AND q.bad_steps=0 AND q.mismatches=0
  AND b.outside_band=0 AND q.streaks=s.streaks
  AND b.steps=s.steps+x.missing_steps)=6
  THEN true ELSE error('Step audits differ from the main strategy sample') END
@@ -239,3 +245,20 @@ SELECT CASE WHEN count(*)=1 AND countif(total=c.bets AND ambiguous=4517927
  AND affected_player_blocks=485847 AND round(100.0*ambiguous/total,2)=71.08)=1
  THEN true ELSE error('BTC ambiguity estimate differs from reported population') END
 FROM 'results/strategy/BTC-ambiguity.csv' CROSS JOIN cohorts c WHERE chain='BTC';
+
+-- The band test counts steps whose multiplier differs from the opening
+-- multiplier. A streak with such a step contributes only once to switched.
+WITH switches AS (
+ SELECT 'BTC' AS chain,* FROM 'results/qa/BTC-switches.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/qa/BCH-switches.csv'
+), bands AS (
+ SELECT 'BTC' AS chain,* FROM 'results/strategy/BTC-bands.csv'
+ UNION ALL SELECT 'BCH',* FROM 'results/strategy/BCH-bands.csv'
+)
+SELECT CASE WHEN count(*)=6 AND count(DISTINCT (chain,rule))=6
+ AND countif(t.streaks=s.streaks AND t.switched BETWEEN 0 AND s.streaks
+ AND b.changed_odds BETWEEN t.switched AND b.steps-s.streaks-x.missing_payments
+ AND (t.switched>0 OR x.missing_payments>0 OR b.changed_odds=0))=6
+ THEN true ELSE error('Multiplier changes disagree with strategy totals') END
+FROM switches t JOIN strategies s USING(chain,rule) JOIN bands b USING(chain,rule)
+JOIN scenarios x USING(chain,rule) WHERE x.scenario='reference';
