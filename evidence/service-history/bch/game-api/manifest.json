@@ -1,0 +1,238 @@
+{
+  "status": "complete",
+  "through_height": 980113,
+  "data_tip": 980113,
+  "source_tip": 980118,
+  "source_tip_hash": "0000000000000000006d933732f0c74e2f008aa309230572563bcee1306c9338",
+  "data_tip_hash": "000000000000000000e3317b52304c633d532bd0f35fb6f773d826184df25725",
+  "register_sha256": "8617df7ece95e18ef29c74f4f53358442884d90a15f3f51ce8cccf3e47a227f0",
+  "rule_capture_sha256": "5488efc88a7896718f02fbfbe487a23cc0edce07614fcc058673c0e5c4294f1a",
+  "rule_comparison_sha256": "837f4080657dc219055e15c3e28c1bb30321d48b6c7aeeeaab9e85d7b0fb74cf",
+  "operator": {
+    "no_operator_record": 10,
+    "validated": 17641
+  },
+  "physical": {
+    "exact_direct": 3527,
+    "pending_ordinary_spend": 52,
+    "confirmed_ordinary_zero_return": 13961,
+    "review_zero_claim_and_return": 101,
+    "unresolved_operator": 10
+  },
+  "files": {
+    "game-outpoints.parquet": "637b821c94f0811ef0351d7619a756057ea57d270359d1ff0c26802617303c9f",
+    "game-payout-outpoints.parquet": "f92cae9f730b27b9aa262213b4b9fcdbd8cbef024b5e4065d66db8a556687718"
+  },
+  "partitions": [
+    {
+      "raw": "transactions_961315_962314.parquet",
+      "raw_sha256": "2359eb1cadc77cb28faf2b1c37e815bc5987e7752e76e4c897e0abb539ce4638",
+      "first_height": 961315,
+      "last_height": 962314,
+      "deposit_inventory_sha256": "49d81f11fbb01fe4973baf922fedea555b8088c1d9ab3280076696572bbcbe94",
+      "operator_sha256": "899e01ef9a62abf77b314ccc8155b5c52c8a23c06b602b5edde760d330048e87",
+      "deposits": 371,
+      "distinct_transactions": 350,
+      "operator_partition": "observations/transactions_961315_962314.parquet"
+    },
+    {
+      "raw": "transactions_962315_963314.parquet",
+      "raw_sha256": "cc98ff589c47e7e3e1fd7a154893afb224ee2e5ced83a83443c08b4cc0282b73",
+      "first_height": 962315,
+      "last_height": 963314,
+      "deposit_inventory_sha256": "147e172724ec633dff3e6b16a622f7c2c0cbf1165dd3fdd1cc8cc236f2d27a2d",
+      "operator_sha256": "7e36a4c3a7add08f2f5e6b7ce08242e5a80ade9eaba9a2dbe6949e88157e42ad",
+      "deposits": 200,
+      "distinct_transactions": 200,
+      "operator_partition": "observations/transactions_962315_963314.parquet"
+    },
+    {
+      "raw": "transactions_963315_964314.parquet",
+      "raw_sha256": "e759ecd1f013407d0a3aab19edfc2ea902f07ad57067c86c42db3c5786235693",
+      "first_height": 963315,
+      "last_height": 964314,
+      "deposit_inventory_sha256": "fa1060b7d797c0e72eaff368f97c6c90031cf37aa199dfbded553e7517c77000",
+      "operator_sha256": "54761a9f4b7983f8c00cd23112dbd1e8c4e476051a656c9ecfc6c94f87fbbd32",
+      "deposits": 1815,
+      "distinct_transactions": 1734,
+      "operator_partition": "observations/transactions_963315_964314.parquet"
+    },
+    {
+      "raw": "transactions_964315_965314.parquet",
+      "raw_sha256": "9565a92b8402fd9ea8d6810685c0b91cfe7b6016dae53f935821adaef8487077",
+      "first_height": 964315,
+      "last_height": 965314,
+      "deposit_inventory_sha256": "1fc39ebb4ba8a3038b5021e8b580bd7075241387552f2cd5df1f4dcabb928dc4",
+      "operator_sha256": "462266dbfa5c1a070582b6959de9167c0823e53c06e73aacbe3b9a85846aaf23",
+      "deposits": 189,
+      "distinct_transactions": 189,
+      "operator_partition": "observations/transactions_964315_965314.parquet"
+    },
+    {
+      "raw": "transactions_965315_966314.parquet",
+      "raw_sha256": "027ade4766dfdde9dd7b33333e3f3754281d81c496e29eb01bbfe52305b75f77",
+      "first_height": 965315,
+      "last_height": 966314,
+      "deposit_inventory_sha256": "6813a46cea4eb28bc1f016c019dc4660a48664b5f2cf9031314e457e27739219",
+      "operator_sha256": "402ab20c3397e8adbdc666e1c6db58dcfec95918d72b324b782a62befbf288ee",
+      "deposits": 234,
+      "distinct_transactions": 234,
+      "operator_partition": "observations/transactions_965315_966314.parquet"
+    },
+    {
+      "raw": "transactions_966315_967314.parquet",
+      "raw_sha256": "4af8a81a4c4adffb5719dd272d21bf938cc98e4d93164ab896777068b4ecae5e",
+      "first_height": 966315,
+      "last_height": 967314,
+      "deposit_inventory_sha256": "2beb65e7dea6d1323fce274eb7d8be9d910e00416bd5fc2c8fa27b1ccaf0c1cb",
+      "operator_sha256": "e0592bf34f2abb4cc5b90cb83a2bb51fafce69f6938b8d1b93a6bef01d71d373",
+      "deposits": 416,
+      "distinct_transactions": 412,
+      "operator_partition": "observations/transactions_966315_967314.parquet"
+    },
+    {
+      "raw": "transactions_967315_968314.parquet",
+      "raw_sha256": "f3d4e81399cafef10bc5efa1543686b49138b4fca25f7f6eb2c0e32685000343",
+      "first_height": 967315,
+      "last_height": 968314,
+      "deposit_inventory_sha256": "6a58cabd5e542a1a569ef1a5eff6bbaa03f45f0b4e257d77baa28ba47b88d4ac",
+      "operator_sha256": "6d8480e5a0f248e0d4764a83b31435798698a6a083299f7b242038a120346201",
+      "deposits": 437,
+      "distinct_transactions": 288,
+      "operator_partition": "observations/transactions_967315_968314.parquet"
+    },
+    {
+      "raw": "transactions_968315_969314.parquet",
+      "raw_sha256": "e34cc17c17ad658234384b65fae765996725cbb75db9fa3bcad4677ca2b08d50",
+      "first_height": 968315,
+      "last_height": 969314,
+      "deposit_inventory_sha256": "8cae4edb49aa74ffedbfbbec5f68be342449f0409a0013cb934e4a84204c9d2f",
+      "operator_sha256": "e9c7f2e612304493184839b1512da7423f2af7c81a1326913b866a334b23ccba",
+      "deposits": 806,
+      "distinct_transactions": 799,
+      "operator_partition": "observations/transactions_968315_969314.parquet"
+    },
+    {
+      "raw": "transactions_969315_970314.parquet",
+      "raw_sha256": "4c69731b7e3dc0c8a351ed45bd3357353dab1b718ad5c6323f894da3253f28e0",
+      "first_height": 969315,
+      "last_height": 970314,
+      "deposit_inventory_sha256": "6edf93acd4a28bb4324912fac5967dcbb8d45fd334159a189de10ac4c51b4137",
+      "operator_sha256": "d87fe6f4d9a8bce574ac5495c67b2df61da5bcbeb9e6751420e84e4ed38ae305",
+      "deposits": 2095,
+      "distinct_transactions": 2054,
+      "operator_partition": "observations/transactions_969315_970314.parquet"
+    },
+    {
+      "raw": "transactions_970315_971314.parquet",
+      "raw_sha256": "88420fbdf9039cd20449edce776944c1a2747e889e9085e2b4ed6f6baddd7e15",
+      "first_height": 970315,
+      "last_height": 971314,
+      "deposit_inventory_sha256": "5093ae20631302a4ba408fa2837a45f4fb4b92f14724cacd913da4966e147d6b",
+      "operator_sha256": "e1ca650fc8252efa8df24b9da861bed995ae57aa93cee8d7aa9821c337972e50",
+      "deposits": 1159,
+      "distinct_transactions": 1159,
+      "operator_partition": "observations/transactions_970315_971314.parquet"
+    },
+    {
+      "raw": "transactions_971315_972314.parquet",
+      "raw_sha256": "d807e5578ea1b6036cfc8d20f5f78445733d2515876320c23168274b5fd5fe2b",
+      "first_height": 971315,
+      "last_height": 972314,
+      "deposit_inventory_sha256": "b6b9743f4cafef5900e4fe2f679b3d3e99a9929866e1443f946d2943190b05cd",
+      "operator_sha256": "1a08651c2f3a66b5c8ba82bd5e2161f5a47dc67ae462269146de597bed1cbf53",
+      "deposits": 399,
+      "distinct_transactions": 399,
+      "operator_partition": "observations/transactions_971315_972314.parquet"
+    },
+    {
+      "raw": "transactions_972315_973314.parquet",
+      "raw_sha256": "2c65af6039ec33d23d909f977e28645b4988a7fd6743e7f07d382640019b575d",
+      "first_height": 972315,
+      "last_height": 973314,
+      "deposit_inventory_sha256": "f7192fd18676d9fdb8befe8dc65447962b507c9d880f0e5cf2519718efbd8ebc",
+      "operator_sha256": "b10eaab13a0cc7ab5aa9ea94dba9c8fe8b72e1976ce7d3771ec5c4eef44a3e60",
+      "deposits": 94,
+      "distinct_transactions": 94,
+      "operator_partition": "observations/transactions_972315_973314.parquet"
+    },
+    {
+      "raw": "transactions_973315_974314.parquet",
+      "raw_sha256": "097f2daade896fb2dde3bbfe9219418b8e80a3a05be481fb83aaceb88d92b02a",
+      "first_height": 973315,
+      "last_height": 974314,
+      "deposit_inventory_sha256": "45b301dd59a225b07c3542b82af870fb21a5f9f70232583ac9e73388ed4613b3",
+      "operator_sha256": "8c7abd76f0032e34cc8c2d5beef647cffc7a789facd85f8a8bc8bc35762cfe28",
+      "deposits": 441,
+      "distinct_transactions": 441,
+      "operator_partition": "observations/transactions_973315_974314.parquet"
+    },
+    {
+      "raw": "transactions_974315_975314.parquet",
+      "raw_sha256": "db84609f2dbb2df63ca75a619c9fb3bc1352ceb48b30e638f7800383e031fd3b",
+      "first_height": 974315,
+      "last_height": 975314,
+      "deposit_inventory_sha256": "d6d573c3f460293b63047516954629f60267326986f79c76e09821f9f645a683",
+      "operator_sha256": "3781b7a9892700efe803a974047975ce4af9be632ed1edde75ac292c69652750",
+      "deposits": 982,
+      "distinct_transactions": 982,
+      "operator_partition": "observations/transactions_974315_975314.parquet"
+    },
+    {
+      "raw": "transactions_975315_976314.parquet",
+      "raw_sha256": "ca7f89b9d6d6bc23205327cdedc0a7a640c69bdb5ec386ba1168c555807443ff",
+      "first_height": 975315,
+      "last_height": 976314,
+      "deposit_inventory_sha256": "fee7bf0123f21f8765f931e3abf1ac0cb709e63e2a527411c2e39a95971ad4e3",
+      "operator_sha256": "31d8da3a67265e1c3e496e3b97eba5e6218bd1b55566203ad78b8445e7ec0a19",
+      "deposits": 252,
+      "distinct_transactions": 252,
+      "operator_partition": "observations/transactions_975315_976314.parquet"
+    },
+    {
+      "raw": "transactions_976315_977314.parquet",
+      "raw_sha256": "c5e7d40ddc6385b931f09eda1106fbf0f769b569978cf06228e9ff37cc3c77a5",
+      "first_height": 976315,
+      "last_height": 977314,
+      "deposit_inventory_sha256": "9993b3cfa5d46f403afabdc779021906b41fc3ee488a1822daab2226df1681c6",
+      "operator_sha256": "538a1ea297acd5492246f9ac61355758b3129b3737a7fd2b5925dd2cbf88eb82",
+      "deposits": 2133,
+      "distinct_transactions": 2133,
+      "operator_partition": "observations/transactions_976315_977314.parquet"
+    },
+    {
+      "raw": "transactions_977315_978314.parquet",
+      "raw_sha256": "5b3e50bfa481a2623a5e23583aa49d3ad34728bf0ce47f646af3512b9d1f111a",
+      "first_height": 977315,
+      "last_height": 978314,
+      "deposit_inventory_sha256": "e4fd25dee7f2aff133c31c0f2b6191b19c2ec0b31c0c7e3d464d7c57bd2ba014",
+      "operator_sha256": "6d99140719265dc6fb62435ac37be3584f534f4ba953281d529659b8d106951f",
+      "deposits": 530,
+      "distinct_transactions": 530,
+      "operator_partition": "observations/transactions_977315_978314.parquet"
+    },
+    {
+      "raw": "transactions_978315_979314.parquet",
+      "raw_sha256": "33bf509ef9a1767a463f0c019dd6134bcb5d6cfef95eb398f9fb85f7cef7cc67",
+      "first_height": 978315,
+      "last_height": 979314,
+      "deposit_inventory_sha256": "54820d3aac36cd010b47b195db87ee9a35cf4ad0d2b11ab91655eda38bad4df6",
+      "operator_sha256": "7e729bd11bb0c883377e328a368372c70cb3100261e73b4824c3cba6293e5b05",
+      "deposits": 2367,
+      "distinct_transactions": 2367,
+      "operator_partition": "observations/transactions_978315_979314.parquet"
+    },
+    {
+      "raw": "transactions_979315_980113.parquet",
+      "raw_sha256": "cb0958d80ba8776ae2384459533c9aa714c57130523588fb57ce9a7682aca395",
+      "first_height": 979315,
+      "last_height": 980113,
+      "deposit_inventory_sha256": "adb8de0b4384115e691e5c71d34f913d7228390858703965e1e24b22a92c49ec",
+      "operator_sha256": "18b0918ade6a8e326fb7fdf64ae9ff0bfa78f8604a7c874ce6ecedcf646eef0b",
+      "deposits": 2731,
+      "distinct_transactions": 2731,
+      "operator_partition": "observations/transactions_979315_980113.parquet"
+    }
+  ],
+  "completed_at_utc": "2026-12-03T22:23:28.638412+00:00"
+}

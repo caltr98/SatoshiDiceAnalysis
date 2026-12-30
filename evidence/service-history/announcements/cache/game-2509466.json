@@ -1,0 +1,1 @@
+{"status":200,"message":"ok","payload":{"id":2509466,"depositTxHash":"254f030a3ae3691e90c09de297eae6d34d3485fdfc3acf47da04c9c82bb4fc62","vout":29,"bet":65,"roll":7261,"win":false,"betAmount":0.002,"refunded":0.0,"overmax":false,"payout":0.0,"timestamp":"Nov 25, 2020 5:28:14 PM","timestampUnix":1606325294000,"logVersion":2,"broadcasted":false,"status":0}}

@@ -1,0 +1,65 @@
+item,observed,comparison,passed
+BCH menus with evidence,34,34,true
+all API transactions,55120,55120,true
+all deposit keys,4504944,4504944,true
+all earlier tail keys,346,346,true
+all operator record instances,2615696,2615696,true
+all physical inputs,2756803,2756803,true
+all prior transfer checks,346,346,true
+amount played,2687048195120,2687048195120,true
+cached register keys,0,0,true
+confirmed reimbursement amount,2698000000,2698000000,true
+count game identities once,2638840,2638840,true
+current operator evidence for earlier games,409,409,true
+deposit transaction identities,0,0,true
+earlier tail identities checked twice,0,0,true
+earlier tail value,16306238989,16306238989,true
+early amount per address,1761105570869,1761105570869,true
+early deposit keys,2659345,2659345,true
+early outputs by address,2659345,2659345,true
+early referenced values,2657962,2657962,true
+excess returned or retained,29869436028,29869436028,true
+indexed operator records,2615696,2615696,true
+individual award transactions,2,2,true
+input values classified,2756803,2756803,true
+integer discrepancies,31,31,true
+late block continuity,134437,134437,true
+later reimbursement counted once,2698000000,2698000000,true
+ledger decisions preserved,1743861,1743861,true
+linked multiple outputs,2756803,2756803,true
+linked processed outputs,2614389,2614389,true
+linked sent amount,1869741151540,1869741151540,true
+no double count of earlier games,409,409,true
+operator responses by source,2756803,2756803,true
+original amount sent,25933848013673,25933848013673,true
+overall totals by source combination,4504944,4504944,true
+payment addresses checked for awards,34,34,true
+payment proof amount,1869741151540,1869741151540,true
+payment proof coverage,2756803,2756803,true
+physical deposit amount,1869741151540,1869741151540,true
+positive output identity,130,130,true
+pre-fork reference excluded from BCH,1,1,true
+prior games,24860,24860,true
+prior multi games,409,409,true
+prior positive transfers,130,130,true
+prizes counted separately,22000000,22000000,true
+rates by menu,2638840,2638840,true
+recorded games by source,2638840,2638840,true
+recorded multi games,2614389,2614389,true
+recorded multi stake,1796720137029,1796720137029,true
+register evidence targets,11,11,true
+register identity,2122,2122,true
+regular payments,2776182258502,2776182258502,true
+reported excess returned,25562860000,25562860000,true
+reported payout and excess,1819776378650,1819776378650,true
+reported regular payout,1794213518650,1794213518650,true
+separate game 2355,3150000000,3150000000,true
+single and multiple totals,4504944,4504944,true
+submitted games by response,2614389,2614389,true
+unexpected input transactions,0,0,true
+unique amounts reviewed,427509,427509,true
+unique value reviewed,1818200478224,1818200478224,true
+unreimbursed on game 946144,799768,799768,true
+unverified prizes overlap no ordinary payment,0,0,true
+wins and losses,2638840,2638840,true
+wins by menu,432202,432202,true

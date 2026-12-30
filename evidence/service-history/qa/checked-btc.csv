@@ -1,0 +1,46 @@
+item,observed,comparison,passed
+May extra matches by type,164,164,true
+additional keys after replacing totals,1591285,1591285,true
+all chain outputs,6421710,6421710,true
+all directly assigned amounts,6405223,6405223,true
+all single outputs,4924325,4924325,true
+all sweep payment transactions,10,10,true
+ambiguous settlement date on reversal,2,2,true
+conflicts by output,15289,15289,true
+conflicts by transaction,15289,15289,true
+conflicts explained by payment block date,1330,1330,true
+date comparison all binary,6356405,6356405,true
+date comparison conflict coverage,15289,15289,true
+date comparison on original labels,47,47,true
+date comparison wager roll,6184837,6184837,true
+day change for opposing rolls,11,11,true
+direct determinate rolls,6184837,6184837,true
+disagreement decomposition,15289,15289,true
+earlier comparison,4828612,4828612,true
+eligible independent references,4672656,4672656,true
+equal UTC day with different binary flags,0,0,true
+identical reversal dates and values,47,47,true
+individual sweep losses,169,169,true
+keyed disagreement records,15289,15289,true
+linked payments among sweeps,0,0,true
+newly reproduced May wins,103,103,true
+old labels and returns agree but rolls differ,8812,8812,true
+old sample,4798048,4798048,true
+one-satoshi shortfalls,32660,32660,true
+opposing rolls all at threshold 64000,11,11,true
+original archive keys,4830565,4830565,true
+original label disagreements,47,47,true
+paired dates partition,6179186,6179186,true
+post-endpoint direct payments,0,0,true
+pre-index monotonicity,0,0,true
+previously accepted with new binary,4795943,4795943,true
+register identity,2084,2084,true
+returns checked by both clocks,6356405,6356405,true
+reversed keys,47,47,true
+sweep inputs,1044,1044,true
+sweep stake,810032138,810032138,true
+swept inputs cross-check,1044,1044,true
+targets with endpoint evidence,27,27,true
+three-way evidence covers original sample,4798048,4798048,true
+unspent,15406,15406,true
+verified archive loss examples,2,2,true

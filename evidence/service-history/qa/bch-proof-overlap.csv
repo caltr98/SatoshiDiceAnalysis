@@ -1,0 +1,4 @@
+physical_status,status,deposits,exact_prior_positive,same_spend
+confirmed_ordinary_zero_return,no_positive_player_output,178,0,178
+exact_direct,unique_ordinary_output,130,130,130
+review_zero_claim_and_return,zero_with_other_return,38,0,38

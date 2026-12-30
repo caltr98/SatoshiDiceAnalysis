@@ -1,0 +1,2 @@
+target_transactions,target_outputs,referenced_outputs_including_change,referenced_deposits,spenders,spend_outputs,first_spend,last_spend
+52892,2659345,2715689,52892,508419,2330638,488756,843175

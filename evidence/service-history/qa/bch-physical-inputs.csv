@@ -1,0 +1,5 @@
+deposit_source,has_spend,shares_spend,deposits,deposit_transactions,spenders,sent_sats,verified_spent_value,missing_spent_value,spending_tx_unknown_recipient,earliest,latest
+early,true,false,281291,24245,281291,257992965279,281291,0,0,488778,839375
+early,true,true,2378054,47990,184283,1503112605590,2378054,0,0,488751,839375
+late,true,false,1653,697,1653,15953853369,1653,0,0,848007,969375
+late,true,true,95805,2215,1949,92681727302,95805,0,0,848007,969375

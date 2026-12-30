@@ -1,0 +1,17 @@
+a2150331bd0b10f6ffb4eaab14728813d32d05e397dd90e965f3c2898424726f  ../identity-980113/SatoshiDiceAnalysis/evidence/satoshidice/btc-fairness-wagers/btc-fairness-wager-events.parquet
+b3ba8d886da256b0eabbff34c0e2bfbd9d8392e3f228a825bba0ba63c24b1d82  ../../SatoshiDiceAnalysis/evidence/satoshidice/btc-fairness-wagers/btc-fairness-wager-exclusions.parquet
+cafcb900bce0f31999256113cabb33fb0f7a213bff36f5edec05d5e684c8f2dd  ../../SatoshiDiceAnalysis/evidence/combined-analysis/btc-service-extension-wager-candidates.parquet
+9dcba8f507aa69df6f9697ca482f3b154dc13acbe87b8f1df6a43696aa10161c  ../../SatoshiDiceAnalysis/evidence/combined-analysis/combined-dice-chances.parquet
+26bed1957c252f995d015bcdf38c704c255b6b88de45c9a78455cd05f0e7902e  ../../SatoshiDiceAnalysis/research_indicators/results/audit/p1/source/dice_chances.parquet
+a34bb0c54fbae13050818ca164383fbf172bcace4cf3482593808bb26212dad8  ../../SatoshiDiceAnalysis/research_indicators/results/audit/p1/source/dice_outputs.parquet
+d741362db3658e135d65b7f0ffd630515cc3823869de4a053c9c87a6c63dbf9d  ../../SatoshiDiceAnalysis/research_indicators/results/audit/p1/source/received.parquet
+e0ce220076c6515320b01003c031f0f84d209e906e29f5aa17350e4eb504fa44  ../../SatoshiDiceAnalysis/research_indicators/results/audit/p1/source/sent.parquet
+b1971ffc346a6293674ae1c1169400cf58fe589e9143c172574a4f3c47448e12  ../../SatoshiDiceAnalysis/research_indicators/results/audit/p1/btc_candidates_hmac.parquet
+5eef673b4b87a93bc81a340dcf7f79883c56fde940a41017b9a86559bd2930de  ../../SatoshiDiceAnalysis/research_indicators/results/audit/p1/btc_candidates_two_day.parquet
+dbfd4e0bd1194e4993a8615df38c15a269db44f57c5cac66b4296b13de9d2252  ../btc-settlement-end-20261215/sweeps.csv
+838ef415362130a7b5e6ea61be0dee656439df3c9f58cb7cd90b041310bb3ce3  ../btc-settlement-end-20261215/later-payments-and-sweeps.csv
+71fba46b46e75e2cdffabc4230190708ace8d1496cd08955eef0f49f6dc86266  ../btc-settlement-end-20261215/separate-payment-candidates.csv
+ec46da294be41eca176ce253a0bfa454e65228ca8f91758604515df580bb8a7f  ../btc-settlement-end-20261215/addresses.csv
+747c99aaf4d5ba0e951a339198bdf26415e85df3f66bcbf066a249dabc73ac68  ../btc-settlement-end-20261215/end.duckdb
+0f3b4cbb1c8c9c87173a670101a17f3869c2ca1ca9b0e085e35d5da2837d24d3  ../paper-orchestra-review-20261214/literature/jan16.raw
+41fdf5683c91d7f63e1e457a71310fe989a92f565fdb1845e4331175a53b2048  ../paper-orchestra-review-20261214/literature/jan18.raw

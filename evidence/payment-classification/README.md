@@ -1,4 +1,8 @@
-# Reproducing the wager reconstruction table
+# Earlier classification of betting outputs
+
+For the version in the journal manuscript, use [Table 3](../service-history/table3.csv). The earlier query in this directory counted ten additional BCH payments as wins. Each exceeded the amount sent but differed from the scheduled prize. The journal excludes these outputs. The [comparison across versions](../service-history/payment-combined/README.md) shows where the counts differ.
+
+## Reproducing the earlier table
 
 Run the following command in this directory using DuckDB 1.5.5 or a compatible version.
 
@@ -14,9 +18,9 @@ BTC outcomes follow the observed payment whenever the historical payment rules a
 
 The BCH summaries preserve the original census. The query applies the 365 corrections to single-output bets from [BCH-changes.csv](BCH-changes.csv). Of 367 wins with a payment below the posted prize, 291 matched a lower multiplier and 74 implied a capped stake and refund. Two stakes remain unknown. The 76 single-output wins with refunds include two documented cases and 74 inferred cases.
 
-The earlier reconstruction also added 13,144 losses from recomputed draws. The current query excludes that adjustment. Instead, the [payment matches](../journal-results/reference-order/results/qa/attribution.csv) recover 14,507 additional scheduled wins, ten off-schedule wins and the first payments on 40 previously recorded wins. For the ten off-schedule receipts the accepted stake and prize remain unknown. The [ledger totals](../journal-results/reference-order/results/qa/ledger.csv) give both computations. The [outpoint comparison](../journal-results/reference-order/results/flows/revised/BCH_ledger_bridge.csv) reconciles the changes to the earlier combined ledger.
+The earlier reconstruction also added 13,144 losses from recomputed draws. The query here excludes that adjustment. Instead, the [payment matches](../journal-results/reference-order/results/qa/attribution.csv) recover 14,507 additional scheduled wins, ten off-schedule wins and the first payments on 40 previously recorded wins. For the ten off-schedule receipts the accepted stake and prize remain unknown. The [ledger totals](../journal-results/reference-order/results/qa/ledger.csv) give both computations. The [outpoint comparison](../journal-results/reference-order/results/flows/revised/BCH_ledger_bridge.csv) reconciles the changes to the earlier combined ledger.
 
-The filename table2.csv is retained for existing links. The current paper presents these counts in Table 3. The [historical correction query](BCH-changes.sql) covers the earlier ledger comparison. The [current queries](../journal-results/reference-order/code/src/) start from the payment candidates and underlying chain records.
+The filename table2.csv is retained for existing links. The current manuscript reports the revised counts in Table 3. The [historical correction query](BCH-changes.sql) covers the earlier ledger comparison. The [reconstruction queries](../journal-results/reference-order/code/src/) start from the payment candidates and underlying chain records.
 
 ## Counting rules
 

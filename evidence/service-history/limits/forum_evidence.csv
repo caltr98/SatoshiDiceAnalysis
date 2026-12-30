@@ -1,0 +1,52 @@
+post_no,subject,threshold,min_sats,max_sats,note
+9,bankroll,,,,The available pool determines the maximum.
+104,menu,16000,100000,5587180000,Player transcribes the menu.
+104,menu,24000,100000,10016050000,Player transcribes the menu.
+104,menu,32000,100000,9955340000,Player transcribes the menu.
+105,bankroll,,,,The calculation depends on both prize and probability.
+198,bankroll,,,,The maximum can change with each calculation.
+243,small_payment,,,,Developer describes a 100000 satoshi win paying 50900 after the deduction.
+288,menu,6000,100000,3009120000,Player transcribes the menu after a large payment.
+419,edge,64000,,,Developer announces a temporary three percent edge affecting availability of this game.
+424,display_anomaly,64000,,-15456180000,Negative display cannot set an admissible maximum.
+437,menu_endpoint,,,,Developer identifies the JSON source bet-options.php.
+468,display_anomaly,64000,100000,-22606530000,Player reports removal and refunds while JSON still shows a negative maximum.
+499,removed,64000,,,Developer confirms temporary removal. No dates of removal or restoration stated.
+526,individual,64000,,,Developer links an example of a win below principal after the fee.
+534,edge,64000,,,Operator describes the return to a 1.9 percent edge. Restoration time unknown.
+551,ceiling,,,,Advertised ceiling up to 250 BTC for some games.
+554,ceiling,,,,Operator confirms the ceiling depends on the game and varies dynamically.
+879,minimum,,,,Player reports an increase from 100000 to 1000000 satoshis.
+881,minimum,,,,Second contemporaneous report of the higher minimum.
+886,minimum,,,,Operator writes maximum in a response about the minimum. See post 887.
+887,minimum,,,,Operator confirms an increase in the minimum.
+991,combined_maximum,,,,Player describes cumulative checking of multiple outputs to the same address.
+995,ceiling,,,,Player reports a reduction below 250 BTC for thresholds 32000 and 24000 and 12000.
+1002,combined_maximum,,,,Developer announces separate checks on repeated outputs from 3 January 2013 00:00 GMT.
+1032,ceiling,,,,Operator describes a maximum of up to 500 BTC for some games.
+1190,minimum,,,,Operator confirms the 1000000 satoshi minimum and links a winning transaction at that amount.
+1457,missing_return,,,,Player reports some below-minimum payments without a return.
+1653,outage,,,,Operator says bets are processing during website disruption.
+1701,minimum,,,,Operator confirms 1000000 satoshis for Classic.
+1723,address_list,,,,Player lists known addresses. This does not establish that the house accepted all of them.
+1736,batch,,,,Operator describes a full refund in a batch.
+1743,batch,,,,Operator discusses an unusually long delay on a batch.
+1752,manual,,,,Operator offers manual refunds while below-minimum returns are stalled.
+1755,batch,,,,Operator confirms full automatic returns in batches.
+1778,bankroll,,,,Operator confirms that maximum stakes fluctuate.
+1795,removed_below_one_percent,,,,Player reports that games below one percent disappeared from the site.
+1846,display,6000,,1030000,Player reports this value as the current maximum. Another report follows in post 1847.
+1847,display,6000,,4440000,Player reports a different value on the same day.
+1847,display,1500,,1030000,Player reports this as the lowest probability offered.
+1876,proposal,,,,Operator proposes higher limits and restoring games with large payouts.
+2145,manual,,,,Operator reports manually refunding a multisignature payment.
+2386,unsupported,,,,Operator says multisignature payments remain unsupported.
+2422,manual,,,,Operator confirms another multisignature refund.
+2463,discrepancy,,,,Player reports a return below the advertised maximum.
+2465,discrepancy,,,,Player reports a return on 0.18 BTC and a win on 0.15 BTC. Displayed maximum has unspecified trailing digits.
+2479,display,12000,,21700000,Player reports a displayed maximum to three decimals and return on a smaller payment.
+3554,deprecation,,,,Operator describes deprecation.
+3876,closure,,,,Operator states on-chain processing has ended. Compare subsequent payment evidence.
+4119,missing_return,48000,,,Player reports no game for a 7 June payment.
+4125,disabled,,,,Operator confirms on-chain wagers are disabled.
+4176,manual,,,,Operator directs the player to a private message. The purpose of a separate transfer remains unknown.

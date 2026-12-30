@@ -1,0 +1,11 @@
+status,recorded,operator_win,deposits,transactions,spenders,sent_sats,played_sats,regular_payout_sats,returned_excess_sats,claimed_sats,individually_matched_sats,multiple_inputs,separately_claimed,prior_coverage
+claimed_transaction_not_in_extract,true,true,23,10,23,3000000,3000000,138290000,0,138290000,,8,23,0
+no_positive_player_output,true,false,2133294,45560,166506,1489491287302,1489491287302,0,0,0,,2120707,0,178
+no_usable_payee,true,true,18,14,18,4363440,4363440,1437610426,0,1437610426,,0,0,0
+no_validated_game,false,false,391,16,57,63000000,,,,,,390,0,0
+no_validated_game,false,true,934,12,921,101448260,,,,,,91,4,0
+no_validated_game,false,,141089,7385,15266,47293706251,,,,,,127401,0,0
+unique_ordinary_output,true,false,1615,486,1615,27168860000,1634000000,0,25534860000,25534860000,25534860000,0,0,1
+unique_ordinary_output,true,true,425893,28567,425893,279075747992,279047747992,1792537618224,28000000,1792565618224,1792565618224,171752,0,129
+unique_separate_output,true,true,1,1,1,100000,100000,100000000,0,100000000,100000000,1,1,0
+zero_with_other_return,true,false,53545,715,31547,26539638295,26539638295,0,0,0,,53509,0,38

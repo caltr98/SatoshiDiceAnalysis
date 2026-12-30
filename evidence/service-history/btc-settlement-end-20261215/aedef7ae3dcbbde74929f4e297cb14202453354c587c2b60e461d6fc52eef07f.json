@@ -1,0 +1,32 @@
+{
+  "txid": "aedef7ae3dcbbde74929f4e297cb14202453354c587c2b60e461d6fc52eef07f",
+  "version": 1,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "3f502df135f329aeb2d57ab35c61a460cf3e5f0bcca4bb7da0516e39152191ff",
+      "vout": 1,
+      "is_coinbase": false,
+      "sequence": 4294967295,
+      "prevout": {
+        "value": 51839191,
+        "scriptpubkey_type": "p2pkh"
+      }
+    }
+  ],
+  "vout": [
+    {
+      "value": 51751729,
+      "scriptpubkey_type": "p2pkh"
+    }
+  ],
+  "size": 223,
+  "weight": 892,
+  "fee": 87462,
+  "status": {
+    "confirmed": true,
+    "block_height": 470355,
+    "block_hash": "000000000000000000a7c03a3e5b9ab82241cf3e2c544f242d691835758ae99a",
+    "block_time": 1496923261
+  }
+}

@@ -1,0 +1,10 @@
+blocks,candidate_rank,outputs,recorded_below,rejections_at_or_above,direct_payments_below,positive_ledger_below
+Before block 578372,1,532666,0,0,0,0
+Before block 578372,2,532666,222,0,45318,49793
+Before block 578372,3,532666,481,0,122750,134979
+578372 to 627750,1,172738,0,10,0,0
+578372 to 627750,2,172738,0,10,0,0
+578372 to 627750,3,172738,0,0,0,0
+After block 627750,1,3799540,0,0,0,0
+After block 627750,2,3799540,0,0,0,0
+After block 627750,3,3799540,2403383,0,188704,590350

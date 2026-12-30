@@ -1,0 +1,5 @@
+cohort,payments,transactions,individual_returns,matching_wins,matching_losses,refund_like,ambiguous,unmatched,unspent,swept,consistent_rule,rule_conflict,clock_unavailable,agree,disagree
+absent_from_archive,93761,93761,93727,38846,54445,436,0,0,31,2,92912,3,376,91292,479
+multiple_target_outputs,1497385,396677,1482779,391821,1074540,7823,8595,0,13887,719,1456114,39,10208,1437897,5987
+no_attributed_return,139,139,139,37,100,2,0,0,0,0,133,0,4,114,0
+two_recipient_outputs,18,18,18,9,5,4,0,0,0,0,14,0,0,,

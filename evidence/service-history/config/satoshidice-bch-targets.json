@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "chain_id": "BCH",
+  "targets": [
+    {
+      "base58": "1DiceoejxZdTrYwu3FMP2Ldew91jq9L2u",
+      "cashaddr": "bitcoincash:qqpx0wk0hru27l0xk2ek9xulhh269awklyauyuraxk"
+    },
+    {
+      "base58": "1Dice115YcjDrPM9gXFW8iFV9S3j9MtERm",
+      "cashaddr": "bitcoincash:qz9cq5qeguz30nuynwt2ulq6cxt6gfklfv2djqj9lf"
+    },
+    {
+      "base58": "1Dice1FZk6Ls5LKhnGMCLq47tg1DFG763e",
+      "cashaddr": "bitcoincash:qz9cq5qa2mfqcxlc4220yh8fatadu4z7pcewq0ns8y"
+    },
+    {
+      "base58": "1Dice1cF41TGRLoCTbtN33DSdPtTujzUzx",
+      "cashaddr": "bitcoincash:qz9cq5pryv9hnqwa8q8mccmynk9uf4vlu5nxerpzmc"
+    },
+    {
+      "base58": "1Dice1wBBY22stCobuE1LJxHX5FNZ7U97N",
+      "cashaddr": "bitcoincash:qz9cq5pgwgx68wfevx0t78xalkh33xa0v5wlx6nppx"
+    },
+    {
+      "base58": "1Dice5ycHmxDHUFVkdKGgrwsDDK1mPES3U",
+      "cashaddr": "bitcoincash:qz9cq5r294syv3csh56e4jpyqrpt7gl9lcj7wveruw"
+    },
+    {
+      "base58": "1Dice7JNVnvzyaenNyNcACuNnRVjt7jBrC",
+      "cashaddr": "bitcoincash:qz9cq5rlkdrjy2zkfzqscq847q9n07mu5y7hj8fcge"
+    },
+    {
+      "base58": "1Dice7v1M3me7dJGtTX6cqPggwGoRADVQJ",
+      "cashaddr": "bitcoincash:qz9cq5yfkyjpgq6xatlr6veyhmcartkyrg7wev9jzc"
+    },
+    {
+      "base58": "1Dice2wTatMqebSPsbG4gKgT3HfHznsHWi",
+      "cashaddr": "bitcoincash:qz9cq5pcexrfnz0a60qz7xtvv8wh5rqf8v6pxd3k74"
+    },
+    {
+      "base58": "1Dice81SKu2S1nAzRJUbvpr5LiNTzn7MDV",
+      "cashaddr": "bitcoincash:qz9cq5ytxmejfqqr0l5clkmw0l52pj6n5yc76lup7a"
+    },
+    {
+      "base58": "1Dice9GgmweQWxqdiu683E7bHfpb7MUXGd",
+      "cashaddr": "bitcoincash:qz9cq5ylczhld5rm7a4px04zl50v5ahr3scyqudsp9"
+    }
+  ],
+  "provenance": {
+    "base58_source": "https://www.satoshidice.com/api/gamerules",
+    "cashaddr_method": "CashAddr payload converted losslessly to legacy Base58Check and cross-checked against archived official game deposits"
+  }
+}

@@ -1,0 +1,5 @@
+multi,recorded,reason,records,wins,losses,submitted,played,excess,refunded,reimbursed,unreturned,game_result,cash_result
+false,false,conflict,6,5,0,25870609425,,,,0,,,19000000000
+false,false,possible_reimbursement,1,0,1,1000229128,,,,,,,
+false,true,operator_cap,7,2,5,6659576028,2353000000,4306576028,1607776260,2698000000,799768,-228000000,-228799768
+true,true,operator_cap,1617,2,1615,27198860000,1636000000,25562860000,25562860000,0,0,364000000,364000000

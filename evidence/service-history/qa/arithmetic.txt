@@ -1,0 +1,13 @@
+payments_n	outpoints	thresholds	invalid_inputs	invalid_masks	eligible_n	discrepant_rows
+4828612	4828612	27	0	0	4828612	0
+id	tested	wrong_wf	wrong_wn	wrong_wc	wrong_wb	wrong_lf	wrong_ln	wrong_lc	wrong_refund
+1	4828612	0	0	0	0	0	0	0	0
+2	4828612	0	0	0	0	0	0	0	0
+3	4828612	0	0	0	0	0	0	0	0
+4	4828612	0	0	0	0	0	0	0	0
+5	4828612	0	0	0	0	0	0	0	0
+6	4828612	0	0	0	0	0	0	0	0
+7	4828612	0	0	0	0	0	0	0	0
+8	4828612	0	0	0	0	0	0	0	0
+9	4828612	0	0	0	0	0	0	0	0
+10	4828612	0	0	0	0	0	0	0	0

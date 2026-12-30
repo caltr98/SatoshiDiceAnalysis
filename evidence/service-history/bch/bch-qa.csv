@@ -1,0 +1,2 @@
+outpoints,matched,recorded,conflicts,errors,recorded_accepted,above_maximum,unknown_refund,confirmed_amounts,amount_differences,txid_differences,outcome_differences,rule_differences,floor_matches,comparable
+4504944,24876,24860,0,10,24378,8,961,18711,3,1,4,0,1509488,1510014

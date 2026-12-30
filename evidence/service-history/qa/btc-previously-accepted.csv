@@ -1,0 +1,11 @@
+review,old_win,payments,amount_wins,amount_losses,corroborated,roll_disagrees,wager_clock_match,spend_clock_match
+ambiguous,1,5,,,,,,
+consolidation,0,169,,,,,,
+indirect_attribution,0,17,,,,,,
+indirect_attribution,1,15,,,,,,
+opposite_binary,0,40,40,0,23,5,38,38
+opposite_binary,1,7,0,7,0,6,7,7
+refund_like,0,47,,,,,,
+refund_like,1,1852,,,,,,
+same_binary,0,2630041,0,2630041,2548935,4486,2629462,2629253
+same_binary,1,2165855,2165855,0,2091378,4326,2165395,2165029

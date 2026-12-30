@@ -1,0 +1,5 @@
+reported_game,announced_hash,reported_sent,reported_played,block_number,paid_at,vout,sats,bet_txid,bet_vout,block_height,placed_at,observed_game_id,ledger_win,reported_bet_sats,regular_payout_sats,refund_sats,attributable_sats,difference_sats,public_record
+946123,b2f190041254e12f3452498d77cada0a91dda05a402c912fef50cd2ea35cf4b0,1000000000,750000000,638139,2020-06-04 18:24:56,0,163592962,,,,,,,,,,,86407038,https://www.reddit.com/r/btc/comments/gw4ryd/
+946123,b2f190041254e12f3452498d77cada0a91dda05a402c912fef50cd2ea35cf4b0,1000000000,750000000,638139,2020-06-04 18:24:56,1,250229128,,,,,,,,,,,-229128,https://www.reddit.com/r/btc/comments/gw4ryd/
+946144,ba81d3438891677c6c9ec9c235a780aa6cdfc51f155f4a83ef8d465dcaaaa777,3448799768,750000000,638047,2020-06-03 22:53:16,0,4386800,,,,,,,,,,,2694412968,https://www.reddit.com/r/btc/comments/gw4ryd/
+946144,ba81d3438891677c6c9ec9c235a780aa6cdfc51f155f4a83ef8d465dcaaaa777,3448799768,750000000,638047,2020-06-03 22:53:16,1,2698000000,e15ec8fa6c86a6654405014bf6ee8c8bb806c2b5c5a4a456eef8ffb24a221c9f,0,635034,2020-05-14 03:56:49,946144,false,750000000,0,0,0,799768,https://www.reddit.com/r/btc/comments/gw4ryd/

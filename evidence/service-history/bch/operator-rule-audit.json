@@ -1,0 +1,153 @@
+{
+  "official_games": [
+    {
+      "dice_address": "1Dice115YcjDrPM9gXFW8iFV9S3j9MtERm",
+      "official_outpoints": 5782,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice1FZk6Ls5LKhnGMCLq47tg1DFG763e",
+      "official_outpoints": 29,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice1cF41TGRLoCTbtN33DSdPtTujzUzx",
+      "official_outpoints": 136,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice1wBBY22stCobuE1LJxHX5FNZ7U97N",
+      "official_outpoints": 3374,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice2wTatMqebSPsbG4gKgT3HfHznsHWi",
+      "official_outpoints": 321,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice5ycHmxDHUFVkdKGgrwsDDK1mPES3U",
+      "official_outpoints": 1602,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice7JNVnvzyaenNyNcACuNnRVjt7jBrC",
+      "official_outpoints": 3214,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice7v1M3me7dJGtTX6cqPggwGoRADVQJ",
+      "official_outpoints": 100,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice81SKu2S1nAzRJUbvpr5LiNTzn7MDV",
+      "official_outpoints": 187,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1Dice9GgmweQWxqdiu683E7bHfpb7MUXGd",
+      "official_outpoints": 454,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    },
+    {
+      "dice_address": "1DiceoejxZdTrYwu3FMP2Ldew91jq9L2u",
+      "official_outpoints": 2096,
+      "threshold_disagreements": 0,
+      "roll_disagreements": 0
+    }
+  ],
+  "winning_outputs": [
+    {
+      "dice_address": "1Dice115YcjDrPM9gXFW8iFV9S3j9MtERm",
+      "single_return_wins": 76,
+      "fractional_targets": 0,
+      "exact_returns": 76,
+      "other_returns": 0
+    },
+    {
+      "dice_address": "1Dice1cF41TGRLoCTbtN33DSdPtTujzUzx",
+      "single_return_wins": 7,
+      "fractional_targets": 0,
+      "exact_returns": 7,
+      "other_returns": 0
+    },
+    {
+      "dice_address": "1Dice1wBBY22stCobuE1LJxHX5FNZ7U97N",
+      "single_return_wins": 313,
+      "fractional_targets": 0,
+      "exact_returns": 313,
+      "other_returns": 0
+    },
+    {
+      "dice_address": "1Dice2wTatMqebSPsbG4gKgT3HfHznsHWi",
+      "single_return_wins": 237,
+      "fractional_targets": 152,
+      "exact_returns": 85,
+      "other_returns": 0
+    },
+    {
+      "dice_address": "1Dice5ycHmxDHUFVkdKGgrwsDDK1mPES3U",
+      "single_return_wins": 524,
+      "fractional_targets": 0,
+      "exact_returns": 524,
+      "other_returns": 0
+    },
+    {
+      "dice_address": "1Dice7JNVnvzyaenNyNcACuNnRVjt7jBrC",
+      "single_return_wins": 1518,
+      "fractional_targets": 0,
+      "exact_returns": 1518,
+      "other_returns": 0
+    },
+    {
+      "dice_address": "1Dice7v1M3me7dJGtTX6cqPggwGoRADVQJ",
+      "single_return_wins": 71,
+      "fractional_targets": 23,
+      "exact_returns": 48,
+      "other_returns": 0
+    },
+    {
+      "dice_address": "1Dice81SKu2S1nAzRJUbvpr5LiNTzn7MDV",
+      "single_return_wins": 163,
+      "fractional_targets": 57,
+      "exact_returns": 106,
+      "other_returns": 0
+    },
+    {
+      "dice_address": "1Dice9GgmweQWxqdiu683E7bHfpb7MUXGd",
+      "single_return_wins": 420,
+      "fractional_targets": 317,
+      "exact_returns": 97,
+      "other_returns": 6
+    },
+    {
+      "dice_address": "1DiceoejxZdTrYwu3FMP2Ldew91jq9L2u",
+      "single_return_wins": 3,
+      "fractional_targets": 0,
+      "exact_returns": 3,
+      "other_returns": 0
+    }
+  ],
+  "first_height": 961315,
+  "last_height": 980113,
+  "input_sha256": {
+    "candidates": "c25011dafb7a41894ee6a2fc38b0e645874e23b50443a92b39636d794c1a3687",
+    "ledger": "897868d47ff8d075c4a41dfc7fecb3b2001d4d22247f9d2261d6a72fcafe4820",
+    "cache": "29101c53b430896d38c56d5b1d1147666606ffe10ce00127ba3640b0990f136c",
+    "feed": "55771b11b43c2376b1da94b40834a4a2c3350c31866034710881838aa4e075eb",
+    "rule_comparison": "837f4080657dc219055e15c3e28c1bb30321d48b6c7aeeeaab9e85d7b0fb74cf",
+    "snapshot": "67962b6cf0fd58792cdcebe0ec54888fecc60609d91746024be0357f2be380c6",
+    "july_manifest": "4ee239ed31d7e23fdd4dd49e269327401ebdf6efdabeb8c028a49795ff086a10"
+  }
+}

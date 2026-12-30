@@ -1,0 +1,17 @@
+cached_status,linked_class,linked_source,evidence_status,recorded,linked_processed,api_status,response_records,record_conflict,reused_game_id,reused_across_sources,cache_conflict,outpoints,matched_records,matched_indices,prior_physical,different_prior_id,positive_gaps,played_sats,reported_regular_sats
+missing_index,loss,api,linked_only,true,true,returned,one,false,false,false,false,93,93,93,0,0,0,18600000,0
+missing_index,win,api,linked_only,true,true,returned,one,false,false,false,false,2,2,2,0,0,0,400000,20000000
+no_cached_game,empty,"",empty,false,false,empty,absent,false,false,false,false,62541,0,0,0,0,,,
+no_cached_game,loss,api,linked_only,true,true,returned,one,false,false,false,false,2186511,2186511,2186511,0,0,0,1507227230403,0
+no_cached_game,missing_index,"",missing_index,false,false,returned,absent,false,false,false,false,78548,0,0,0,0,,,
+no_cached_game,partial_loss,api,linked_only,true,true,returned,one,false,false,false,false,1614,1614,1614,0,0,0,1614000000,0
+no_cached_game,partial_win,api,linked_only,true,true,returned,one,false,false,false,false,2,2,2,0,0,0,2000000,2000000000
+no_cached_game,review,api,review,false,false,returned,one,false,false,false,false,1325,1325,1325,0,0,0,,
+no_cached_game,win,api,linked_only,true,true,returned,one,false,false,false,false,425758,425758,425758,0,0,0,272515664833,1772622829235
+recorded,loss,api,both,true,true,returned,one,false,false,false,false,1,1,1,0,0,0,200000,0
+recorded,loss,api+archive,both,true,true,returned,one,false,false,false,false,15,15,15,0,0,0,2400000,0
+recorded,loss,api+cache,both,true,true,returned,one,false,false,false,false,219,219,219,216,0,0,8782495194,0
+recorded,partial_loss,api+cache,both,true,true,returned,one,false,false,false,false,1,1,1,1,0,0,20000000,0
+recorded,win,api+archive,both,true,true,returned,one,false,false,false,false,26,26,26,0,0,0,8000000,1830400000
+recorded,win,api+cache,both,true,true,returned,one,false,false,false,false,129,129,129,129,0,0,6524783159,16302678989
+recorded,win,archive,both,true,true,empty,absent,false,false,false,false,18,0,0,0,0,,4363440,1437610426

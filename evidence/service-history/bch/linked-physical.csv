@@ -1,0 +1,4 @@
+physical_status,outpoints,deposits,spends,matched_outputs,linked_to_another_game,attributed,attributed_sats,comparable,amount_discrepancies,game_id_differences
+confirmed_ordinary_zero_return,178,33,55,0,0,178,0,178,0,0
+exact_direct,130,30,130,130,0,130,16306238989,130,0,0
+review_zero_claim_and_return,38,8,15,0,38,0,,0,0,0

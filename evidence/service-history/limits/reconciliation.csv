@@ -1,0 +1,7 @@
+period_id,outputs,recorded_n,caps,rejections,record_violations,bad_rejections,bad_caps,direct_paid,at_rate,exact_violations,with_return,outside_paid,caps_from_returns,lower_implied_caps,ledger_below,ledger_above
+original,477022,479,0,0,0,0,0,169753,169402,0,184873,0,55,45,1988,132
+before_rejections,55644,310,0,0,0,0,0,19812,19796,0,20234,0,0,0,54,1
+minimum_rejections,87575,10162,0,10,0,0,0,44483,44475,0,47779,0,0,0,366,11
+first_menus,85163,10220,0,0,0,0,0,41172,41167,0,46477,0,0,0,0,1
+spring_change,287756,229293,2,0,0,0,0,25784,25780,0,52722,0,3,0,0,2
+later_menus,3511784,2388376,1622,0,0,0,0,320622,320475,0,724263,0,16,0,0,36

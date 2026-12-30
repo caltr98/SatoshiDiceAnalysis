@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "addresses": 27,
+  "identifiable_events": 4783829,
+  "ordinary_address_settlement_events": 4757926,
+  "high_chance_address": "1dice9wVtrKZTBbAZqz1XiTmboYyvpD3t",
+  "high_chance_hmac_verified_events": 25903,
+  "high_chance_missing_key_events": 5,
+  "high_chance_post_key_unidentifiable_events": 1123,
+  "high_chance_outcome_method": "published daily HMAC secret; first two digest bytes; lucky_number < less_than",
+  "message_rule": {
+    "through_2013-01-02": "bet_txid",
+    "from_2013-01-03": "bet_txid:bet_vout"
+  },
+  "ordinary_address_outcome_method": "immutable settlement-resolved BTC ledgers",
+  "probability_rule": "less_than / 65536",
+  "no_address_or_bet_count_cutoff": true
+}

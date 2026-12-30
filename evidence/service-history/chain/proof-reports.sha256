@@ -1,0 +1,5 @@
+156e2895ecb643b93f67f3af99989e9181278f01e0b755a4a6862b8f33381745  history/chain/proof-games.log
+f1001e47b6155d37f5a9235fa8bc00e05a992dabab45cb86d3828ef08abd348f  history/qa/bch-payment-proof.csv
+4f92b2af303d9bcd274b3afa93e3aef76bf8f92dfc3dc27da53bf9d829ef0941  history/qa/bch-proof-overlap.csv
+c5aafe9fcf64254ac40446747986fe78cad27370e929f75ab90535d286a21d3a  history/qa/bch-claim-overlap.csv
+7ab569ec8fd40a0d19356eb2c5e78ac442ddb8e3e8e2e862ed1ff1e1c08d6f88  history/chain/bch-unseen-claims.parquet

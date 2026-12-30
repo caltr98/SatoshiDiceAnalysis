@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-03T15:04:24.720837+00:00",
+  "interpretation": "Archive and API times are observations; event overrides preserve mixed-block service ordering.",
+  "inputs": {
+    "evidence\\combined-analysis\\bch-legacy-wager-events.parquet": "8f24a4e4a469c4310b520eccb9e9b06b15da6ef5b4883c7fa79734588b945dc4",
+    "evidence\\satoshidice\\bch-fairness-wagers\\bch-fairness-wager-events.parquet": "9e57a396ba3c139e8d3b2de2bf02aad433ad079b0903e4413f76e076492d8fcf",
+    "evidence\\satoshidice\\rule_observations.parquet": "38bff98cd8d662eed261c47940f83f7882126e669c6ac8aaab63ce1466e2f5e5",
+    "evidence\\satoshidice\\official_games_with_targets.parquet": "26ca84349b425afab88f186cc982732f229087cfd41643ed1b9f414698610efa",
+    "config\\satoshidice-bch-targets.json": "8617df7ece95e18ef29c74f4f53358442884d90a15f3f51ce8cccf3e47a227f0"
+  },
+  "api_scan": {
+    "game_ids_requested": 571,
+    "transition_txids_requested": 915,
+    "normalized_games": 1000,
+    "event_overrides": 912,
+    "transient_address_mismatches": 141,
+    "unresolved_transition_events": 2,
+    "cache": "raw/targeted_game_api.json"
+  },
+  "coverage": {
+    "events": 1653589,
+    "assigned_once": 1653587,
+    "unresolved": 2,
+    "multiply_assigned": 0
+  },
+  "outputs": {
+    "api_rule_observations.parquet": {
+      "rows": 132,
+      "sha256": "38bff98cd8d662eed261c47940f83f7882126e669c6ac8aaab63ce1466e2f5e5"
+    },
+    "rule_value_inventory.parquet": {
+      "rows": 44,
+      "sha256": "808056aec8b4b8565c816a1743d62a6399d8c56d023d922c28ae036dba8d500e"
+    },
+    "game_rule_observations.parquet": {
+      "rows": 1000,
+      "sha256": "afaf82d3033d48954ea1ce84c1d6b45a56090cfa74461ce9a6c603e05e4a4924"
+    },
+    "payout_multiplier_observations.parquet": {
+      "rows": 36,
+      "sha256": "392306dca07102500005ec9e0b99f694d6922e0759c578a60eabec464a1d4cb4"
+    },
+    "rule_transition_brackets.parquet": {
+      "rows": 3,
+      "sha256": "8209a921fb9ad3ca4ebc778ebc34d5158e0e3d50c4582548c3bbf268459f2f23"
+    },
+    "rule_epochs.parquet": {
+      "rows": 44,
+      "sha256": "4fc3ab31394adc454cd00a9623675a7e90ce300bd7a9a1fe0289a23041fd41cb"
+    },
+    "event_rule_overrides.parquet": {
+      "rows": 912,
+      "sha256": "5bcbbfb8f4c7a0bc7ec68e1d6a0e45ea2bd8f3a059b03dc7ebb8c263f5418436"
+    },
+    "unresolved_event_rules.parquet": {
+      "rows": 2,
+      "sha256": "01d7c29f3bd8e741353f2bc0cd200b5c156e165d42a24b85045d3cd73fd777a8"
+    },
+    "address_calibration.parquet": {
+      "rows": 11,
+      "sha256": "92b78091d122f25804f76559d73885a0e779d3bd119fb7a544923b5ccd8313b3"
+    },
+    "policy_epochs.parquet": {
+      "rows": 134,
+      "sha256": "bbf11629bf9b4c6fef2d5a85533dc8b3c3c500e6ae638f92345f37e07b3132da"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "archive_date": "2026-07-29",
+  "purpose": "Preserve evidence for post-2014 BTC wagering, concurrent on-chain/off-chain SatoshiDice systems, published verification commitments, and the BTC-to-BCH migration boundary.",
+  "sources": [
+    {
+      "source_url": "https://web.archive.org/web/20150814042727id_/https://satoshidice.com/provably-fair/",
+      "description": "First-party 2015 description of the concurrent off-chain and classic blockchain provably-fair systems.",
+      "bytes": 10961,
+      "sha256": "d2f18b722c47bfad8cbd1a7c73817ab55e5203b318886c98f03172e5575f6da3",
+      "source_filename": "official-provably-fair-2015-08-14.html"
+    },
+    {
+      "source_url": "https://web.archive.org/web/20150814054105id_/https://satoshidice.com/faq/",
+      "description": "First-party 2015 FAQ describing the classic blockchain game's confirmation policy.",
+      "bytes": 4581,
+      "sha256": "8929ccb8b832ac48912fd8c95c421c2d160efd9fa3eb77cac79cbb3e51727f21",
+      "source_filename": "official-faq-2015-08-14.html"
+    },
+    {
+      "source_url": "https://web.archive.org/web/20141014051912id_/https://classic.satoshidice.com/files/daily-secret-hash.txt",
+      "description": "First-party daily commitment file. Position hashes first appear on 2014-06-20; captured content reaches 2014-09-19.",
+      "bytes": 73356,
+      "sha256": "47b6e671a736307103b213e338bcb974598e1d87292a544441bd0281d349a646",
+      "source_filename": "official-daily-secret-hash-2014-10-14.txt"
+    },
+    {
+      "source_url": "https://bitcointalk.org/index.php?topic=77870.2400",
+      "description": "Contemporary 2015 SatoshiDice account and server-seed discussion.",
+      "bytes": 183215,
+      "sha256": "17de0a38f3803b8b2d4e613f0d0ec7fa00c6beff0815c6dc356292e3e9b97b37",
+      "source_filename": "bitcointalk-account-discussion-2015.html"
+    },
+    {
+      "source_url": "https://bitcointalk.org/index.php?topic=322063.0",
+      "description": "Contemporary platform/account/API launch discussion.",
+      "bytes": 140774,
+      "sha256": "77e117fa51cde6c9e55fbbd83a3070c87827d244dd16bf6c10e359462be49c9c",
+      "source_filename": "bitcointalk-platform-launch-thread.html"
+    },
+    {
+      "source_url": "https://phd.lib.uni-corvinus.hu/1462/2/Sandor_Mate_Csaba_ten.pdf",
+      "description": "Secondary historical source describing the transition to a prepay system.",
+      "bytes": 205202,
+      "sha256": "1da4a317099d19badf912e19671c212f1c3d2377433315f072409e7d3667e88e",
+      "source_filename": "historical-study-prepay-transition.pdf"
+    }
+  ]
+}

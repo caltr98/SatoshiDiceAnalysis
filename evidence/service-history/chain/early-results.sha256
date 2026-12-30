@@ -1,0 +1,5 @@
+6deec613b087e46d886ec388a0e2d731d63b7e2d6a65e5427e1b4f33abb955ee  history/chain/multi-server.log
+8d6337337f369b2ae692c2c0a2529314cbea5f84ead2af3cf1a006e29adc5776  history/chain/bch-early-spends.parquet
+2dbb7fcefe4714b92d467dea677bd27e3f69bdf769c84686443c57bd4d1f3cb4  history/chain/bch-early-paid.parquet
+fae53be0529aa6267d903a029a740d722b1f71374dbf378e64442d974e6dbf78  history/qa/bch-server-audit.csv
+dc535f785c6921a9564dfa635c673e82c4bc155675410298088d7a944c2eb344  history/qa/bch-amount-candidates.csv

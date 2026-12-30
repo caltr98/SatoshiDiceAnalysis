@@ -1,0 +1,1 @@
+{"status":200,"message":"ok","payload":{"id":9004289,"depositTxHash":"60e99f8e019bb55e06e5776e63b586b3daae5a88c1fa9490cf344728ab08006e","vout":0,"bet":31784,"roll":62468,"win":false,"betAmount":0.01,"refunded":0.0,"overmax":false,"payout":0.0,"timestamp":"Jul 23, 2025 4:42:07 PM","timestampUnix":1753288927000,"logVersion":2,"broadcasted":false,"status":0}}

@@ -1,0 +1,16 @@
+payments	outpoints	wrong_split	invalid_masks	discrepant_rows
+4828612	4828612	0	0	0
+discovery	payments	wrong_wf	wrong_wn	wrong_wc	wrong_wb	wrong_wg	wrong_lf	wrong_ln	wrong_lc	wrong_ld	wrong_floor_residual	wrong_float_residual
+true	2414517	0	0	0	0	0	0	0	0	0	0	0
+false	2414095	0	0	0	0	0	0	0	0	0	0	0
+id	tested	wrong_wa	wrong_wg	wrong_ld
+1	4828612	0	0	0
+2	4828612	0	0	0
+3	4828612	0	0	0
+4	4828612	0	0	0
+5	4828612	0	0	0
+6	4828612	0	0	0
+7	4828612	0	0	0
+8	4828612	0	0	0
+9	4828612	0	0	0
+10	4828612	0	0	0

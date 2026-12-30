@@ -1,0 +1,38 @@
+observed_at,threshold,dice_address,min_sats,max_sats,source_type,url,post_no,note
+2012-05-06 13:39:43,16000,1dice7fUkz5h4z2wPc1wLMPWgB5mDwKDx,100000,5587180000,community,"https://bitcointalk.org/index.php?topic=77870.msg885046#msg885046",104,Player transcribes the menu.
+2012-05-06 13:39:43,24000,1dice7W2AicHosf5EL3GFDUVga7TgtPFn,100000,10016050000,community,"https://bitcointalk.org/index.php?topic=77870.msg885046#msg885046",104,Player transcribes the menu.
+2012-05-06 13:39:43,32000,1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDp,100000,9955340000,community,"https://bitcointalk.org/index.php?topic=77870.msg885046#msg885046",104,Player transcribes the menu.
+2012-06-03 17:55:02,6000,1dice6wBxymYi3t94heUAG6MpG5eceLG1,100000,3009120000,community,"https://bitcointalk.org/index.php?topic=77870.msg938700#msg938700",288,Player transcribes the menu after a large payment.
+2012-06-23 17:16:19,64000,1dice9wVtrKZTBbAZqz1XiTmboYyvpD3t,,-15456180000,community,"https://bitcointalk.org/index.php?topic=77870.msg984468#msg984468",424,Negative display cannot set an admissible maximum.
+2012-06-28 20:15:29,64000,1dice9wVtrKZTBbAZqz1XiTmboYyvpD3t,100000,-22606530000,community,"https://bitcointalk.org/index.php?topic=77870.msg996677#msg996677",468,Player reports removal and refunds while JSON still shows a negative maximum.
+2013-01-18 13:33:55,1,1dice1e6pdhLzzWQq7yMidf6j8eAg7pkY,1000000,10000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,2,1dice1Qf4Br5EYjj9rnHWqgMVYnQWehYG,1000000,20010000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,4,1dice2pxmRZrtqBVzixvWnxsMa7wN2GCK,1000000,40020000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,8,1dice2vQoUkQwDMbfDACM1xz6svEXdhYb,1000000,80050000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,16,1dice2WmRTLf1dEk4HH3Xs8LDuXzaHEQU,1000000,160130000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,32,1dice2xkjAAiphomEJA5NoowpuJ18HT1s,1000000,320340000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,64,1dice2zdoxQHpGRNaAWiqbK82FQhr4fb5,1000000,641000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,128,1dice37EemX64oHssTreXEFT3DXtZxVXK,1000000,738040000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,256,1dice3jkpTvevsohA4Np1yP4uKzG1SRLv,1000000,1479030000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,512,1dice4J1mFEvVuFqD14HzdViHFGi9h4Pp,1000000,2969950000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,1000,1dice5wwEZT2u6ESAdUGG6MHgCpbQqZiy,1000000,5845410000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,1500,1dice61SNWEKWdA8LN6G44ewsiQfuCvge,1000000,8837950000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,2000,1dice6DPtUMBpWgv8i4pG8HMjXv9qDJWN,1000000,11878530000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,3000,1dice6gJgPDYz8PLQyJb8cgPBnmWqCSuF,1000000,11499030000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,4000,1dice6GV5Rz2iaifPvX7RMjfhaNPC8SXH,1000000,15586370000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,6000,1dice6wBxymYi3t94heUAG6MpG5eceLG1,1000000,24181810000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,8000,1dice6YgEVBf88erBFra9BHf6ZMoyvG88,1000000,24191360000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,12000,1dice7EYzJag7SxkdKXLr8Jn14WUb3Cf1,1000000,30424830000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,16000,1dice7fUkz5h4z2wPc1wLMPWgB5mDwKDx,1000000,43927060000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,24000,1dice7W2AicHosf5EL3GFDUVga7TgtPFn,1000000,50000000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,32000,1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDp,1000000,50000000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,32768,1dice97ECuByXAvqXpaYzSaQuPVvrtmz6,1000000,50000000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,48000,1dice9wcMu5hLF4g81u8nioL5mmSHTApw,1000000,50000000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,52000,1dicec9k7KpmQaA8Uc8aCCxfWnwEWzpXE,1000000,50000000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,56000,1dicegEArYHgbwQZhvr5G9Ah2s7SFuW1y,1000000,50000000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,60000,1diceDCd27Cc22HV3qPNZKwGnZ8QwhLTc,1000000,50000000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2013-01-18 13:33:55,64000,1dice9wVtrKZTBbAZqz1XiTmboYyvpD3t,1000000,50000000000,archived_menu,https://web.archive.org/web/20130118133355id_/http://satoshidice.com/Bets.php,,Displayed limits at capture.
+2014-09-29 18:46:50,6000,1dice6wBxymYi3t94heUAG6MpG5eceLG1,,1030000,community,"https://bitcointalk.org/index.php?topic=77870.msg9019867#msg9019867",1846,Player reports this value as the current maximum. Another report follows in post 1847.
+2014-09-29 19:17:27,1500,1dice61SNWEKWdA8LN6G44ewsiQfuCvge,,1030000,community,"https://bitcointalk.org/index.php?topic=77870.msg9020293#msg9020293",1847,Player reports this as the lowest probability offered.
+2014-09-29 19:17:27,6000,1dice6wBxymYi3t94heUAG6MpG5eceLG1,,4440000,community,"https://bitcointalk.org/index.php?topic=77870.msg9020293#msg9020293",1847,Player reports a different value on the same day.
+2015-05-01 15:49:08,12000,1dice7EYzJag7SxkdKXLr8Jn14WUb3Cf1,,21700000,community,"https://bitcointalk.org/index.php?topic=77870.msg11254440#msg11254440",2479,Player reports a displayed maximum to three decimals and return on a smaller payment.

@@ -1,0 +1,4 @@
+reported_game,reported_sent,implied_sent,matches_public_amount,matches_observed_plus_cap,outputs,through_payment,address_matches
+946123,1000000000,1000229128,false,true,1,1,1
+946123,1000000000,1000229128,true,false,282,224,0
+946144,3448799768,3448000000,true,false,1,1,1

@@ -10,7 +10,7 @@ The [revised journal analysis](evidence/journal-results/reference-order/) covers
 
 The [journal robustness checks](evidence/journal-results/reference-order/review-12/) include outcome permutations, validation of BCH settlements, two payment rematches, the timing of gains relative to the first raise, concentration and overlap. The [synthetic example](evidence/journal-results/reference-order/review-12/example/) runs without the private histories.
 
-The [service history](evidence/service-history/) documents the sources and historical rules. The [payment reconstruction](evidence/payment-classification/) reproduces Table 3 from aggregate counts. [Funding and payout destinations](evidence/wager-flows/) gives the sources for Figure 1, the proportional allocations and their feasible ranges.
+The [historical reconstruction](evidence/service-history/) links the [chronology](evidence/service-history/chronology.csv) to the [rule register](evidence/service-history/register/historical-rules.csv), archived menus, game records, payment checks and [daily betting limits in dollars](evidence/service-history/limits/daily-limits-usd.csv). The [current Table 3](evidence/service-history/table3.csv) excludes ten payments that the [earlier classification](evidence/payment-classification/) counted as wins. [Funding and payout destinations](evidence/wager-flows/) gives the sources for Figure 1, the proportional allocations and their feasible ranges.
 
 The SQLite notebook workflow below describes the earlier analysis.
 

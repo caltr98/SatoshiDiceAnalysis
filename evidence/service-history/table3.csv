@@ -1,0 +1,17 @@
+measure,BTC_one,BTC_two_or_more,BCH_one,BCH_two_or_more
+Candidate bets,4924325,1497385,1748141,2756803
+Bets played,4890042,1466361,1743934,2628896
+Winning bets,2205528,391821,635917,440442
+Losing bets,2684514,1074540,1102854,2188454
+Bets with unresolved outcomes,0,0,5163,0
+Excluded outputs,34283,31024,4207,127907
+Rejected bets,,,3177,0
+Outputs with uncertain acceptance,,,1030,127897
+Payment above amount sent but unequal to scheduled prize,,,0,10
+Winning bets with an excess refund,,,76,2
+Losing bets with an excess refund,,,5,1615
+Bets with a promotional award,,,11,0
+Bets with known accepted stake,4890042,1466361,1743926,2628896
+Bets with known outcome,4890042,1466361,1738771,2628896
+Bets with known net betting result,4890042,1466361,1738760,2628895
+Bets with known net transfers,4890042,1466361,1738715,2628895

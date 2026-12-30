@@ -1,0 +1,12 @@
+inventory,source_period,period,eligibility,payments,amount_or_target_mismatch,spend_mismatch,height_mismatch,time_mismatch,spend_height_mismatch,recorded_fee_mismatch,target_count_mismatch,direct_equal,direct_unequal,no_unique_direct,first_bet,last_bet,first_spend,last_spend
+archive_only,,historical,outside_source,1,,,,,,,,,,1,,,,
+both,extension,extension,after_endpoint,43,0,0,0,0,,,,,,43,415489,483110,,
+both,extension,extension,consolidation,225,0,0,0,0,0,0,0,,,225,308900,469882,470442,472686
+both,extension,extension,eligible,84056,0,0,0,0,0,0,0,84038,18,0,306729,414702,306730,414707
+both,extension,extension,no_identified_return,22,0,0,0,0,0,0,0,0,22,0,312515,334319,312517,334321
+both,extension,extension,unspent,618,0,0,0,0,,,,,,618,307005,414299,,
+both,historical,historical,eligible,4744556,0,0,0,0,,0,0,4744522,0,34,176627,306727,176629,306728
+both,historical,historical,no_identified_return,117,0,0,0,0,,0,0,0,117,0,205160,277462,205162,279479
+both,historical,historical,outside_source,854,0,0,0,0,,0,98,,,854,177618,306575,187174,472686
+both,later,extension,outside_source,73,0,0,0,0,,,,,,73,484912,752899,,
+chain_only,historical,,,93761,,,,,,,,,,34,177318,306688,177318,470777

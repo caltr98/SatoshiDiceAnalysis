@@ -1,0 +1,2 @@
+game_id,bet_txid,bet_vout,payout_txid,played_sats,refund_sats,payout_sats,bet_height,sent_sats,excess_sats,reimbursement_height,reimbursement_utc,reimbursement_txid,reimbursement_vout,reimbursement_sats,unaccounted_excess_sats
+946144,e15ec8fa6c86a6654405014bf6ee8c8bb806c2b5c5a4a456eef8ffb24a221c9f,0,,750000000,0,0,635034,3448799768,2698799768,638047,2020-06-03 22:53:16,ba81d3438891677c6c9ec9c235a780aa6cdfc51f155f4a83ef8d465dcaaaa777,1,2698000000,799768

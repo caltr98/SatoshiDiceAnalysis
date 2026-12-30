@@ -1,0 +1,14 @@
+review	period_name	recipient_evidence	outpoints	even_hash	odd_hash	has_receipt	has_sent	distinct_spends	fee_only	one_nonfee
+archive_only	historical	NULL	1	0	1	0	0	0	0	0
+chain_only	historical	custom_recipient	15	10	5	0	0	15	15	0
+chain_only	historical	first_input	93712	47211	46501	0	0	93712	93712	0
+chain_only	historical	known_sweep	2	1	1	0	0	1	0	0
+chain_only	historical	no_direct_match	1	1	0	0	0	1	1	0
+chain_only	historical	unspent_by_tip	31	18	13	0	0	0	0	0
+extension_two_outputs	extension	first_input	18	7	11	0	0	18	0	0
+historical_no_unique_address	historical	multiple_markers	3	0	3	3	0	3	0	3
+historical_no_unique_address	historical	no_direct_match	30	14	16	30	0	30	0	30
+historical_no_unique_address	historical	other_input	1	1	0	1	0	1	0	1
+unattributed	extension	custom_recipient	22	11	11	0	0	22	0	0
+unattributed	historical	custom_recipient	115	52	63	115	0	115	115	0
+unattributed	historical	first_input	2	2	0	2	0	2	2	0

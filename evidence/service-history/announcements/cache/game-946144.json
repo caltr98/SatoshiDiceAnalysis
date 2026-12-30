@@ -1,0 +1,1 @@
+{"status":200,"message":"ok","payload":{"id":946144,"depositTxHash":"e15ec8fa6c86a6654405014bf6ee8c8bb806c2b5c5a4a456eef8ffb24a221c9f","vout":0,"bet":48782,"roll":53389,"win":false,"betAmount":7.5,"refunded":0.0,"overmax":true,"payout":0.0,"timestamp":"May 14, 2020 3:50:20 AM","timestampUnix":1589428220000,"logVersion":2,"broadcasted":false,"status":0}}

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "bch-rules-launch-wording-observed",
+      "event_type": "refund_policy_and_game_mechanics",
+      "observed_date_utc": "2017-09-28",
+      "source_tier": "first_party_archived_site",
+      "source_url": "https://web.archive.org/web/20170928003150/https://satoshidice.com/rules",
+      "claims": [
+        "below-minimum transfers are ignored",
+        "above-maximum transfers play the maximum",
+        "excess is returned if the bet wins",
+        "the answering transaction is built with the bet output"
+      ],
+      "boundary_status": "observed_date_not_exact_activation_height"
+    },
+    {
+      "event_id": "bch-minimum-and-maximum-reduction",
+      "event_type": "stake_limits",
+      "observed_date_utc": "2020-05-20",
+      "source_tier": "contemporaneous_community_observation",
+      "source_url": "https://www.reddit.com/r/btc/comments/gns4cf/",
+      "claims": [
+        "minimum stake reduced to 0.001 BCH"
+      ],
+      "boundary_status": "corroborated_by_first_party_snapshots_not_exact_activation_height"
+    },
+    {
+      "event_id": "bch-overmax-refund-policy-change",
+      "event_type": "refund_policy",
+      "observed_date_utc": "2020-06-03",
+      "source_tier": "operator_account_announcement",
+      "source_url": "https://www.reddit.com/r/btc/comments/gw4ryd/satoshi_dice_update/",
+      "claims": [
+        "excess above the maximum is returned automatically",
+        "before this change, excess was kept when the player lost",
+        "a previously affected player was manually refunded"
+      ],
+      "boundary_status": "announcement_date_not_exact_activation_height"
+    },
+    {
+      "event_id": "bch-roll-threshold-reduction",
+      "event_type": "roll_thresholds",
+      "observed_date_utc": "2021-07-20",
+      "source_tier": "contemporaneous_player_observation",
+      "source_url": "https://www.reddit.com/r/btc/comments/p38qfg/is_satoshidicecom_still_fair/",
+      "claims": [
+        "the displayed target thresholds changed around 20 July 2021",
+        "the x1000 threshold changed from 65 to 64"
+      ],
+      "boundary_status": "corroborated_by_first_party_game_records_and_rule_snapshots_not_exact_activation_height"
+    }
+  ]
+}

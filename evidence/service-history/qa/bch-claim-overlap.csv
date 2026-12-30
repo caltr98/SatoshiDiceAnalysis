@@ -1,0 +1,5 @@
+status,overlap_check,deposits,claimed_sats,earlier_verified,shares_single,reused_reserved_outpoint,shares_unverified,unnamed_positive,obscured,any_obscured,insufficient_group_evidence
+unique_ordinary_output,individually_reconciled,392078,1414285074770,109,0,0,0,0,0,0,0
+unique_ordinary_output,overlaps_single_transaction,34871,361114070985,21,34871,0,71,0,0,0,0
+unique_ordinary_output,shares_with_unverified_games,559,42701332469,,0,0,559,0,0,0,0
+unique_separate_output,overlaps_single_transaction,1,100000000,,1,0,0,0,0,0,0

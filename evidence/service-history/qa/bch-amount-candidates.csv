@@ -1,0 +1,2 @@
+game_id,bet_txid,bet_vout,block_height,regular_payout_sats,payment_txid,payment_height,paid_at,payment_vout
+2355,01f61d194f4e4ed01426ea8fd005aad4ba12670cb48860b530f1e652bb4aa233,1,489014,3150000000,222257c067ed78ff2710df70d7138e6b124779004a73a9797668c3e755f576c2,489087,2017-09-25 09:34:24,0

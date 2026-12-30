@@ -1,0 +1,30 @@
+register_source,records,public_file,coverage
+../../../btc-settlement-end-20261215/sweeps.csv,1,btc-settlement-end-20261215/sweeps.csv,public file
+../../outcomes.parquet,4,register/btc-markers.csv,"underlying ledger private, see also btc-runs.csv and btc-boundary-blocks.csv"
+../bch/bch-epochs.csv,44,bch/bch-epochs.csv,public file
+../bch/bch-exceptions.csv,43,bch/bch-exceptions.csv,public file
+../bch/bch-menu.csv,176,bch/bch-menu.csv,public file
+../bch/bch-notices.csv,5,bch/bch-notices.csv,public file
+../bch/bch-overrides.csv,3,bch/bch-overrides.csv,public file
+../bch/bch-payouts.csv,44,bch/bch-payouts.csv,public file
+../bch/bch-transitions.csv,3,bch/bch-transitions.csv,public file
+../bch/linked-payouts.csv,34,bch/linked-payouts.csv,public file
+../chain/all-address-coverage.csv,54,chain/all-address-coverage.csv,public file
+../chain/reimbursements.csv,1,chain/reimbursements.csv,public file
+../limits/amounts.csv,12,limits/amounts.csv,public file
+../limits/report_checks.csv,12,limits/report_checks.csv,public file
+../payouts/additional.cpp,27,payouts/additional.cpp,public file
+../payouts/amount-coverage.csv,2,payouts/amount-coverage.csv,public file
+../payouts/formula.hpp,270,payouts/formula.hpp,public file
+../protocol/commitments.csv,5,protocol/commitments.csv,public file
+../qa/bch-amount-candidates.csv,1,qa/bch-amount-candidates.csv,public file
+../qa/bch-prize-funding.csv,2,qa/bch-prize-funding.csv,public file
+../qa/bch-repayment-links.csv,1,qa/bch-repayment-links.csv,public file
+../qa/btc-last-direct.csv,68,qa/btc-last-direct.csv,public file
+../qa/btc-may-comparison.csv,63,qa/btc-may-comparison.csv,public file
+../qa/btc-protocol-days.csv,8,qa/btc-protocol-days.csv,public file
+../qa/btc-timing-exceptions.csv,8,qa/btc-timing-exceptions.csv,public file
+btc-blocks.parquet,64,register/btc-blocks.parquet,public file
+btc-clock-coverage.csv,48,register/btc-clock-coverage.csv,public file
+btc-markers.csv,838,register/btc-markers.csv,public file
+btc-runs.csv,109,register/btc-runs.csv,public file
