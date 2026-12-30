@@ -2,6 +2,8 @@
 
 `SatoshiDiceAnalysis` builds a local SQLite database from the SatoshiDice datasets and runs strategy analyses such as Martingale, FlatBet, and d'Alembert.
 
+For the current Bitcoin and Bitcoin Cash study, see the [SatoshiDice replication code](https://github.com/caltr98/SatoshiDice-Replication) and the [dataset on Hugging Face](https://huggingface.co/datasets/caltr98/SatoshiDice). The replication repository includes worked examples, aggregate results and both consecutive and overlapping recovery streaks. Its [source guide](https://github.com/caltr98/SatoshiDice-Replication/blob/main/docs/data_sources.md) distinguishes the current wager counts from the earlier extract used below.
+
 Run all commands from the repository root unless noted otherwise.
 
 ## Journal evidence
